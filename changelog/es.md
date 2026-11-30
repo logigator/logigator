@@ -5,6 +5,8 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-30
+
 **Toda la web se ha reconstruido** a juego con el editor, y la documentación
 está ahora directamente en la web. En el editor, los cables muestran las señales
 en conflicto en cuanto aparecen, y con un mando, un teclado y un terminal tus
@@ -39,6 +41,8 @@ circuitos reciben entradas y muestran texto mientras se simulan.
   sus trabajos. Un proyecto o componente publicado sin contenido queda fuera de
   las listas. Los nombres y descripciones en otro idioma se traducen con un
   clic, y cada ejemplo se lee en tu idioma.
+- Un botón Denunciar en los proyectos y componentes compartidos, para cualquier
+  contenido ilegal, de odio o spam. Cada denuncia la lee una persona.
 - **Descripciones con formato.** Negrita, listas, enlaces y más en las
   descripciones y los perfiles, editados directamente en su sitio. Las
   descripciones de los componentes integrados del editor también lo usan.

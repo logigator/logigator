@@ -5,6 +5,8 @@ listed first.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-30
+
 The **whole website is rebuilt** to match the editor, with the documentation
 now right on the site. In the editor, wires show conflicting signals as they
 happen, and a gamepad, a keyboard and a terminal let your circuits take input
@@ -38,6 +40,8 @@ and print text while they run.
   component with nothing on it stays out of the listings. Names and descriptions
   in another language translate with one click, and every example reads in your
   language.
+- A Report button on shared projects and components, for anything illegal,
+  hateful or spam. Every report is read by a person.
 - **Descriptions with formatting.** Bold, lists, links and more in descriptions
   and bios, edited right in place. Every built-in component's description in
   the editor uses it too.
@@ -290,7 +294,8 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/logigator/logigator/compare/v2.1.3...v2.2.0
 [2.1.3]: https://github.com/logigator/logigator/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/logigator/logigator/compare/v2.1.1...v2.1.2

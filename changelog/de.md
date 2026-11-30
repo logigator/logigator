@@ -5,6 +5,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-30
+
 Die **ganze Website ist neu gebaut**, passend zum Editor, und die Dokumentation
 steht jetzt direkt auf der Website. Im Editor zeigen Leitungen widersprüchliche
 Signale sofort an, und mit Gamepad, Tastatur und Terminal nehmen deine
@@ -39,6 +41,8 @@ Schaltungen während der Simulation Eingaben an und geben Text aus.
   bleibt aus den Listen heraus. Namen und Beschreibungen in einer anderen
   Sprache übersetzt du mit einem Klick, und alle Beispiele gibt es in deiner
   Sprache.
+- Ein Melden-Button an geteilten Projekten und Komponenten, für rechtswidrige
+  Inhalte, Hetze oder Spam. Jede Meldung liest ein Mensch.
 - **Beschreibungen mit Formatierung.** Fett, Listen, Links und mehr in
   Beschreibungen und Profilen, direkt an Ort und Stelle bearbeitet. Auch die
   Beschreibungen der eingebauten Komponenten im Editor nutzen sie.

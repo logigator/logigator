@@ -5,6 +5,8 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-30
+
 **Tout le site a été reconstruit** pour aller avec l'éditeur, et la
 documentation se trouve désormais directement sur le site. Dans l'éditeur, les
 fils signalent les signaux contradictoires dès qu'ils apparaissent, et une
@@ -42,6 +44,8 @@ entrées et d'afficher du texte pendant la simulation.
   par ses créations. Un projet ou un composant publié sans contenu reste hors
   des listes. Les noms et descriptions écrits dans une autre langue se
   traduisent en un clic, et chaque exemple se lit dans votre langue.
+- Un bouton Signaler sur les projets et composants partagés, pour tout contenu
+  illicite, haineux ou indésirable. Chaque signalement est lu par une personne.
 - **Des descriptions mises en forme.** Gras, listes, liens et plus encore dans
   les descriptions et les profils, modifiés directement sur place. Les
   descriptions des composants intégrés dans l'éditeur en profitent aussi.
