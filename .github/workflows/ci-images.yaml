@@ -50,11 +50,18 @@ jobs:
     runs-on: 'ubuntu-latest'
     env:
       COMPOSE_FILE: docker-compose.production.yaml
-      COMPOSE_PROFILES: local
-      SESSION_SECRET: ci-session-secret-of-at-least-32-characters
     steps:
       - name: 'Checkout'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The API reads the whole `.env`, as on the server.
+      - name: 'Environment'
+        shell: bash
+        run: |
+          printf '%s\n' \
+            COMPOSE_PROFILES=local \
+            SESSION_SECRET=ci-session-secret-of-at-least-32-characters \
+            > .env
 
       - name: 'Build'
         shell: bash

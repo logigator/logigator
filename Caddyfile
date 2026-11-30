@@ -73,6 +73,16 @@
 	header -X-Powered-By
 	header -Via
 
+	# The Google OAuth client has the legacy backend's callback address
+	# registered, so the API's `GOOGLE_CALLBACK_URL` names it in production.
+	handle /auth/google-authenticate {
+		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		rewrite * /api/auth/google/callback
+		reverse_proxy api:3000 {
+			import from_edge
+		}
+	}
+
 	@api path /api /api/*
 	handle @api {
 		# JSON and PNG only.
