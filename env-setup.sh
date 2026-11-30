@@ -3,7 +3,7 @@
 # Image-build setup for `yarn test:e2e:api`: PostgreSQL 18 and Redis, plus an
 # `e2e-services` command that starts both again in a later session.
 #
-#   bash .claude-docker-setup.sh
+#   bash env-setup.sh
 #   e2e-services
 #   DATABASE_URL=postgresql://logigator:logigator@localhost:5432/logigator \
 #   REDIS_URL=redis://localhost:6379 yarn test:e2e:api
