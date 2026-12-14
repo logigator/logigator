@@ -28,7 +28,12 @@
       href="assets/icons/safari-pinned-tab.svg"
       color="#27ae60"
     />
-    <link rel="manifest" href="site.webmanifest" />
+    <!-- Fetched without cookies otherwise, which a login in front of the site refuses. -->
+    <link
+      rel="manifest"
+      href="site.webmanifest"
+      crossorigin="use-credentials"
+    />
 
     <meta name="apple-mobile-web-app-title" content="Logigator" />
     <meta name="application-name" content="Logigator" />
