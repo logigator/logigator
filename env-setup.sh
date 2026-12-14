@@ -27,11 +27,12 @@ if [ ! -x "${PG_BIN}/postgres" ]; then
   apt-get update
   apt-get install -y --no-install-recommends ca-certificates curl gnupg locales
 
-  # bookworm's own repository carries 15; the compose stack runs 18.
+  # Debian's own repository carries an older major; the compose stack runs 18.
   install -d /usr/share/postgresql-common/pgdg
   curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
     -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
-  echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+  codename=$(. /etc/os-release && echo "${VERSION_CODENAME}")
+  echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" \
     >/etc/apt/sources.list.d/pgdg.list
   apt-get update
   apt-get install -y --no-install-recommends \
