@@ -30,11 +30,21 @@ import { TurnstileApi, TurnstileLoader } from './turnstile-loader';
  *
  * A change of theme or language renders the widget again, which costs the
  * solved token.
+ *
+ * Cloudflare has no option for the widget's border, which is near white in its
+ * dark theme, so the host clips the outer 2px and draws one of its own. The
+ * widget is an inline frame: any line height leaves a gap below it, and the
+ * clip would miss its bottom edge.
  */
 @Component({
   selector: 'web-turnstile',
-  template: '<div #container class="min-h-[65px]"></div>',
-  host: { class: 'block', '[class.hidden]': '!enabled()' },
+  template: '<div #container class="-m-[2px] min-h-[65px] leading-[0]"></div>',
+  host: {
+    class: 'block overflow-hidden rounded-md border',
+    '[class.border-border]': 'rendered()',
+    '[class.border-transparent]': '!rendered()',
+    '[class.hidden]': '!enabled()'
+  },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Turnstile {
@@ -55,7 +65,8 @@ export class Turnstile {
   );
 
   private readonly api = signal<TurnstileApi | null>(null);
-  private widgetId: string | undefined;
+  private readonly widgetId = signal<string | undefined>(undefined);
+  protected readonly rendered = computed(() => this.widgetId() !== undefined);
 
   private readonly _token = signal<string | null>(null);
   /** The solved challenge, or `null` while there is none to send. */
@@ -100,11 +111,11 @@ export class Turnstile {
         'expired-callback': () => this._token.set(null),
         'error-callback': () => this._token.set(null)
       });
-      this.widgetId = widgetId;
+      this.widgetId.set(widgetId);
 
       onCleanup(() => {
         this._token.set(null);
-        this.widgetId = undefined;
+        this.widgetId.set(undefined);
         if (widgetId !== undefined) api.remove(widgetId);
       });
     });
@@ -114,6 +125,7 @@ export class Turnstile {
   public reset(): void {
     this._token.set(null);
     const api = this.api();
-    if (api && this.widgetId !== undefined) api.reset(this.widgetId);
+    const widgetId = this.widgetId();
+    if (api && widgetId !== undefined) api.reset(widgetId);
   }
 }
