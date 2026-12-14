@@ -98,6 +98,10 @@ class PoolLifecycle implements OnModuleInit, OnApplicationShutdown {
  * handle over a `pg` pool and callers write explicit queries against `schema/`.
  * No entity classes, no lazy relations, no active record. Global, because
  * everything below the HTTP layer needs it.
+ *
+ * The pool's `error` listener is not optional: an idle connection the server
+ * closes is reported by that event, and an unhandled one takes the process
+ * down. The pool drops the connection and opens another when it needs one.
  */
 @Global()
 @Module({
@@ -105,11 +109,19 @@ class PoolLifecycle implements OnModuleInit, OnApplicationShutdown {
     {
       provide: PG_POOL,
       inject: [ENV],
-      useFactory: (env: Env) =>
-        new Pool({
+      useFactory: (env: Env): Pool => {
+        const logger = new Logger('Database');
+        const pool = new Pool({
           connectionString: env.DATABASE_URL,
           max: env.DATABASE_POOL_MAX
-        })
+        });
+        pool.on('error', (error: Error & { client?: unknown }) => {
+          // pg attaches the whole client, which would end up in the log line.
+          delete error.client;
+          logger.error('Idle connection lost', error);
+        });
+        return pool;
+      }
     },
     {
       provide: DB,
