@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse
 } from '@angular/ssr/node';
 import express from 'express';
+import expressStaticGzip from 'express-static-gzip';
 import { join, sep } from 'node:path';
 import { isAvailableLanguage } from '@logigator/core';
 import { isDocPageId, stripHeadingIds } from '@logigator/docs';
@@ -82,9 +83,15 @@ onServerFailure((failure) => metrics.countFailure(failure));
 app.use(createRequestLogger());
 app.use(metrics.requestRecorder());
 
-/** The served path of a file, as {@link IMMUTABLE_PATH} expects to see it. */
+/**
+ * The served path of a file, as {@link IMMUTABLE_PATH} expects to see it: a
+ * Brotli sidecar answers under the name of the file it compresses.
+ */
 function toUrlPath(absolutePath: string): string {
-  return absolutePath.slice(browserDistFolder.length).replaceAll(sep, '/');
+  return absolutePath
+    .slice(browserDistFolder.length)
+    .replaceAll(sep, '/')
+    .replace(/\.br$/, '');
 }
 
 /**
@@ -96,19 +103,26 @@ function toUrlPath(absolutePath: string): string {
  * files expire instead, which is what lets a changed icon or manifest reach a
  * visitor who has been here before. `ETag` and `Last-Modified` then make the
  * re-check a `304`, not a transfer.
+ *
+ * A client that accepts Brotli gets the `.br` file the image build writes
+ * beside an asset; without one, the asset goes out as it is.
  */
 app.use(
-  express.static(browserDistFolder, {
+  expressStaticGzip(browserDistFolder, {
+    enableBrotli: true,
+    orderPreference: ['br'],
     index: false,
-    redirect: false,
-    setHeaders: (res, path) => {
-      nameRoute(res, 'static');
-      res.setHeader(
-        'Cache-Control',
-        IMMUTABLE_PATH.test(toUrlPath(path))
-          ? 'public, max-age=31536000, immutable'
-          : `public, max-age=${MUTABLE_ASSET_MAX_AGE}`
-      );
+    serveStatic: {
+      redirect: false,
+      setHeaders: (res, path) => {
+        nameRoute(res as express.Response, 'static');
+        res.setHeader(
+          'Cache-Control',
+          IMMUTABLE_PATH.test(toUrlPath(path))
+            ? 'public, max-age=31536000, immutable'
+            : `public, max-age=${MUTABLE_ASSET_MAX_AGE}`
+        );
+      }
     }
   })
 );

@@ -39,6 +39,7 @@ COPY ["./logigator-contract", "./logigator-contract/"]
 COPY ["./logigator-docs", "./logigator-docs/"]
 COPY ["./CHANGELOG.md", "./"]
 COPY ["./changelog", "./changelog/"]
+COPY ["./scripts", "./scripts/"]
 
 # ======================================================================================= #
 
@@ -52,7 +53,8 @@ ARG GIT_COMMIT=""
 ARG BUILD_DATE=""
 RUN yarn ng build logigator-editor \
 	--define "GIT_COMMIT='${GIT_COMMIT}'" \
-	--define "BUILD_DATE='${BUILD_DATE}'"
+	--define "BUILD_DATE='${BUILD_DATE}'" \
+	&& node scripts/precompress.mjs dist/logigator-editor/browser
 
 # ======================================================================================= #
 
@@ -63,7 +65,8 @@ ARG GIT_COMMIT=""
 ARG BUILD_DATE=""
 RUN yarn ng build logigator-web \
 	--define "GIT_COMMIT='${GIT_COMMIT}'" \
-	--define "BUILD_DATE='${BUILD_DATE}'"
+	--define "BUILD_DATE='${BUILD_DATE}'" \
+	&& node scripts/precompress.mjs dist/logigator-web/browser
 
 # ======================================================================================= #
 

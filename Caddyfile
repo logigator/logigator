@@ -31,12 +31,15 @@
 
 	# A hashed name is held forever, and a missing one stays an uncached 404:
 	# a page from an earlier deploy asking for its old chunk must not be
-	# handed the shell under a cache-forever header.
+	# handed the shell under a cache-forever header. The image build writes the
+	# `.br` files; a client without Brotli is left to `encode`.
 	@hashed path_regexp ^/(?:media/|[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)(?:\.map)?$)
 	handle @hashed {
 		@present file
 		header @present Cache-Control "public, max-age=31536000, immutable"
-		file_server
+		file_server {
+			precompressed br
+		}
 	}
 
 	# Everything else is a file under a name the next deploy reuses, or one of
