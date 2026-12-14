@@ -108,11 +108,9 @@ describe('createCspNonce', () => {
 describe('stampCspNonce', () => {
   /**
    * The build writes event replay's contract into the template as a plain
-   * inline script, and the critical-CSS step finds the nonce nowhere but on
-   * the root element; either one missing blocks a script once the policy
-   * is enforced.
+   * inline script, which an enforced policy blocks without the nonce.
    */
-  it('hands the nonce to the template scripts and to the root element', () => {
+  it('hands the nonce to the template scripts', () => {
     const page = document.implementation.createHTMLDocument();
     page.body.innerHTML =
       '<script id="ng-event-dispatch-contract">void 0</script><web-root></web-root>';
@@ -122,8 +120,5 @@ describe('stampCspNonce', () => {
     expect(
       page.getElementById('ng-event-dispatch-contract')?.getAttribute('nonce')
     ).toBe('abc');
-    expect(page.querySelector('web-root')?.getAttribute('ngCspNonce')).toBe(
-      'abc'
-    );
   });
 });

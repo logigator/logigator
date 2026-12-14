@@ -10,6 +10,8 @@
 set -euo pipefail
 
 site=https://logigator.test
+scratch=$(mktemp --directory)
+trap 'rm -r "$scratch"' EXIT
 
 fetch() {
   curl --silent --show-error --fail --insecure \
@@ -71,6 +73,14 @@ expect_header "$site/api/meta" "Content-Security-Policy: default-src 'none'; fra
 expect_header "$site/files/smoke-test.webp" "Content-Security-Policy: default-src 'none'; sandbox$"
 expect_header "$site/editor" "Content-Security-Policy-Report-Only: .*frame-ancestors 'self'"
 expect_header "$site/en" "Content-Security-Policy-Report-Only: .*'nonce-"
+
+# Every inline script the pages carry is one their policy admits. The critical-CSS
+# step's is named by a hash, which a dependency update can change.
+for path in /en /editor; do
+  fetch --dump-header "$scratch/headers" --output "$scratch/page.html" "$site$path"
+  node .github/scripts/inline-scripts.mjs "$scratch/headers" "$scratch/page.html" ||
+    fail "$site$path carries inline script its policy blocks"
+done
 
 # Both policies report to the API, which takes a report and answers nothing.
 for path in /en /editor; do
