@@ -5,6 +5,18 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+## [2.3.1-beta.2] - 2026-12-14
+
+### 🔄 Modifié
+
+- L'éditeur et le site se chargent plus vite à votre première visite et après une
+  mise à jour, avec environ un cinquième de code en moins à télécharger.
+
+### 🐛 Corrigé
+
+- Le champ « Motif » du signalement d'un circuit n'apparaît plus écrasé tant
+  qu'aucun motif n'est choisi.
+
 ## [2.3.1-beta.1] - 2026-12-14
 
 ### 🔄 Modifié

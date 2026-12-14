@@ -5,6 +5,18 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+## [2.3.1-beta.2] - 2026-12-14
+
+### 🔄 Geändert
+
+- Der Editor und die Website laden beim ersten Besuch und nach einem Update
+  schneller, weil rund ein Fünftel weniger Code heruntergeladen wird.
+
+### 🐛 Behoben
+
+- Das Feld „Grund“ beim Melden einer Schaltung sieht nicht mehr gestaucht aus,
+  solange noch kein Grund gewählt ist.
+
 ## [2.3.1-beta.1] - 2026-12-14
 
 ### 🔄 Geändert

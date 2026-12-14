@@ -5,6 +5,18 @@ listed first.
 
 ## [Unreleased]
 
+## [2.3.1-beta.2] - 2026-12-14
+
+### 🔄 Changed
+
+- The editor and the website load faster on your first visit and after an update,
+  with about a fifth less code to download.
+
+### 🐛 Fixed
+
+- The reason field in the Report dialog no longer looks squashed before you pick a
+  reason.
+
 ## [2.3.1-beta.1] - 2026-12-14
 
 ### 🔄 Changed
@@ -301,7 +313,8 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.1-beta.1...HEAD
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.1-beta.2...HEAD
+[2.3.1-beta.2]: https://github.com/logigator/logigator/compare/v2.3.1-beta.1...v2.3.1-beta.2
 [2.3.1-beta.1]: https://github.com/logigator/logigator/compare/v2.3.0...v2.3.1-beta.1
 [2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/logigator/logigator/compare/v2.1.3...v2.2.0
