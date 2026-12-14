@@ -5,6 +5,11 @@ listed first.
 
 ## [Unreleased]
 
+### 🔄 Changed
+
+- Signing in with Google or linking a Google account now lets you pick which
+  account to use every time, instead of taking the one you're signed in to.
+
 ## [2.3.0] - 2026-11-30
 
 The **whole website is rebuilt** to match the editor, with the documentation

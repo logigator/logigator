@@ -183,6 +183,8 @@ export class GoogleAuthService {
     return buildAuthorizationUrl(configuration, {
       redirect_uri: this.env.GOOGLE_CALLBACK_URL,
       scope: 'openid email profile',
+      // Without it Google picks the browser's only signed-in account unasked.
+      prompt: 'select_account',
       state,
       nonce,
       code_challenge: await calculatePKCECodeChallenge(verifier),

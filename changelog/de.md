@@ -5,6 +5,12 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+### 🔄 Geändert
+
+- Beim Anmelden mit Google oder Verknüpfen eines Google-Kontos wählst du jetzt
+  jedes Mal aus, welches Konto du verwendest, statt dass einfach das angemeldete
+  genommen wird.
+
 ## [2.3.0] - 2026-11-30
 
 Die **ganze Website ist neu gebaut**, passend zum Editor, und die Dokumentation

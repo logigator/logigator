@@ -5,6 +5,11 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+### 🔄 Cambiado
+
+- Al iniciar sesión con Google o vincular una cuenta de Google, ahora eliges cada
+  vez qué cuenta usar, en lugar de que se tome la que tienes abierta.
+
 ## [2.3.0] - 2026-11-30
 
 **Toda la web se ha reconstruido** a juego con el editor, y la documentación

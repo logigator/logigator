@@ -5,6 +5,12 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### 🔄 Modifié
+
+- La connexion avec Google et l'association d'un compte Google vous laissent
+  désormais choisir le compte à utiliser à chaque fois, au lieu de prendre celui
+  auquel vous êtes connecté.
+
 ## [2.3.0] - 2026-11-30
 
 **Tout le site a été reconstruit** pour aller avec l'éditeur, et la
