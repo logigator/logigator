@@ -5,6 +5,8 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+## [2.3.1-beta.1] - 2026-12-14
+
 ### 🔄 Modifié
 
 - La connexion avec Google et l'association d'un compte Google vous laissent

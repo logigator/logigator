@@ -5,6 +5,8 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+## [2.3.1-beta.1] - 2026-12-14
+
 ### 🔄 Cambiado
 
 - Al iniciar sesión con Google o vincular una cuenta de Google, ahora eliges cada

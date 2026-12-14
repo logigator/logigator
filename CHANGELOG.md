@@ -5,6 +5,8 @@ listed first.
 
 ## [Unreleased]
 
+## [2.3.1-beta.1] - 2026-12-14
+
 ### 🔄 Changed
 
 - Signing in with Google or linking a Google account now lets you pick which
@@ -299,7 +301,8 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.1-beta.1...HEAD
+[2.3.1-beta.1]: https://github.com/logigator/logigator/compare/v2.3.0...v2.3.1-beta.1
 [2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/logigator/logigator/compare/v2.1.3...v2.2.0
 [2.1.3]: https://github.com/logigator/logigator/compare/v2.1.2...v2.1.3

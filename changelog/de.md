@@ -5,6 +5,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+## [2.3.1-beta.1] - 2026-12-14
+
 ### 🔄 Geändert
 
 - Beim Anmelden mit Google oder Verknüpfen eines Google-Kontos wählst du jetzt
