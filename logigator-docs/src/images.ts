@@ -31,6 +31,7 @@ import componentTerminalEn from './pages/en/images/component-terminal.webp';
 import componentXorGateEn from './pages/en/images/component-xor-gate.webp';
 import customComponentShowcaseEn from './pages/en/images/custom-component-showcase.webp';
 import customComponentTabEn from './pages/en/images/custom-component-tab.webp';
+import editorSettingsEn from './pages/en/images/editor-settings.webp';
 import exportImageEn from './pages/en/images/export-image.webp';
 import gamepadWindowEn from './pages/en/images/gamepad-window.webp';
 import inspectionShowcaseEn from './pages/en/images/inspection-showcase.webp';
@@ -57,6 +58,7 @@ import accountMenuDe from './pages/de/images/account-menu.webp';
 import boardOverviewDe from './pages/de/images/board-overview.webp';
 import componentPaletteDe from './pages/de/images/component-palette.webp';
 import componentSettingsDe from './pages/de/images/component-settings.webp';
+import editorSettingsDe from './pages/de/images/editor-settings.webp';
 import exportImageDe from './pages/de/images/export-image.webp';
 import gamepadWindowDe from './pages/de/images/gamepad-window.webp';
 import inspectionShowcaseDe from './pages/de/images/inspection-showcase.webp';
@@ -78,6 +80,7 @@ import accountMenuFr from './pages/fr/images/account-menu.webp';
 import boardOverviewFr from './pages/fr/images/board-overview.webp';
 import componentPaletteFr from './pages/fr/images/component-palette.webp';
 import componentSettingsFr from './pages/fr/images/component-settings.webp';
+import editorSettingsFr from './pages/fr/images/editor-settings.webp';
 import exportImageFr from './pages/fr/images/export-image.webp';
 import gamepadWindowFr from './pages/fr/images/gamepad-window.webp';
 import inspectionShowcaseFr from './pages/fr/images/inspection-showcase.webp';
@@ -99,6 +102,7 @@ import accountMenuEs from './pages/es/images/account-menu.webp';
 import boardOverviewEs from './pages/es/images/board-overview.webp';
 import componentPaletteEs from './pages/es/images/component-palette.webp';
 import componentSettingsEs from './pages/es/images/component-settings.webp';
+import editorSettingsEs from './pages/es/images/editor-settings.webp';
 import exportImageEs from './pages/es/images/export-image.webp';
 import gamepadWindowEs from './pages/es/images/gamepad-window.webp';
 import inspectionShowcaseEs from './pages/es/images/inspection-showcase.webp';
@@ -132,8 +136,8 @@ export interface DocImage {
 const en: Readonly<Record<string, DocImage>> = {
   './images/account-menu.webp': {
     url: accountMenuEn,
-    width: 622,
-    height: 1426
+    width: 610,
+    height: 1098
   },
   './images/board-overview.webp': {
     url: boardOverviewEn,
@@ -295,6 +299,11 @@ const en: Readonly<Record<string, DocImage>> = {
     width: 940,
     height: 564
   },
+  './images/editor-settings.webp': {
+    url: editorSettingsEn,
+    width: 1024,
+    height: 1116
+  },
   './images/export-image.webp': { url: exportImageEn, width: 896, height: 752 },
   './images/gamepad-window.webp': {
     url: gamepadWindowEn,
@@ -386,8 +395,8 @@ const en: Readonly<Record<string, DocImage>> = {
 const de: Readonly<Record<string, DocImage>> = {
   './images/account-menu.webp': {
     url: accountMenuDe,
-    width: 788,
-    height: 1426
+    width: 610,
+    height: 1098
   },
   './images/board-overview.webp': {
     url: boardOverviewDe,
@@ -403,6 +412,11 @@ const de: Readonly<Record<string, DocImage>> = {
     url: componentSettingsDe,
     width: 800,
     height: 588
+  },
+  './images/editor-settings.webp': {
+    url: editorSettingsDe,
+    width: 1024,
+    height: 1196
   },
   './images/export-image.webp': { url: exportImageDe, width: 896, height: 752 },
   './images/gamepad-window.webp': {
@@ -478,8 +492,8 @@ const de: Readonly<Record<string, DocImage>> = {
 const fr: Readonly<Record<string, DocImage>> = {
   './images/account-menu.webp': {
     url: accountMenuFr,
-    width: 858,
-    height: 1426
+    width: 610,
+    height: 1098
   },
   './images/board-overview.webp': {
     url: boardOverviewFr,
@@ -495,6 +509,11 @@ const fr: Readonly<Record<string, DocImage>> = {
     url: componentSettingsFr,
     width: 800,
     height: 684
+  },
+  './images/editor-settings.webp': {
+    url: editorSettingsFr,
+    width: 1024,
+    height: 1196
   },
   './images/export-image.webp': { url: exportImageFr, width: 896, height: 752 },
   './images/gamepad-window.webp': {
@@ -570,8 +589,8 @@ const fr: Readonly<Record<string, DocImage>> = {
 const es: Readonly<Record<string, DocImage>> = {
   './images/account-menu.webp': {
     url: accountMenuEs,
-    width: 792,
-    height: 1426
+    width: 610,
+    height: 1098
   },
   './images/board-overview.webp': {
     url: boardOverviewEs,
@@ -587,6 +606,11 @@ const es: Readonly<Record<string, DocImage>> = {
     url: componentSettingsEs,
     width: 800,
     height: 636
+  },
+  './images/editor-settings.webp': {
+    url: editorSettingsEs,
+    width: 1024,
+    height: 1196
   },
   './images/export-image.webp': { url: exportImageEs, width: 896, height: 752 },
   './images/gamepad-window.webp': {

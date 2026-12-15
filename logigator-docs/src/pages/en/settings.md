@@ -1,14 +1,18 @@
 # Settings
 
-All settings are in the account menu, opened from the account button at the right end of the title bar. In the touch layout it is the avatar at the top left.
-
-![The account menu with theme, language and editor settings.](./images/account-menu.webp)
-
 ## Theme and language {#theme-and-language}
+
+Theme and language are in the account menu, opened from the account button at the right end of the title bar. In the touch layout it is the avatar at the top left.
+
+![The account menu with theme and language.](./images/account-menu.webp)
 
 Theme switches between Light and Dark. Dark is the default. Language offers English, Deutsch, Français and Español. Both apply immediately, and both are shared with the Logigator website: changing the language in the editor changes it on the site too, and the other way round.
 
 ## Editor settings {#editor-settings}
+
+Editor Settings in the Edit menu opens the settings of the editor itself. In the touch layout the entry is in the project menu, which opens when you tap the project name. A change applies immediately.
+
+![The Editor Settings dialog.](./images/editor-settings.webp)
 
 | Setting                    | Default | What it does                                                                                                                                                                       |
 | -------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

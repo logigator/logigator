@@ -57,7 +57,8 @@ const fr: TranslationSchema = {
     notSignedIn: 'Non connecté',
     theme: 'Thème',
     language: 'Langue',
-    editorSettings: "Paramètres de l'éditeur",
+    myProjects: 'Mes projets',
+    myComponents: 'Mes composants',
     account: 'Compte',
     logOut: 'Se déconnecter',
     logIn: 'Se connecter',
@@ -91,6 +92,7 @@ const fr: TranslationSchema = {
     radixLabel: 'Base numérique'
   },
   settings: {
+    title: "Paramètres de l'éditeur",
     options: {
       fpsCounter: 'Compteur FPS',
       showGrid: 'Afficher la grille',
@@ -112,8 +114,7 @@ const fr: TranslationSchema = {
         "Pendant la simulation, dessine un fil en orange quand les sorties qui le pilotent donnent des valeurs différentes, ou quand une bascule SR a reçu un front d'horloge avec S et R à 1.",
       onboardingTips:
         "Affiche un conseil la première fois que vous rencontrez quelque chose de nouveau dans l'éditeur."
-    },
-    info: 'Ce que fait « {{setting}} »'
+    }
   },
   minimap: {
     expand: 'Afficher la minicarte',

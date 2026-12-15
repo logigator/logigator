@@ -56,6 +56,7 @@ export const DialogId = {
   CloseTab: 'close-tab',
   ComponentDetails: 'component-details',
   Documentation: 'documentation',
+  EditorSettings: 'editor-settings',
   ExportImage: 'export-image',
   Logout: 'logout',
   NameMapEditor: 'name-map-editor',

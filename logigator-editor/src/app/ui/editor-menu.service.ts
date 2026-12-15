@@ -13,6 +13,7 @@ import { DiscardChangesService } from './discard-changes.service';
 import { UploadCoordinatorService } from './upload/upload-coordinator.service';
 import { OpenProjectDialogComponent } from './dialogs/open-project-dialog/open-project-dialog.component';
 import { NewComponentDialogComponent } from './dialogs/new-component-dialog/new-component-dialog.component';
+import { SettingsComponent } from '../settings/settings.component';
 import { ShortcutManagerComponent } from '../shortcuts/shortcut-manager/shortcut-manager.component';
 import { ExportImageDialogComponent } from './dialogs/export-image-dialog/export-image-dialog.component';
 import { ShareDialogComponent } from './dialogs/share-dialog/share-dialog.component';
@@ -150,6 +151,7 @@ export class EditorMenuService {
           {
             separator: true
           },
+          this.editorSettingsItem(),
           {
             label: this.translation.translate('shortcuts.title'),
             command: () => this.openShortcutManager()
@@ -222,6 +224,7 @@ export class EditorMenuService {
       this.generateImageItem(),
       { separator: true },
       this.repairWiresItem(),
+      this.editorSettingsItem(),
       { separator: true },
       this.documentationItem(),
       this.changelogItem(),
@@ -366,6 +369,25 @@ export class EditorMenuService {
       icon: 'ph ph-image',
       command: () => this.generateImage()
     };
+  }
+
+  private editorSettingsItem(): MenuItem {
+    return {
+      label: this.translation.translate('settings.title'),
+      icon: 'ph ph-gear',
+      command: () => this.openEditorSettings()
+    };
+  }
+
+  private openEditorSettings(): void {
+    this.dialogService.open(SettingsComponent, {
+      header: this.translation.translate('settings.title'),
+      width: '32rem',
+      modal: true,
+      closable: true,
+      help: this.documentationService.helpAction(DOCS_LINKS.editorSettings),
+      telemetryId: DialogId.EditorSettings
+    });
   }
 
   private openShortcutManager(): void {

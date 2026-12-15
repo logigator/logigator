@@ -2,13 +2,12 @@ import { Component } from '@angular/core';
 import { LgUserPanelSection } from '@logigator/ui';
 import { ThemeSwitcherComponent } from '../../theming/theme-switcher/theme-switcher.component';
 import { LanguageSwitcherComponent } from '../../translation/language-switcher/language-switcher.component';
-import { SettingsComponent } from '../../settings/settings.component';
 import { TranslateDirective } from '../../translation/translate.directive';
 
 /**
- * The settings sections of the user panel. Projected rather than owned by the
- * panel: the editor-settings group is the editor's alone, and the website's
- * language control is links where this one is a switcher.
+ * The settings sections of the user panel: the theme and the language, the two
+ * preferences the whole origin shares. The editor's own settings are a dialog,
+ * opened from the Edit menu and the compact project menu.
  */
 @Component({
   selector: 'app-user-settings-sections',
@@ -16,8 +15,7 @@ import { TranslateDirective } from '../../translation/translate.directive';
     TranslateDirective,
     LgUserPanelSection,
     ThemeSwitcherComponent,
-    LanguageSwitcherComponent,
-    SettingsComponent
+    LanguageSwitcherComponent
   ],
   host: { class: 'contents' },
   templateUrl: './user-settings-sections.component.html'

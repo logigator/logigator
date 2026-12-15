@@ -57,7 +57,8 @@ const es: TranslationSchema = {
     notSignedIn: 'Sesión no iniciada',
     theme: 'Tema',
     language: 'Idioma',
-    editorSettings: 'Ajustes del editor',
+    myProjects: 'Mis proyectos',
+    myComponents: 'Mis componentes',
     account: 'Cuenta',
     logOut: 'Cerrar sesión',
     logIn: 'Iniciar sesión',
@@ -91,6 +92,7 @@ const es: TranslationSchema = {
     radixLabel: 'Base numérica'
   },
   settings: {
+    title: 'Ajustes del editor',
     options: {
       fpsCounter: 'Contador de FPS',
       showGrid: 'Mostrar cuadrícula',
@@ -112,8 +114,7 @@ const es: TranslationSchema = {
         'Durante la simulación, dibuja un cable en naranja cuando las salidas que lo controlan dan valores distintos, o cuando un biestable SR recibió un flanco de reloj con S y R a 1.',
       onboardingTips:
         'Muestra un consejo la primera vez que te encuentras con algo nuevo en el editor.'
-    },
-    info: 'Qué hace «{{setting}}»'
+    }
   },
   minimap: {
     expand: 'Mostrar minimapa',

@@ -5,6 +5,12 @@ listed first.
 
 ## [Unreleased]
 
+### 🔄 Changed
+
+- The editor's settings moved out of the account menu into a dialog of their own,
+  with each setting explained. Open it with Edit → Editor Settings, or from the
+  project menu on phones.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Changed

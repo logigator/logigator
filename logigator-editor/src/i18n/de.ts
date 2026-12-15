@@ -58,7 +58,8 @@ const de: TranslationSchema = {
     notSignedIn: 'Nicht angemeldet',
     theme: 'Design',
     language: 'Sprache',
-    editorSettings: 'Editor-Einstellungen',
+    myProjects: 'Meine Projekte',
+    myComponents: 'Meine Komponenten',
     account: 'Konto',
     logOut: 'Abmelden',
     logIn: 'Anmelden',
@@ -92,6 +93,7 @@ const de: TranslationSchema = {
     radixLabel: 'Zahlensystem'
   },
   settings: {
+    title: 'Editor-Einstellungen',
     options: {
       fpsCounter: 'FPS-Anzeige',
       showGrid: 'Raster anzeigen',
@@ -112,8 +114,7 @@ const de: TranslationSchema = {
         'Zeichnet in der Simulation eine Leitung orange, wenn die Ausgänge an ihr verschiedene Werte ausgeben oder ein SR-Flip-Flop mit S und R gleichzeitig auf 1 getaktet wurde.',
       onboardingTips:
         'Zeigt einen Tipp, wenn dir im Editor zum ersten Mal etwas Neues begegnet.'
-    },
-    info: 'Was „{{setting}}“ bewirkt'
+    }
   },
   minimap: {
     expand: 'Minimap anzeigen',

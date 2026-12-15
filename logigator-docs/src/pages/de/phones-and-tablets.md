@@ -6,8 +6,8 @@ Ist das Fenster 1024 px breit oder schmaler, wechselt der Editor zu einer Touch-
 
 ## Wo was liegt {#where-things-are}
 
-- Oben links öffnet dein Avatar das Benutzermenü mit Design, Sprache, den Editor-Einstellungen sowie An- und Abmelden.
-- Ein Tippen auf den Projektnamen öffnet das Projektmenü: Neues Projekt, Neue Komponente, Öffnen, In die Cloud hochladen oder Teilen, Als Datei exportieren, Bild generieren, Leitungen reparieren und die Einträge des Hilfe-Menüs.
+- Oben links öffnet dein Avatar das Benutzermenü mit Design, Sprache sowie An- und Abmelden.
+- Ein Tippen auf den Projektnamen öffnet das Projektmenü: Neues Projekt, Neue Komponente, Öffnen, In die Cloud hochladen oder Teilen, Als Datei exportieren, Bild generieren, Leitungen reparieren, Editor-Einstellungen und die Einträge des Hilfe-Menüs.
 - Rückgängig, Wiederholen, Speichern und Simulation starten sind Schaltflächen oben rechts.
 - Eine Pille in der rechten oberen Ecke zeigt den Hinweis zum aktiven Werkzeug und die Rasterposition.
 - Die Leiste unten enthält die fünf Werkzeuge und eine +-Schaltfläche, die die Komponenten-Leiste öffnet. Während du eine benutzerdefinierte Komponente bearbeitest, kommt eine Schaltfläche für die Anschlüsse dazu.

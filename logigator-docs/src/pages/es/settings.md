@@ -1,14 +1,18 @@
 # Ajustes
 
-Todos los ajustes están en el menú de la cuenta, que abres con el botón de cuenta del extremo derecho de la barra de título. En la vista táctil es el avatar de arriba a la izquierda.
-
-![El menú de la cuenta con el tema, el idioma y los ajustes del editor.](./images/account-menu.webp)
-
 ## Tema e idioma {#theme-and-language}
+
+El tema y el idioma están en el menú de la cuenta, que abres con el botón de cuenta del extremo derecho de la barra de título. En la vista táctil es el avatar de arriba a la izquierda.
+
+![El menú de la cuenta con el tema y el idioma.](./images/account-menu.webp)
 
 Tema cambia entre Claro y Oscuro. Oscuro es el predeterminado. Idioma ofrece English, Deutsch, Français y Español. Ambos se aplican al instante y valen también para el sitio web de Logigator: si cambias el idioma en el editor, cambia también en el sitio, y al revés.
 
 ## Ajustes del editor {#editor-settings}
+
+Ajustes del editor, en el menú Editar, abre los ajustes del propio editor. En la vista táctil la entrada está en el menú del proyecto, que se abre al tocar el nombre del proyecto. Los cambios se aplican al instante.
+
+![El diálogo «Ajustes del editor».](./images/editor-settings.webp)
 
 | Ajuste                                   | Predeterminado | Qué hace                                                                                                                                                                                                               |
 | ---------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

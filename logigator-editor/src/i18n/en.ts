@@ -56,7 +56,8 @@ const en = {
     notSignedIn: 'Not signed in',
     theme: 'Theme',
     language: 'Language',
-    editorSettings: 'Editor Settings',
+    myProjects: 'My Projects',
+    myComponents: 'My Components',
     account: 'Account',
     logOut: 'Log Out',
     logIn: 'Log In',
@@ -92,6 +93,7 @@ const en = {
     radixLabel: 'Number base'
   },
   settings: {
+    title: 'Editor Settings',
     options: {
       fpsCounter: 'FPS Counter',
       showGrid: 'Show Grid',
@@ -111,8 +113,7 @@ const en = {
         'During simulation, draws a wire in orange when the outputs driving it disagree, or when an SR flip-flop was clocked with S and R both at 1.',
       onboardingTips:
         'Shows a tip the first time you meet something new in the editor.'
-    },
-    info: 'What "{{setting}}" does'
+    }
   },
   minimap: {
     expand: 'Show minimap',

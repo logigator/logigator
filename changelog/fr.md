@@ -5,6 +5,12 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### 🔄 Modifié
+
+- Les paramètres de l'éditeur ont quitté le menu du compte pour leur propre boîte
+  de dialogue, qui explique chacun d'eux. Ouvrez-la avec Édition → Paramètres de
+  l'éditeur ou, sur téléphone, depuis le menu du projet.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Modifié

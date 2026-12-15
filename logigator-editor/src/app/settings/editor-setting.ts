@@ -13,7 +13,7 @@ export class EditorSetting {
   constructor(
     public readonly key: string,
     public readonly labelKey: TranslationKey,
-    /** One or two sentences on what the setting changes, shown beside it. */
+    /** One or two sentences on what the setting changes, shown under its label. */
     public readonly descriptionKey: TranslationKey,
     initialValue: boolean,
     private readonly onChange: () => void

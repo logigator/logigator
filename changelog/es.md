@@ -5,6 +5,12 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+### 🔄 Cambiado
+
+- Los ajustes del editor han pasado del menú de la cuenta a un diálogo propio que
+  explica cada uno. Ábrelo con Editar → Ajustes del editor o, en el móvil, desde el
+  menú del proyecto.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Cambiado
