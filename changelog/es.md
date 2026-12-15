@@ -5,24 +5,19 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
-## [2.3.1-beta.2] - 2026-12-14
+## [2.3.1] - 2026-12-15
 
 ### 🔄 Cambiado
 
 - El editor y la web cargan más rápido en tu primera visita y después de una
   actualización, con cerca de una quinta parte menos de código que descargar.
+- Al iniciar sesión con Google o vincular una cuenta de Google, ahora eliges cada
+  vez qué cuenta usar, en lugar de que se tome la que tienes abierta.
 
 ### 🐛 Arreglado
 
 - El campo «Motivo» al denunciar un circuito ya no se ve aplastado antes de
   elegir un motivo.
-
-## [2.3.1-beta.1] - 2026-12-14
-
-### 🔄 Cambiado
-
-- Al iniciar sesión con Google o vincular una cuenta de Google, ahora eliges cada
-  vez qué cuenta usar, en lugar de que se tome la que tienes abierta.
 
 ## [2.3.0] - 2026-11-30
 

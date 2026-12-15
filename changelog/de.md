@@ -5,25 +5,20 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
-## [2.3.1-beta.2] - 2026-12-14
+## [2.3.1] - 2026-12-15
 
 ### 🔄 Geändert
 
 - Der Editor und die Website laden beim ersten Besuch und nach einem Update
   schneller, weil rund ein Fünftel weniger Code heruntergeladen wird.
+- Beim Anmelden mit Google oder Verknüpfen eines Google-Kontos wählst du jetzt
+  jedes Mal aus, welches Konto du verwendest, statt dass einfach das angemeldete
+  genommen wird.
 
 ### 🐛 Behoben
 
 - Das Feld „Grund“ beim Melden einer Schaltung sieht nicht mehr gestaucht aus,
   solange noch kein Grund gewählt ist.
-
-## [2.3.1-beta.1] - 2026-12-14
-
-### 🔄 Geändert
-
-- Beim Anmelden mit Google oder Verknüpfen eines Google-Kontos wählst du jetzt
-  jedes Mal aus, welches Konto du verwendest, statt dass einfach das angemeldete
-  genommen wird.
 
 ## [2.3.0] - 2026-11-30
 

@@ -5,25 +5,20 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
-## [2.3.1-beta.2] - 2026-12-14
+## [2.3.1] - 2026-12-15
 
 ### 🔄 Modifié
 
 - L'éditeur et le site se chargent plus vite à votre première visite et après une
   mise à jour, avec environ un cinquième de code en moins à télécharger.
+- La connexion avec Google et l'association d'un compte Google vous laissent
+  désormais choisir le compte à utiliser à chaque fois, au lieu de prendre celui
+  auquel vous êtes connecté.
 
 ### 🐛 Corrigé
 
 - Le champ « Motif » du signalement d'un circuit n'apparaît plus écrasé tant
   qu'aucun motif n'est choisi.
-
-## [2.3.1-beta.1] - 2026-12-14
-
-### 🔄 Modifié
-
-- La connexion avec Google et l'association d'un compte Google vous laissent
-  désormais choisir le compte à utiliser à chaque fois, au lieu de prendre celui
-  auquel vous êtes connecté.
 
 ## [2.3.0] - 2026-11-30
 
