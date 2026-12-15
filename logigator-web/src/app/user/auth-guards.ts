@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { RETURN_PATH_PARAM, safeReturnPath } from '@logigator/core';
+import { signInUrl } from './sign-in-url';
 import { SiteLinks } from '../layout/site-links';
 import { DeploymentService } from '../api/deployment.service';
 import { SessionService } from './session.service';
@@ -31,9 +32,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
   if (session.user()) return true;
 
-  return router.createUrlTree([inject(SiteLinks).login()], {
-    queryParams: { [RETURN_PATH_PARAM]: state.url }
-  });
+  return signInUrl(router, inject(SiteLinks).login(), state.url);
 };
 
 /**

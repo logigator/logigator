@@ -681,6 +681,60 @@ const de: TranslationSchema = {
       title: 'Seite nicht gefunden',
       text: 'Die angegebene Seite konnte nicht gefunden werden.',
       back: 'Zur Startseite'
+    },
+    moderation: {
+      title: 'Moderation',
+      loading: 'Meldung wird geladen',
+      loadingLead: 'Einen Moment bitte.',
+      loadError: 'Die Meldung konnte nicht geladen werden',
+      goneHeading: 'Diese Meldung ist erledigt oder existiert nicht',
+      forbiddenHeading: 'Dieses Konto kann nicht moderieren',
+      forbiddenLead:
+        'Meldungen prüfen nur Konten, die als Moderator eingerichtet sind.',
+      hiddenAutomatically: 'Automatisch ausgeblendet',
+      byReader: 'Von einem Leser gemeldet',
+      byTextCheck: 'Von der Textprüfung markiert',
+      kind: {
+        project: 'Projekt',
+        component: 'Komponente'
+      },
+      hiddenByModerator: 'Von der Moderation ausgeblendet',
+      description: 'Beschreibung',
+      noDescription: 'Keine Beschreibung.',
+      openDocument: 'Dokument öffnen',
+      openHiddenHint:
+        'Ein ausgeblendetes Dokument öffnet sich nur für seinen Besitzer.',
+      documentDeleted: 'Das Dokument wurde nach der Meldung gelöscht.',
+      explanationReader: 'Was der Leser geschrieben hat',
+      explanationMachine: 'Notiz der Textprüfung',
+      contact: 'Antwortadresse:',
+      actionHeading: 'Entscheidung',
+      actions: {
+        hide: 'Dokument ausblenden',
+        keepHidden: 'Ausgeblendet lassen',
+        unhide: 'Wieder einblenden',
+        dismiss: 'Meldung verwerfen'
+      },
+      reasonLabel: 'Begründung für den Besitzer',
+      reasonHint:
+        'Der Besitzer sieht sie in der E-Mail und auf der Seite des Dokuments. Schreib sie auf {{language}}.',
+      noteLabel: 'Notiz',
+      noteHint:
+        'Wird nur bei der Meldung gespeichert. Der Besitzer sieht sie nicht.',
+      dismissNoteDefault: 'Kein Verstoß festgestellt.',
+      unhideHint:
+        'Das Dokument ist wieder so sichtbar, wie seine Sichtbarkeit es vorgibt, und sein Besitzer erhält eine E-Mail.',
+      conflict:
+        'Die Meldung hat sich geändert, seit diese Seite geladen wurde. Sie wird jetzt im aktuellen Stand gezeigt; prüf sie und entscheide erneut.',
+      done: {
+        hide: 'Das Dokument ist ausgeblendet.',
+        keptHidden: 'Das Dokument bleibt ausgeblendet.',
+        unhide: 'Das Dokument ist nicht mehr ausgeblendet.',
+        dismiss: 'Die Meldung ist verworfen.'
+      },
+      cancel: 'Abbrechen',
+      ownerMailed: 'Sein Besitzer wurde per E-Mail informiert.',
+      ownerNotMailed: 'Sein Besitzer hat keine E-Mail erhalten.'
     }
   }
 };

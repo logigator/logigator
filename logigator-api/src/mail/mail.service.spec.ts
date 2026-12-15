@@ -78,7 +78,11 @@ describe('MailService', () => {
   it('counts a delivered mail as sent', async () => {
     const { mail, metrics } = service({ smtp: true });
 
-    await mail.sendDocumentReport({ subject: 'Document report', body: '' });
+    await mail.sendDocumentReport({
+      subject: 'Document report',
+      text: '',
+      html: ''
+    });
 
     expect(await counted(metrics)).toEqual({
       mails: [{ kind: 'operator', outcome: 'sent', value: 1 }],

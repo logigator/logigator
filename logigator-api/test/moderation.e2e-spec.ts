@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CUSTOM_TYPE_ID_BASE } from '@logigator/core';
 import type {
@@ -20,6 +21,8 @@ import { startE2eApp, type E2eApp } from './harness';
 
 const MODEL = CUSTOM_TYPE_ID_BASE;
 
+const MODERATOR_ID = randomUUID();
+
 const REPORT = {
   reason: 'copyright',
   explanation: 'This is my circuit, copied without permission.'
@@ -33,8 +36,15 @@ describe('moderation', () => {
   let adaId: string;
   /** Everybody else. */
   let grace: CookieJar;
+  /** An account `MODERATOR_USER_IDS` names, second in the list. */
+  let moderator: CookieJar;
 
-  async function signUp(email: string, username: string): Promise<CookieJar> {
+  /** Signs up and in, under the account id given if there is one. */
+  async function signUp(
+    email: string,
+    username: string,
+    id?: string
+  ): Promise<CookieJar> {
     const password = 'lovelace1';
     const registered = await api.inject({
       method: 'POST',
@@ -47,6 +57,8 @@ describe('moderation', () => {
       url: '/api/auth/verify-email',
       payload: { token: api.mail.lastToken() }
     });
+    if (id)
+      await api.db.update(users).set({ id }).where(eq(users.email, email));
 
     const cookies = new CookieJar();
     cookies.store(
@@ -109,12 +121,14 @@ describe('moderation', () => {
   beforeAll(async () => {
     api = await startE2eApp({
       REPORT_MAIL_TO: 'ops@logigator.test',
-      MAIL_REPLY_TO: 'contact@logigator.test'
+      MAIL_REPLY_TO: 'contact@logigator.test',
+      MODERATOR_USER_IDS: `${randomUUID()}, ${MODERATOR_ID}`
     });
     moderation = api.app.get(ModerationService);
     ada = await signUp('ada@example.com', 'Ada');
     grace = await signUp('grace@example.com', 'Grace');
     adaId = (await get('/api/user', ada)).json().id;
+    moderator = await signUp('mod@example.com', 'Mod', MODERATOR_ID);
   });
 
   afterAll(async () => {
@@ -492,6 +506,128 @@ describe('moderation', () => {
       expect(
         (await moderation.openReports()).some((r) => r.id === entry!.id)
       ).toBe(false);
+    });
+  });
+
+  describe('the moderation page’s routes', () => {
+    const read = (id: string, cookies?: CookieJar) =>
+      get(`/api/moderation/reports/${id}`, cookies ?? moderator);
+    const act = (
+      id: string,
+      payload: Record<string, unknown>,
+      cookies?: CookieJar
+    ) =>
+      api.inject({
+        method: 'POST',
+        url: `/api/moderation/reports/${id}/action`,
+        headers: (cookies ?? moderator).headers(),
+        payload
+      });
+
+    async function reported(name: string) {
+      const project = await create<ProjectSummary>(
+        'projects',
+        {
+          name,
+          description: 'Wired **by hand**.',
+          visibility: 'public',
+          document: circuitDocument(name, HALF_ADDER_BODY)
+        },
+        ada
+      );
+      api.mail.clear();
+      expect((await report('projects', project.link)).statusCode).toBe(201);
+      return { project, reportId: api.mail.reportIdIn() };
+    }
+
+    it('open the report the mail links to, with the document as it stands', async () => {
+      const { project, reportId } = await reported('Review');
+
+      const response = await read(reportId);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['cache-control']).toBe('no-store');
+      expect(response.json()).toMatchObject({
+        id: reportId,
+        source: 'reader',
+        reason: REPORT.reason,
+        explanation: REPORT.explanation,
+        kind: 'project',
+        document: {
+          link: project.link,
+          name: 'Review',
+          description: 'Wired **by hand**.',
+          visibility: 'public',
+          hiddenBy: null,
+          ownerLanguage: 'en',
+          suggestedReason: 'Copyright infringement'
+        },
+        actions: ['hide', 'dismiss']
+      });
+    });
+
+    it('serve only an account MODERATOR_USER_IDS names', async () => {
+      const { project, reportId } = await reported('Not yours');
+      const hide = { action: 'hide', reason: 'No.' };
+
+      expect((await read(reportId, new CookieJar())).statusCode).toBe(401);
+      expect((await read(reportId, grace)).json().code).toBe('forbidden');
+      expect((await act(reportId, hide, new CookieJar())).statusCode).toBe(401);
+      expect((await act(reportId, hide, grace)).statusCode).toBe(403);
+
+      expect(
+        (await get(`/api/community/projects/${project.link}`)).statusCode
+      ).toBe(200);
+    });
+
+    it('hide with the reason given, which closes the report', async () => {
+      const { project, reportId } = await reported('Hide from page');
+      api.mail.clear();
+
+      const response = await act(reportId, {
+        action: 'hide',
+        reason: 'Copied from another author.'
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ ownerMailed: true });
+      expect(
+        (await get(`/api/community/projects/${project.link}`)).statusCode
+      ).toBe(404);
+      expect(api.mail.last().text).toContain('Copied from another author.');
+
+      expect((await read(reportId)).json().code).toBe('not_found');
+      expect(
+        (await act(reportId, { action: 'dismiss', note: 'Again.' })).statusCode
+      ).toBe(404);
+    });
+
+    it('dismiss and leave the document listed', async () => {
+      const { project, reportId } = await reported('Dismiss on page');
+
+      expect(
+        (await act(reportId, { action: 'dismiss', note: 'No violation.' }))
+          .statusCode
+      ).toBe(200);
+
+      expect(
+        (await get(`/api/community/projects/${project.link}`)).statusCode
+      ).toBe(200);
+      const [row] = await api.db
+        .select()
+        .from(documentReports)
+        .where(eq(documentReports.id, reportId));
+      expect(row?.resolution).toBe('No violation.');
+    });
+
+    it('refuse an action the document’s state no longer offers', async () => {
+      const { reportId } = await reported('Changed since');
+
+      const response = await act(reportId, { action: 'unhide' });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('conflict');
+      expect((await read(reportId)).statusCode).toBe(200);
     });
   });
 });

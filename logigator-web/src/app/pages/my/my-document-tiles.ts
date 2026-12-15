@@ -17,7 +17,7 @@ import {
 } from '@logigator/ui';
 import type { DocumentHidden } from '@logigator/contract';
 import type { CommunityKind } from '../../api/services/community-api.service';
-import { hiddenCategoryLabel } from '../../documents/hidden-category';
+import { reportReasonLabel } from '../../documents/report-reason-label';
 import { isPublishedAwaitingCheck } from '../../documents/awaiting-check';
 import { isPublishedButEmpty } from '../../documents/published-but-empty';
 import { VisibilityTag } from '../../documents/visibility-tag';
@@ -216,7 +216,7 @@ export class MyDocumentTiles {
     if (!hidden) return null;
     return hidden.automatic
       ? this.translation.translate('pages.my.list.hiddenHintAutomatic', {
-          category: hiddenCategoryLabel(this.translation, hidden.category)
+          category: reportReasonLabel(this.translation, hidden.category)
         })
       : this.translation.translate('pages.my.list.hiddenHint', {
           reason: hidden.reason

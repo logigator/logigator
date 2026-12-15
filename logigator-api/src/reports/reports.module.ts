@@ -7,8 +7,7 @@ import { ReportsService } from './reports.service';
 
 /**
  * Client-side error reports, and reports about documents. `MailModule` for
- * the transport: plain text to the operator, so no template and no localized
- * rendering. A document report is taken on the document's own community
+ * the transport; the operator's mails are English only. A document report is taken on the document's own community
  * route, so its service is exported to the module that owns those routes.
  */
 @Module({

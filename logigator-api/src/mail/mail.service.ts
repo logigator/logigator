@@ -143,26 +143,25 @@ export class MailService {
   }
 
   /**
-   * Mails a report about a document to the same operator address. A reporter
-   * who left an address is the reply-to, so answering them is a reply.
+   * Mails a report about a document to the same operator address, rendered by
+   * the caller. A reporter who left an address is the reply-to, so answering
+   * them is a reply.
    *
    * @returns whether a mail was sent.
    */
   async sendDocumentReport(report: {
     subject: string;
-    body: string;
+    text: string;
+    html: string;
     replyTo?: string;
   }): Promise<boolean> {
-    return this.sendToOperator({
-      subject: report.subject,
-      text: report.body,
-      ...(report.replyTo ? { replyTo: report.replyTo } : {})
-    });
+    return this.sendToOperator(report);
   }
 
   private async sendToOperator(mail: {
     subject: string;
     text: string;
+    html?: string;
     replyTo?: string;
     attachments?: { filename: string; content: string }[];
   }): Promise<boolean> {

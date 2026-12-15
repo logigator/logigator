@@ -109,7 +109,7 @@ describe('CommunityDocumentPage', () => {
   function onThisPage(): ReturnType<typeof vi.spyOn> {
     const router = TestBed.inject(Router);
     vi.spyOn(router, 'url', 'get').mockReturnValue(PAGE_PATH);
-    return vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    return vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
   }
 
   beforeEach(() => {
@@ -129,9 +129,9 @@ describe('CommunityDocumentPage', () => {
 
     button(el, 'Star').click();
 
-    expect(navigate).toHaveBeenCalledWith(['/en/login'], {
-      queryParams: { [RETURN_PATH_PARAM]: PAGE_PATH }
-    });
+    expect(String(navigate.mock.calls[0]?.[0])).toBe(
+      `/en/login?${RETURN_PATH_PARAM}=${encodeURIComponent(PAGE_PATH)}`
+    );
     // No request went out: a star with no session is a 401, not a state.
     http.expectNone(`${DETAIL_URL}/star`);
   });
@@ -142,9 +142,9 @@ describe('CommunityDocumentPage', () => {
 
     button(el, 'Save a copy').click();
 
-    expect(navigate).toHaveBeenCalledWith(['/en/login'], {
-      queryParams: { [RETURN_PATH_PARAM]: PAGE_PATH }
-    });
+    expect(String(navigate.mock.calls[0]?.[0])).toBe(
+      `/en/login?${RETURN_PATH_PARAM}=${encodeURIComponent(PAGE_PATH)}`
+    );
     http.expectNone(`/api/share/project/${LINK}/clone`);
   });
 

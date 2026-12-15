@@ -26,6 +26,11 @@ export function apiKindOf(kind: CommunityKind): LgDocumentKind {
   return kind === 'projects' ? 'project' : 'component';
 }
 
+/** The reverse of {@link apiKindOf}, for a read that names the API's kind. */
+export function communityKindFromApi(kind: LgDocumentKind): CommunityKind {
+  return kind === 'project' ? 'projects' : 'components';
+}
+
 export function communityKindOf(route: ActivatedRouteSnapshot): CommunityKind {
   // Walked upwards: a child route (the stargazer list) inherits the kind from
   // the document route it hangs under rather than declaring it again.

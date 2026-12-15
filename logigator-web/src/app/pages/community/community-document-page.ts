@@ -19,13 +19,12 @@ import {
   LgMessage,
   LgTag
 } from '@logigator/ui';
-import { RETURN_PATH_PARAM } from '@logigator/core';
 import type { DocumentTranslationResponse } from '@logigator/contract';
 import { CommunityApiService } from '../../api/services/community-api.service';
 import { ShareApiService } from '../../api/services/share-api.service';
 import { shareCardUrl } from '../../documents/crawler-image';
 import { CircuitPreview } from '../../documents/circuit-preview';
-import { hiddenCategoryLabel } from '../../documents/hidden-category';
+import { reportReasonLabel } from '../../documents/report-reason-label';
 import { isPublishedAwaitingCheck } from '../../documents/awaiting-check';
 import { isPublishedButEmpty } from '../../documents/published-but-empty';
 import { ShareControls } from '../../documents/share-controls';
@@ -40,6 +39,8 @@ import { NotFoundPage } from '../not-found/not-found-page';
 import { TranslateDirective } from '../../translation/translate.directive';
 import { TranslationService } from '../../translation/translation.service';
 import { SessionService } from '../../user/session.service';
+import { signInUrl } from '../../user/sign-in-url';
+import { languageName } from '../../translation/language-name';
 import { apiKindOf } from './community-kind';
 import { CommunityDocumentService } from './community-document.service';
 import { StarIcon } from './star-icon';
@@ -207,7 +208,9 @@ export class CommunityDocumentPage {
       (machine.name !== null
         ? realLanguage(machine.sourceLanguage.name)
         : null);
-    const language = source ? this.languageName(source) : null;
+    const language = source
+      ? languageName(source, this.translation.activeLang())
+      : null;
     return language
       ? this.translation.translate(
           'pages.community.document.machineTranslatedFrom',
@@ -261,7 +264,7 @@ export class CommunityDocumentPage {
       ? this.translation.translate(
           'pages.community.document.hiddenNoticeAutomatic',
           {
-            category: hiddenCategoryLabel(this.translation, hold.category)
+            category: reportReasonLabel(this.translation, hold.category)
           }
         )
       : this.translation.translate('pages.community.document.hiddenNotice', {
@@ -499,22 +502,9 @@ export class CommunityDocumentPage {
     return this.content.retry();
   }
 
-  /** Falls back to the code for one `Intl` cannot name or will not take. */
-  private languageName(code: string): string {
-    try {
-      return (
-        new Intl.DisplayNames([this.translation.activeLang()], {
-          type: 'language'
-        }).of(code) ?? code
-      );
-    } catch {
-      return code;
-    }
-  }
-
   private signIn(): Promise<boolean> {
-    return this.router.navigate([this.links.login()], {
-      queryParams: { [RETURN_PATH_PARAM]: this.router.url }
-    });
+    return this.router.navigateByUrl(
+      signInUrl(this.router, this.links.login(), this.router.url)
+    );
   }
 }

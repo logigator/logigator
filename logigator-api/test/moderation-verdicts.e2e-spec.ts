@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ProjectSummary } from '@logigator/contract';
 import { and, eq } from 'drizzle-orm';
-import { documentReports, projects } from '../src/database/schema';
+import { documentReports, projects, users } from '../src/database/schema';
 import {
   type MachineVerdictInput,
   MachineModerationService,
@@ -15,6 +16,7 @@ import { startE2eApp, type E2eApp } from './harness';
 
 const OPERATOR = 'ops@logigator.test';
 const OWNER = 'ada@example.com';
+const MODERATOR_ID = randomUUID();
 
 const CALL: VerdictCall = {
   model: 'openai/gpt-e2e',
@@ -31,7 +33,8 @@ const SEVERE: ModerationVerdict = {
 async function signUp(
   api: E2eApp,
   email: string,
-  username: string
+  username: string,
+  id?: string
 ): Promise<CookieJar> {
   const password = 'lovelace1';
   expect(
@@ -48,6 +51,7 @@ async function signUp(
     url: '/api/auth/verify-email',
     payload: { token: api.mail.lastToken() }
   });
+  if (id) await api.db.update(users).set({ id }).where(eq(users.email, email));
 
   const cookies = new CookieJar();
   cookies.store(
@@ -106,6 +110,7 @@ describe('machine moderation verdicts', () => {
   let machine: MachineModerationService;
   let moderation: ModerationService;
   let ada: CookieJar;
+  let moderator: CookieJar;
 
   /** The verdict as the worker hands it over, for the project's current text. */
   async function verdictFor(
@@ -142,11 +147,13 @@ describe('machine moderation verdicts', () => {
   beforeAll(async () => {
     api = await startE2eApp({
       REPORT_MAIL_TO: OPERATOR,
-      MODERATION_AUTO_HIDE: 'true'
+      MODERATION_AUTO_HIDE: 'true',
+      MODERATOR_USER_IDS: MODERATOR_ID
     });
     machine = api.app.get(MachineModerationService);
     moderation = api.app.get(ModerationService);
     ada = await signUp(api, OWNER, 'Ada');
+    moderator = await signUp(api, 'mod@example.com', 'Mod', MODERATOR_ID);
   });
 
   afterAll(async () => {
@@ -202,6 +209,45 @@ describe('machine moderation verdicts', () => {
     expect(owner?.html).not.toContain(SEVERE.note);
     // No reply-to is configured here, so the mail carries none.
     expect(owner?.replyTo).toBe('');
+  });
+
+  it('lets a moderator keep or reverse a hide, never just close it', async () => {
+    const project = await publicProject(api, ada, 'Hidden for review');
+    api.mail.clear();
+    await machine.apply(await verdictFor(project, SEVERE));
+    const reportId = api.mail.reportIdIn(mailTo(OPERATOR)[0]!);
+    const act = (payload: Record<string, unknown>) =>
+      api.inject({
+        method: 'POST',
+        url: `/api/moderation/reports/${reportId}/action`,
+        headers: moderator.headers(),
+        payload
+      });
+
+    const read = await api.inject({
+      method: 'GET',
+      url: `/api/moderation/reports/${reportId}`,
+      headers: moderator.headers()
+    });
+    expect(read.json()).toMatchObject({
+      source: 'machine',
+      document: { hiddenBy: 'machine' },
+      actions: ['hide', 'unhide']
+    });
+    // Closing the report alone would leave a hide nobody looked at.
+    expect((await act({ action: 'dismiss', note: 'Fine.' })).json().code).toBe(
+      'conflict'
+    );
+
+    api.mail.clear();
+    const unhidden = await act({ action: 'unhide' });
+
+    expect(unhidden.json()).toEqual({ ownerMailed: true });
+    expect((await communityPage(project.link)).statusCode).toBe(200);
+    expect(await machineReports(api, project.id)).toMatchObject([
+      { resolution: 'Unhidden by a moderator' }
+    ]);
+    expect(mailTo(OWNER)).toHaveLength(1);
   });
 
   it('mails the owner in the language the text was written in', async () => {

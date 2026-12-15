@@ -688,6 +688,59 @@ const en = {
       title: 'Page not found',
       text: 'The requested page could not be found.',
       back: 'Back to home'
+    },
+    moderation: {
+      title: 'Moderation',
+      loading: 'Loading the report',
+      loadingLead: 'One moment please.',
+      loadError: 'The report could not be loaded',
+      goneHeading: 'This report is resolved or doesn’t exist',
+      forbiddenHeading: 'This account can’t moderate',
+      forbiddenLead:
+        'Reports are reviewed only by accounts set up as moderators.',
+      hiddenAutomatically: 'Hidden automatically',
+      byReader: 'Reported by a reader',
+      byTextCheck: 'Flagged by the text check',
+      kind: {
+        project: 'Project',
+        component: 'Component'
+      },
+      hiddenByModerator: 'Hidden by a moderator',
+      description: 'Description',
+      noDescription: 'No description.',
+      openDocument: 'Open document',
+      openHiddenHint: 'A hidden document opens only for its owner.',
+      documentDeleted: 'The document was deleted after it was reported.',
+      explanationReader: 'What the reader wrote',
+      explanationMachine: 'The text check’s note',
+      contact: 'Reply address:',
+      actionHeading: 'Decision',
+      actions: {
+        hide: 'Hide document',
+        keepHidden: 'Keep hidden',
+        unhide: 'Unhide',
+        dismiss: 'Dismiss report'
+      },
+      reasonLabel: 'Reason for the owner',
+      /** `language` is the owner's language, named in the page's. */
+      reasonHint:
+        'The owner sees this in the mail and on the document’s page. Write it in {{language}}.',
+      noteLabel: 'Note',
+      noteHint: 'Kept on the report only. The owner does not see it.',
+      dismissNoteDefault: 'No violation found.',
+      unhideHint:
+        'The document is shown again as its visibility says, and its owner is told by mail.',
+      conflict:
+        'The report changed since this page was loaded. It is shown as it is now; check it and decide again.',
+      done: {
+        hide: 'The document is hidden.',
+        keptHidden: 'The document stays hidden.',
+        unhide: 'The document is no longer hidden.',
+        dismiss: 'The report is dismissed.'
+      },
+      cancel: 'Cancel',
+      ownerMailed: 'Its owner was told by mail.',
+      ownerNotMailed: 'Its owner was not mailed.'
     }
   }
   // Only this file is `as const`: it is the schema every other locale is

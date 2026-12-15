@@ -1,8 +1,5 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import type {
-  DocumentReportReason,
-  ReportDocumentRequest
-} from '@logigator/contract';
+import type { ReportDocumentRequest } from '@logigator/contract';
 import { and, eq, isNull } from 'drizzle-orm';
 import { ApiException } from '../common/api-exception';
 import { ENV, type Env } from '../config/env';
@@ -16,72 +13,14 @@ import {
 import { findByResolvingLink } from '../documents/circuit-queries';
 import { MailService } from '../mail/mail.service';
 import { Metrics } from '../metrics/metrics';
+import {
+  hidAutomatically,
+  operatorReportMail,
+  type OperatorReport
+} from './operator-report-mail';
 
 /** The two kinds of document a report can name, as the API spells them. */
 export type ReportedKind = 'project' | 'component';
-
-/** One stored report and the document it names, as the operator is told. */
-export interface OperatorReport {
-  reportId: string | undefined;
-  source: 'reader' | 'machine';
-  kind: ReportedKind;
-  document: { id: string; link: string; name: string; ownerId: string };
-  reason: DocumentReportReason;
-  explanation: string;
-  contactEmail: string | null;
-  reporterId: string | null;
-  /** Whether the machine's verdict that opened the report hid the document. */
-  hidden: boolean;
-}
-
-/**
- * The operator's mail about one report, from a reader or the machine alike:
- * the summary that is also logged, the page, the explanation, and the
- * `db:moderate` commands that apply. A report whose verdict hid the document
- * has a subject of its own, so it cannot pass for an ordinary report, and
- * offers the commands that confirm or reverse the hide.
- */
-export function operatorReportMail(
-  report: OperatorReport,
-  publicUrl: string
-): { subject: string; body: string; replyTo?: string } {
-  const { kind, document } = report;
-  const command = 'yarn workspace logigator-api run db:moderate';
-  const commands = report.hidden
-    ? [
-        `To confirm the hide, with a reason shown to the owner:`,
-        `  ${command} hide ${kind} ${document.link} --reason "…"`,
-        `To reverse it:`,
-        `  ${command} unhide ${kind} ${document.link}`
-      ]
-    : [
-        `To hide it:`,
-        `  ${command} hide ${kind} ${document.link} --reason "…"`,
-        ...(report.reportId
-          ? [
-              `To close the report without hiding:`,
-              `  ${command} resolve ${report.reportId} --note "…"`
-            ]
-          : [])
-      ];
-
-  return {
-    subject: report.hidden
-      ? `Hidden automatically: ${document.name}`
-      : report.source === 'machine'
-        ? `Document report (${report.reason}, machine): ${document.name}`
-        : `Document report (${report.reason}): ${document.name}`,
-    body: [
-      JSON.stringify(reportSummary(report), null, 2),
-      `\nPage: ${publicUrl}/en/community/${kind}s/${document.link}`,
-      `Source: ${report.source}`,
-      `Contact: ${report.contactEmail ?? 'none given'}`,
-      `\nExplanation:\n${report.explanation}`,
-      `\n${commands.join('\n')}`
-    ].join('\n'),
-    ...(report.contactEmail ? { replyTo: report.contactEmail } : {})
-  };
-}
 
 /** What is logged of a report: who and what, never the explanation. */
 export function reportSummary(report: OperatorReport): Record<string, unknown> {
@@ -93,8 +32,9 @@ export function reportSummary(report: OperatorReport): Record<string, unknown> {
     link: report.document.link,
     owner: report.document.ownerId,
     reason: report.reason,
-    reporter: report.reporterId,
-    ...(report.source === 'machine' ? { hidden: report.hidden } : {})
+    ...(report.source === 'reader'
+      ? { reporter: report.reporterId }
+      : { hidden: hidAutomatically(report) })
   };
 }
 
@@ -201,13 +141,16 @@ export class DocumentReportsService {
           id: document.id,
           link,
           name: document.name,
-          ownerId: document.userId
+          description: document.description,
+          visibility: document.visibility,
+          previewId: document.previewId,
+          ownerId: document.userId,
+          hiddenBy: document.hiddenBy
         },
         reason: body.reason,
         explanation: body.explanation,
         contactEmail: body.contactEmail ?? null,
-        reporterId,
-        hidden: false
+        reporterId
       },
       this.mail,
       this.env.PUBLIC_URL,

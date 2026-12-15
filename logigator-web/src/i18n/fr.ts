@@ -671,6 +671,60 @@ const fr: TranslationSchema = {
       title: 'Page introuvable',
       text: 'La page demandée est introuvable.',
       back: "Retour à l'accueil"
+    },
+    moderation: {
+      title: 'Modération',
+      loading: 'Chargement du signalement',
+      loadingLead: 'Un instant.',
+      loadError: 'Le signalement n’a pas pu être chargé',
+      goneHeading: 'Ce signalement est traité ou n’existe pas',
+      forbiddenHeading: 'Ce compte ne peut pas modérer',
+      forbiddenLead:
+        'Seuls les comptes configurés comme modérateurs examinent les signalements.',
+      hiddenAutomatically: 'Masqué automatiquement',
+      byReader: 'Signalé par un lecteur',
+      byTextCheck: 'Repéré par la vérification du texte',
+      kind: {
+        project: 'Projet',
+        component: 'Composant'
+      },
+      hiddenByModerator: 'Masqué par la modération',
+      description: 'Description',
+      noDescription: 'Aucune description.',
+      openDocument: 'Ouvrir le document',
+      openHiddenHint:
+        'Un document masqué ne s’ouvre que pour son propriétaire.',
+      documentDeleted: 'Le document a été supprimé après le signalement.',
+      explanationReader: 'Ce que le lecteur a écrit',
+      explanationMachine: 'Note de la vérification du texte',
+      contact: 'Adresse de réponse :',
+      actionHeading: 'Décision',
+      actions: {
+        hide: 'Masquer le document',
+        keepHidden: 'Laisser masqué',
+        unhide: 'Réafficher',
+        dismiss: 'Rejeter le signalement'
+      },
+      reasonLabel: 'Motif pour le propriétaire',
+      reasonHint:
+        'Le propriétaire le voit dans l’e-mail et sur la page du document. Rédigez-le en {{language}}.',
+      noteLabel: 'Note',
+      noteHint:
+        'Conservée uniquement avec le signalement. Le propriétaire ne la voit pas.',
+      dismissNoteDefault: 'Aucune infraction constatée.',
+      unhideHint:
+        'Le document est de nouveau visible selon sa visibilité, et son propriétaire est prévenu par e-mail.',
+      conflict:
+        'Le signalement a changé depuis le chargement de cette page. Il est affiché tel qu’il est maintenant ; vérifiez-le et décidez à nouveau.',
+      done: {
+        hide: 'Le document est masqué.',
+        keptHidden: 'Le document reste masqué.',
+        unhide: 'Le document n’est plus masqué.',
+        dismiss: 'Le signalement est rejeté.'
+      },
+      cancel: 'Annuler',
+      ownerMailed: 'Son propriétaire a été prévenu par e-mail.',
+      ownerNotMailed: 'Son propriétaire n’a pas reçu d’e-mail.'
     }
   }
 };

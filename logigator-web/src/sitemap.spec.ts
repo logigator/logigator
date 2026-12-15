@@ -90,7 +90,7 @@ describe('renderSitemap', () => {
   it('lists no page that needs a session or carries a one-shot token', () => {
     for (const page of STATIC_PAGES) {
       expect(page.path, page.path).not.toMatch(
-        /^\/(my|reset-password|verify-email)/
+        /^\/(my|reset-password|verify-email|moderation)/
       );
     }
   });
