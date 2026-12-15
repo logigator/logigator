@@ -7,6 +7,11 @@ listed first.
 
 ### 🔄 Changed
 
+- The website's menu on phones is easier to use, with larger links, a button that
+  opens the editor and direct links to community projects and components.
+- The website's header now has a button that opens the editor. My Projects and
+  My Components moved to the account menu, and the editor's account menu has them
+  too.
 - The editor's settings moved out of the account menu into a dialog of their own,
   with each setting explained. Open it with Edit → Editor Settings, or from the
   project menu on phones.

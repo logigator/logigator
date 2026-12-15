@@ -1,17 +1,26 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { SessionService } from '../../user/session.service';
+import {
+  isActive,
+  Router,
+  RouterLink,
+  RouterLinkActive
+} from '@angular/router';
 import { SiteLinks } from '../site-links';
 import { TranslateDirective } from '../../translation/translate.directive';
 import { NavDrawer } from '../nav-drawer/nav-drawer';
 import { UserMenu } from '../user-menu/user-menu';
 import { SITE_LOGO } from '../site-logo';
-import { BAR_LINK_ACTIVE_CLASS, BAR_LINK_CLASS } from '../link-classes';
+import {
+  BAR_BUTTON_CLASS,
+  BAR_LINK_ACTIVE_CLASS,
+  BAR_LINK_CLASS
+} from '../link-classes';
 
 /**
  * The site bar. It renders personalized in the server's first byte: the render
@@ -22,7 +31,8 @@ import { BAR_LINK_ACTIVE_CLASS, BAR_LINK_CLASS } from '../link-classes';
  * bar carries: the primary scale is scheme-independent, so the bar and its ink
  * are the same in light and dark. Below `md` the navigation links collapse into
  * {@link NavDrawer}; the account control stays, and with it the site's only
- * language and theme controls — hence no gear, and no auth buttons.
+ * language and theme controls — hence no gear, and no auth buttons. The editor
+ * button needs the room `lg` has.
  */
 @Component({
   selector: 'web-top-bar',
@@ -42,12 +52,28 @@ import { BAR_LINK_ACTIVE_CLASS, BAR_LINK_CLASS } from '../link-classes';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TopBar {
+  private readonly router = inject(Router);
   protected readonly links = inject(SiteLinks);
-  protected readonly session = inject(SessionService);
 
   protected readonly logo = SITE_LOGO;
   protected readonly barLinkClass = BAR_LINK_CLASS;
   protected readonly barLinkActiveClass = BAR_LINK_ACTIVE_CLASS;
+  protected readonly barButtonClass = BAR_BUTTON_CLASS;
+
+  /**
+   * The entry opens one listing of a section with several pages, so
+   * `routerLinkActive`, which matches the link's own path, would miss the rest.
+   */
+  private readonly communitySection = this.links.path('/community');
+  protected readonly communityActive = computed(() =>
+    isActive(this.communitySection(), this.router)()
+  );
 
   protected readonly drawerOpen = signal(false);
+
+  protected sectionLinkClass(active: boolean): string {
+    return active
+      ? `${BAR_LINK_CLASS} ${BAR_LINK_ACTIVE_CLASS}`
+      : BAR_LINK_CLASS;
+  }
 }

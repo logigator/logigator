@@ -53,12 +53,11 @@ const de: TranslationSchema = {
     docs: 'Dokumentation',
     examples: 'Beispiele',
     community: 'Community',
-    myProjects: 'Meine Projekte',
-    myComponents: 'Meine Komponenten',
     login: 'Anmelden',
     register: 'Registrieren',
     account: 'Konto',
     logout: 'Abmelden',
+    openEditor: 'Editor öffnen',
     openNavigation: 'Navigation öffnen',
     navigation: 'Navigation',
     userMenu: 'Benutzermenü',
@@ -445,7 +444,7 @@ const de: TranslationSchema = {
     },
     my: {
       nav: {
-        label: 'Meine Arbeit',
+        label: 'Meine Schaltungen',
         projects: 'Projekte',
         components: 'Komponenten'
       },

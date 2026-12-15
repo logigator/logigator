@@ -5,47 +5,89 @@
     [visible]="visible()"
     (visibleChange)="visibleChange.emit($event)"
   >
-    <nav class="flex flex-col gap-1 p-2">
+    <!-- At least as tall as the drawer's body, so the footer links sit at its
+         bottom edge, and scroll with the rest where the viewport is short. -->
+    <nav
+      class="flex min-h-full flex-col gap-5"
+      [attr.aria-label]="t('header.navigation')"
+    >
       <a
-        routerLinkActive="text-primary!"
-        [class]="menuLinkClass"
-        [routerLink]="links.docs()"
+        lgButton
+        size="lg"
+        class="w-full"
+        [href]="links.editor"
         (click)="close()"
-        >{{ t('header.docs') }}</a
       >
-      <a
-        routerLinkActive="text-primary!"
-        [class]="menuLinkClass"
-        [routerLink]="links.examples()"
-        (click)="close()"
-        >{{ t('header.examples') }}</a
-      >
-      <a
-        routerLinkActive="text-primary!"
-        [class]="menuLinkClass"
-        [routerLink]="links.communityProjects()"
-        (click)="close()"
-        >{{ t('header.community') }}</a
-      >
+        {{ t('header.openEditor') }}
+        <i class="ph ph-arrow-right text-base" aria-hidden="true"></i>
+      </a>
 
-      @if (session.user()) {
-      <lg-divider />
-
-      <a
-        routerLinkActive="text-primary!"
-        [class]="menuLinkClass"
-        [routerLink]="links.myProjects()"
-        (click)="close()"
-        >{{ t('header.myProjects') }}</a
-      >
-      <a
-        routerLinkActive="text-primary!"
-        [class]="menuLinkClass"
-        [routerLink]="links.myComponents()"
-        (click)="close()"
-        >{{ t('header.myComponents') }}</a
-      >
+      @for (group of groups(); track $index) {
+      <div>
+        @if (group.headingKey; as heading) {
+        <h3
+          class="px-3 pb-1 text-xs font-semibold tracking-wider text-muted uppercase"
+        >
+          {{ t(heading) }}
+        </h3>
+        }
+        <ul class="flex flex-col gap-1">
+          @for (entry of group.entries; track entry.path) {
+          <li>
+            <a
+              ariaCurrentWhenActive="page"
+              [class]="drawerLinkClass"
+              [routerLinkActive]="drawerLinkActiveClass"
+              [routerLink]="entry.path"
+              (click)="close()"
+            >
+              <i class="text-xl" [class]="entry.icon" aria-hidden="true"></i>
+              {{ t(entry.labelKey) }}
+            </a>
+          </li>
+          }
+        </ul>
+      </div>
       }
+
+      <ul
+        class="mt-auto flex flex-wrap gap-x-4 border-t border-border px-3 pt-3 text-sm text-muted"
+      >
+        <li>
+          <a
+            class="block py-2 hover:text-text"
+            [routerLink]="links.changelog()"
+            (click)="close()"
+            >{{ t('footer.changelog') }}</a
+          >
+        </li>
+        <li>
+          <a
+            class="block py-2 hover:text-text"
+            target="_blank"
+            rel="noopener"
+            [href]="links.repository"
+            (click)="close()"
+            >{{ t('footer.contributing') }}</a
+          >
+        </li>
+        <li>
+          <a
+            class="block py-2 hover:text-text"
+            [routerLink]="links.privacyPolicy()"
+            (click)="close()"
+            >{{ t('footer.privacyPolicy') }}</a
+          >
+        </li>
+        <li>
+          <a
+            class="block py-2 hover:text-text"
+            [routerLink]="links.imprint()"
+            (click)="close()"
+            >{{ t('footer.imprint') }}</a
+          >
+        </li>
+      </ul>
     </nav>
   </lg-drawer>
 </ng-container>

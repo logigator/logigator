@@ -7,6 +7,12 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ### 🔄 Geändert
 
+- Das Menü der Website ist auf dem Handy leichter zu bedienen, mit größeren Links,
+  einem Button zum Editor und direkten Wegen zu den Projekten und Komponenten der
+  Community.
+- In der Kopfzeile der Website gibt es jetzt einen Button zum Editor. „Meine
+  Projekte“ und „Meine Komponenten“ findest du im Benutzermenü, auch in dem des
+  Editors.
 - Die Einstellungen des Editors sind vom Benutzermenü in einen eigenen Dialog
   umgezogen, der jede davon erklärt. Du öffnest ihn über Bearbeiten →
   Editor-Einstellungen, auf dem Handy über das Projektmenü.

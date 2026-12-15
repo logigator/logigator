@@ -7,6 +7,11 @@ la plus récente est indiquée en premier.
 
 ### 🔄 Modifié
 
+- Le menu du site sur téléphone est plus facile à utiliser, avec des liens plus
+  grands, un bouton qui ouvre l'éditeur et un accès direct aux projets et aux
+  composants de la communauté.
+- L'en-tête du site a maintenant un bouton qui ouvre l'éditeur. « Mes projets » et
+  « Mes composants » se trouvent dans le menu du compte, y compris dans l'éditeur.
 - Les paramètres de l'éditeur ont quitté le menu du compte pour leur propre boîte
   de dialogue, qui explique chacun d'eux. Ouvrez-la avec Édition → Paramètres de
   l'éditeur ou, sur téléphone, depuis le menu du projet.

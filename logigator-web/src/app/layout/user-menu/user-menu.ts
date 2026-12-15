@@ -109,6 +109,18 @@ export class UserMenu {
   private signedInRows(): MenuItem[] {
     return [
       {
+        label: this.translation.translate('pages.my.projects.title'),
+        icon: 'ph ph-folder-open',
+        href: this.links.myProjects(),
+        command: () => void this.router.navigateByUrl(this.links.myProjects())
+      },
+      {
+        label: this.translation.translate('pages.my.components.title'),
+        icon: 'ph ph-circuitry',
+        href: this.links.myComponents(),
+        command: () => void this.router.navigateByUrl(this.links.myComponents())
+      },
+      {
         label: this.translation.translate('header.account'),
         icon: 'ph ph-user',
         href: this.links.account(),

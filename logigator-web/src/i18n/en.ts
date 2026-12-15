@@ -57,12 +57,11 @@ const en = {
     docs: 'Documentation',
     examples: 'Examples',
     community: 'Community',
-    myProjects: 'My Projects',
-    myComponents: 'My Components',
     login: 'Login',
     register: 'Sign up',
     account: 'Account',
     logout: 'Logout',
+    openEditor: 'Open editor',
     openNavigation: 'Open navigation',
     navigation: 'Navigation',
     userMenu: 'Account menu',
@@ -452,7 +451,7 @@ const en = {
     },
     my: {
       nav: {
-        label: 'My work',
+        label: 'My circuits',
         projects: 'Projects',
         components: 'Components'
       },

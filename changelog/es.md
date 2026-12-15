@@ -7,6 +7,11 @@ reciente se muestra primero.
 
 ### 🔄 Cambiado
 
+- El menú de la web en el móvil es más fácil de usar, con enlaces más grandes, un
+  botón que abre el editor y acceso directo a los proyectos y componentes de la
+  comunidad.
+- La cabecera de la web tiene ahora un botón que abre el editor. «Mis proyectos» y
+  «Mis componentes» están en el menú de la cuenta, también en el del editor.
 - Los ajustes del editor han pasado del menú de la cuenta a un diálogo propio que
   explica cada uno. Ábrelo con Editar → Ajustes del editor o, en el móvil, desde el
   menú del proyecto.

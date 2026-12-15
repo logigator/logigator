@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ComponentFixture } from '@angular/core/testing';
+import type { UserResponse } from '@logigator/contract';
 import { AVAILABLE_LANGUAGES } from '@logigator/core';
 import { configureTestBed } from '../../../testing/configure-test-bed';
 import { Router } from '@angular/router';
 import { PreferencesService } from '../../storage/preferences.service';
 import { TranslationService } from '../../translation/translation.service';
+import { SessionService } from '../../user/session.service';
+import { SiteLinks } from '../site-links';
 import { HomeContentService } from '../../pages/home/home-content.service';
 import { UserMenu } from './user-menu';
 
@@ -53,6 +56,27 @@ describe('UserMenu', () => {
       .forEach((el) => el.remove());
     document.cookie = 'preferences=; max-age=0; path=/';
     TestBed.resetTestingModule();
+  });
+
+  it('links to the my area only while somebody is signed in', () => {
+    const links = TestBed.inject(SiteLinks);
+    const myArea = [links.myProjects(), links.myComponents(), links.account()];
+    const offered = () => {
+      const hrefs = overlay('a').map((a) => a.getAttribute('href'));
+      return myArea.filter((path) => hrefs.includes(path));
+    };
+
+    const f = TestBed.createComponent(UserMenu);
+    f.detectChanges();
+    (f.nativeElement.querySelector('button') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(offered()).toEqual([]);
+
+    TestBed.inject(SessionService).signedIn({
+      username: 'marek_h'
+    } as UserResponse);
+    f.detectChanges();
+    expect(offered()).toEqual(myArea);
   });
 
   it('offers every language, marking the one the document is rendered in', async () => {

@@ -37,6 +37,7 @@
       <li>
         <a
           [class]="barLinkClass"
+          ariaCurrentWhenActive="page"
           [routerLinkActive]="barLinkActiveClass"
           [routerLink]="links.docs()"
           >{{ t('header.docs') }}</a
@@ -45,6 +46,7 @@
       <li>
         <a
           [class]="barLinkClass"
+          ariaCurrentWhenActive="page"
           [routerLinkActive]="barLinkActiveClass"
           [routerLink]="links.examples()"
           >{{ t('header.examples') }}</a
@@ -52,8 +54,8 @@
       </li>
       <li>
         <a
-          [class]="barLinkClass"
-          [routerLinkActive]="barLinkActiveClass"
+          [class]="sectionLinkClass(communityActive())"
+          [attr.aria-current]="communityActive() ? 'page' : null"
           [routerLink]="links.communityProjects()"
           >{{ t('header.community') }}</a
         >
@@ -63,26 +65,14 @@
     <span class="hidden flex-1 md:block"></span>
 
     <div class="flex items-center gap-2 justify-self-end">
-      @if (session.user()) {
-      <ul class="hidden items-center gap-1 md:flex">
-        <li>
-          <a
-            [class]="barLinkClass"
-            [routerLinkActive]="barLinkActiveClass"
-            [routerLink]="links.myProjects()"
-            >{{ t('header.myProjects') }}</a
-          >
-        </li>
-        <li>
-          <a
-            [class]="barLinkClass"
-            [routerLinkActive]="barLinkActiveClass"
-            [routerLink]="links.myComponents()"
-            >{{ t('header.myComponents') }}</a
-          >
-        </li>
-      </ul>
-      }
+      <a
+        class="hidden lg:inline-flex"
+        [class]="barButtonClass"
+        [href]="links.editor"
+      >
+        {{ t('header.openEditor') }}
+        <i class="ph ph-arrow-right" aria-hidden="true"></i>
+      </a>
 
       <web-user-menu />
     </div>
