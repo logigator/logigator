@@ -944,6 +944,16 @@ const fr: TranslationSchema = {
       "Une erreur inattendue s'est produite. Dites-nous ce que vous faisiez pour que nous puissions la localiser.",
     errorDetails: "Détails de l'erreur",
     placeholder: "Que s'est-il passé ?",
+    stepsLabel: 'Qu’avez-vous fait ?',
+    problemLabel: 'Qu’est-ce qui n’a pas fonctionné ?',
+    minLengthHint: 'Au moins {{count}} caractères.',
+    minLengthError: 'Veuillez écrire au moins {{count}} caractères.',
+    emailLabel: 'Votre adresse e-mail (facultatif)',
+    emailHint: 'Utilisée uniquement pour répondre à ce rapport.',
+    emailInvalid: 'Cette adresse e-mail n’est pas valide.',
+    sentAs: 'Sera envoyé en tant que {{username}}',
+    limitReached:
+      'Vous avez déjà envoyé plusieurs rapports. Veuillez réessayer plus tard.',
     dataNotice:
       'Votre projet actuel, les détails de votre navigateur et votre activité récente sont joints pour nous aider à reproduire le problème.',
     send: 'Envoyer le rapport',

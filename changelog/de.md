@@ -16,6 +16,9 @@ aktuellste Veröffentlichung steht ganz oben.
 - Die Einstellungen des Editors sind vom Benutzermenü in einen eigenen Dialog
   umgezogen, der jede davon erklärt. Du öffnest ihn über Bearbeiten →
   Editor-Einstellungen, auf dem Handy über das Projektmenü.
+- Das Formular für Fehlerberichte im Editor fragt jetzt, was du getan hast und was
+  schiefgelaufen ist. Wenn du eine Antwort möchtest, kannst du eine E-Mail-Adresse
+  angeben.
 
 ## [2.3.1] - 2026-12-15
 

@@ -49,11 +49,15 @@ export class ReportsService {
       await this.mail.sendErrorReport({
         subject: `Error report: ${report.message ?? 'no message'}`,
         body: [
+          // On its own as well: inside the JSON its line breaks are escaped.
+          report.userMessage ? `${report.userMessage}\n` : '',
           JSON.stringify(summary, null, 2),
           report.stack ? `\nStack:\n${report.stack}` : '',
           report.logs ? `\nRecent logs:\n${report.logs}` : ''
         ].join('\n'),
-        circuit: report.projectDump ?? stringify(report.project)
+        circuit: report.projectDump ?? stringify(report.project),
+        // In the mail alone: an address has no place in the log.
+        replyTo: report.contactEmail
       });
     } catch (error) {
       this.logger.error('Could not mail the error report', error);

@@ -932,6 +932,16 @@ const en = {
       'An unexpected error occurred. Tell us what you were doing so we can track it down.',
     errorDetails: 'Error details',
     placeholder: 'What happened?',
+    stepsLabel: 'What did you do?',
+    problemLabel: 'What went wrong?',
+    minLengthHint: 'At least {{count}} characters.',
+    minLengthError: 'Please write at least {{count}} characters.',
+    emailLabel: 'Your email (optional)',
+    emailHint: 'Only used to answer this report.',
+    emailInvalid: 'This is not a valid email address.',
+    sentAs: 'Sending as {{username}}',
+    limitReached:
+      'You have sent several reports already. Please try again later.',
     dataNotice:
       'Your current project, browser details and recent activity are attached to help us reproduce the issue.',
     send: 'Send report',

@@ -23,16 +23,100 @@
     </details>
   }
 
-  <textarea
-    lgTextarea
-    rows="6"
-    class="w-full"
-    [maxlength]="maxLength"
-    [placeholder]="t('bugReport.placeholder')"
-    [ngModel]="message()"
-    [ngModelOptions]="{ standalone: true }"
-    (ngModelChange)="message.set($event)"
-  ></textarea>
+  @if (mode === 'error') {
+    <textarea
+      lgTextarea
+      rows="6"
+      class="w-full"
+      [maxlength]="maxLength"
+      [placeholder]="t('bugReport.placeholder')"
+      [ngModel]="note()"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="note.set($event)"
+    ></textarea>
+  } @else {
+    <lg-form-field
+      #stepsField="lgFormField"
+      inputId="bug-report-steps"
+      required
+      [label]="t('bugReport.stepsLabel')"
+      [hint]="t('bugReport.minLengthHint', { count: minLength })"
+      [error]="
+        stepsInvalid()
+          ? t('bugReport.minLengthError', { count: minLength })
+          : undefined
+      "
+    >
+      <textarea
+        lgTextarea
+        id="bug-report-steps"
+        rows="3"
+        class="w-full"
+        aria-required="true"
+        [maxlength]="maxLength"
+        [invalid]="stepsInvalid()"
+        [attr.aria-describedby]="stepsField.describedBy()"
+        [ngModel]="steps()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="steps.set($event)"
+      ></textarea>
+    </lg-form-field>
+
+    <lg-form-field
+      #problemField="lgFormField"
+      inputId="bug-report-problem"
+      required
+      [label]="t('bugReport.problemLabel')"
+      [hint]="t('bugReport.minLengthHint', { count: minLength })"
+      [error]="
+        problemInvalid()
+          ? t('bugReport.minLengthError', { count: minLength })
+          : undefined
+      "
+    >
+      <textarea
+        lgTextarea
+        id="bug-report-problem"
+        rows="3"
+        class="w-full"
+        aria-required="true"
+        [maxlength]="maxLength"
+        [invalid]="problemInvalid()"
+        [attr.aria-describedby]="problemField.describedBy()"
+        [ngModel]="problem()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="problem.set($event)"
+      ></textarea>
+    </lg-form-field>
+  }
+
+  @if (user(); as account) {
+    <p class="text-sm text-muted">
+      {{ t('bugReport.sentAs', { username: account.username }) }}
+    </p>
+  } @else {
+    <lg-form-field
+      #emailField="lgFormField"
+      inputId="bug-report-email"
+      [label]="t('bugReport.emailLabel')"
+      [hint]="t('bugReport.emailHint')"
+      [error]="emailInvalid() ? t('bugReport.emailInvalid') : undefined"
+    >
+      <input
+        lgInputText
+        id="bug-report-email"
+        type="email"
+        autocomplete="email"
+        class="w-full"
+        maxlength="254"
+        [invalid]="emailInvalid()"
+        [attr.aria-describedby]="emailField.describedBy()"
+        [ngModel]="email()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="email.set($event)"
+      />
+    </lg-form-field>
+  }
 
   <p class="text-xs text-muted">{{ t('bugReport.dataNotice') }}</p>
 
@@ -45,7 +129,7 @@
     >
       {{ t('bugReport.cancel') }}
     </button>
-    <button lgButton [disabled]="!canSend()" (onClick)="send()">
+    <button lgButton (onClick)="send()">
       {{ t('bugReport.send') }}
     </button>
   </div>

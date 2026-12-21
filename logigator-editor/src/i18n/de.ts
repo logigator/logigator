@@ -948,6 +948,16 @@ const de: TranslationSchema = {
       'Ein unerwarteter Fehler ist aufgetreten. Sag uns, was du getan hast, damit wir ihn eingrenzen können.',
     errorDetails: 'Fehlerdetails',
     placeholder: 'Was ist passiert?',
+    stepsLabel: 'Was hast du getan?',
+    problemLabel: 'Was ist schiefgelaufen?',
+    minLengthHint: 'Mindestens {{count}} Zeichen.',
+    minLengthError: 'Bitte schreibe mindestens {{count}} Zeichen.',
+    emailLabel: 'Deine E-Mail-Adresse (optional)',
+    emailHint: 'Nur für eine Antwort auf diesen Bericht.',
+    emailInvalid: 'Das ist keine gültige E-Mail-Adresse.',
+    sentAs: 'Wird als {{username}} gesendet',
+    limitReached:
+      'Du hast schon mehrere Berichte gesendet. Bitte versuche es später noch einmal.',
     dataNotice:
       'Dein aktuelles Projekt, Browser-Details und die jüngste Aktivität werden angehängt, damit wir das Problem nachvollziehen können.',
     send: 'Bericht senden',

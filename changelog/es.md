@@ -15,6 +15,8 @@ reciente se muestra primero.
 - Los ajustes del editor han pasado del menú de la cuenta a un diálogo propio que
   explica cada uno. Ábrelo con Editar → Ajustes del editor o, en el móvil, desde el
   menú del proyecto.
+- El formulario para informar de errores en el editor pregunta ahora qué hiciste y
+  qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
 
 ## [2.3.1] - 2026-12-15
 

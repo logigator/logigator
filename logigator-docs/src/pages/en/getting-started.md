@@ -37,7 +37,7 @@ The first time you use certain tools, such as the Wire tool or scissor select, a
 
 ## Reporting a problem {#reporting-a-problem}
 
-The bug button in the bottom-right corner opens Report a problem. Describe what you did before it went wrong. Your current project, browser details and recent activity are attached to the report. If the editor hits an unexpected error, the same form opens by itself with the error details included.
+The bug button in the bottom-right corner opens Report a problem. Describe what you did and what went wrong, and leave an email address if you would like an answer. Your current project, browser details and recent activity are attached to the report. If the editor hits an unexpected error, the same form opens by itself with the error details included.
 
 ## See also {#see-also}
 

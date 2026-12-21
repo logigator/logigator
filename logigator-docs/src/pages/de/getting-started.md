@@ -37,7 +37,7 @@ Wenn du bestimmte Werkzeuge zum ersten Mal benutzt, etwa das Leitungswerkzeug od
 
 ## Ein Problem melden {#reporting-a-problem}
 
-Die Käfer-Schaltfläche in der rechten unteren Ecke öffnet „Problem melden“. Beschreibe, was du getan hast, bevor der Fehler auftrat. Dein aktuelles Projekt, Browserdetails und die letzten Aktivitäten werden dem Bericht angehängt. Tritt im Editor ein unerwarteter Fehler auf, öffnet sich dasselbe Formular von selbst, mit den Fehlerdetails.
+Die Käfer-Schaltfläche in der rechten unteren Ecke öffnet „Problem melden“. Beschreibe, was du getan hast und was schiefgelaufen ist, und gib eine E-Mail-Adresse an, wenn du eine Antwort möchtest. Dein aktuelles Projekt, Browserdetails und die letzten Aktivitäten werden dem Bericht angehängt. Tritt im Editor ein unerwarteter Fehler auf, öffnet sich dasselbe Formular von selbst, mit den Fehlerdetails.
 
 ## Siehe auch {#see-also}
 

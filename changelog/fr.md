@@ -15,6 +15,9 @@ la plus récente est indiquée en premier.
 - Les paramètres de l'éditeur ont quitté le menu du compte pour leur propre boîte
   de dialogue, qui explique chacun d'eux. Ouvrez-la avec Édition → Paramètres de
   l'éditeur ou, sur téléphone, depuis le menu du projet.
+- Le formulaire de rapport de bug de l'éditeur demande maintenant ce que vous avez
+  fait et ce qui n'a pas fonctionné, et vous pouvez laisser une adresse e-mail pour
+  recevoir une réponse.
 
 ## [2.3.1] - 2026-12-15
 

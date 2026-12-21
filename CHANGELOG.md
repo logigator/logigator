@@ -15,6 +15,8 @@ listed first.
 - The editor's settings moved out of the account menu into a dialog of their own,
   with each setting explained. Open it with Edit → Editor Settings, or from the
   project menu on phones.
+- The bug report form in the editor now asks what you did and what went wrong, and
+  you can leave an email address if you'd like an answer.
 
 ## [2.3.1] - 2026-12-15
 

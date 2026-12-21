@@ -12,6 +12,7 @@ import { ProjectDumpService } from '../persistence/dump/project-dump.service';
 import { ProjectService } from '../project/project.service';
 import { LoggingService } from '../logging/logging.service';
 import { ToastService } from '../logging/toast.service';
+import type { BugReportResult } from './bug-report-dialog.component';
 import {
   reportErrorRequestSchema,
   type ReportErrorRequest
@@ -23,12 +24,13 @@ const flush = (): Promise<void> =>
 
 describe('BugReportService', () => {
   let service: BugReportService;
-  let onClose$: Subject<string | undefined>;
+  let onClose$: Subject<BugReportResult | undefined>;
   let open: Mock;
   let report: Mock;
   let now: number;
 
   beforeEach(() => {
+    localStorage.clear();
     now = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
 
@@ -64,7 +66,7 @@ describe('BugReportService', () => {
         },
         {
           provide: ToastService,
-          useValue: { success: vi.fn(), error: vi.fn() }
+          useValue: { success: vi.fn(), warn: vi.fn(), error: vi.fn() }
         }
       ]
     });
@@ -89,7 +91,7 @@ describe('BugReportService', () => {
 
   it('submits a full payload when the user sends the report', async () => {
     service.handleUncaughtError(new Error('kaboom'));
-    onClose$.next('here is what happened');
+    onClose$.next({ message: 'here is what happened' });
     onClose$.complete();
     await flush();
 
@@ -144,7 +146,7 @@ describe('BugReportService', () => {
         },
         {
           provide: ToastService,
-          useValue: { success: vi.fn(), error: vi.fn() }
+          useValue: { success: vi.fn(), warn: vi.fn(), error: vi.fn() }
         }
       ]
     });
@@ -153,7 +155,7 @@ describe('BugReportService', () => {
     const err = new Error('m'.repeat(10_000));
     err.stack = 's'.repeat(60_000);
     svc.handleUncaughtError(err);
-    onClose$.next('here is what happened');
+    onClose$.next({ message: 'here is what happened' });
     onClose$.complete();
     await flush();
 
@@ -165,7 +167,7 @@ describe('BugReportService', () => {
 
   it('stamps a manual report with a correlation id linking it to analytics', async () => {
     service.openManualReport();
-    onClose$.next('found a bug');
+    onClose$.next({ message: 'found a bug' });
     onClose$.complete();
     await flush();
 
@@ -177,12 +179,34 @@ describe('BugReportService', () => {
 
   it('reuses the error handler correlation id when reporting an uncaught error', async () => {
     service.handleUncaughtError(new Error('boom'), 'given-correlation-id');
-    onClose$.next('');
+    onClose$.next({ message: '' });
     onClose$.complete();
     await flush();
 
     const payload = report.mock.calls[0][0] as ReportErrorRequest;
     expect(payload.correlationId).toBe('given-correlation-id');
+  });
+
+  it('stops manual reports at the hourly limit, but not error reports', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000_000);
+    const sendManual = async () => {
+      onClose$ = new Subject();
+      open.mockReturnValue({ onClose: onClose$ });
+      service.openManualReport();
+      onClose$.next({ message: 'found a bug' });
+      await flush();
+    };
+    for (let sent = 0; sent < 4; sent += 1) await sendManual();
+    expect(report).toHaveBeenCalledTimes(3);
+
+    service.handleUncaughtError(new Error('boom'));
+    onClose$.next({ message: '' });
+    await flush();
+    expect(open).toHaveBeenCalledTimes(4);
+
+    clock.mockReturnValue(1_000_000_000 + 60 * 60 * 1000);
+    await sendManual();
+    expect(open).toHaveBeenCalledTimes(5);
   });
 
   it('reopens for a new error only once the cooldown elapses', async () => {

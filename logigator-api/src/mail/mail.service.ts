@@ -124,7 +124,8 @@ export class MailService {
    * Mails a client-side error report to whoever reads them, or does nothing
    * when nobody does. The one mail with no recipient and no locale: it goes to
    * the operator, so the address is configuration. The circuit rides along as
-   * an attachment, since inline it would make the body unreadable.
+   * an attachment, since inline it would make the body unreadable. A reporter
+   * who left an address is the reply-to.
    *
    * @returns whether a mail was sent.
    */
@@ -132,10 +133,12 @@ export class MailService {
     subject: string;
     body: string;
     circuit?: string;
+    replyTo?: string;
   }): Promise<boolean> {
     return this.sendToOperator({
       subject: report.subject,
       text: report.body,
+      ...(report.replyTo ? { replyTo: report.replyTo } : {}),
       attachments: report.circuit
         ? [{ filename: 'circuit.json', content: report.circuit }]
         : []

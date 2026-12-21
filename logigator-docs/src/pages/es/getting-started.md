@@ -37,7 +37,7 @@ La primera vez que usas ciertas herramientas, como la herramienta de cable o el 
 
 ## Informar de un problema {#reporting-a-problem}
 
-El botón con forma de insecto, en la esquina inferior derecha, abre «Informar de un problema». Describe lo que hacías antes de que fallara. Tu proyecto actual, datos del navegador y la actividad reciente se adjuntan al informe. Si el editor sufre un error inesperado, el mismo formulario se abre solo, con los detalles del error.
+El botón con forma de insecto, en la esquina inferior derecha, abre «Informar de un problema». Describe qué hiciste y qué salió mal, y deja un correo electrónico si quieres una respuesta. Tu proyecto actual, datos del navegador y la actividad reciente se adjuntan al informe. Si el editor sufre un error inesperado, el mismo formulario se abre solo, con los detalles del error.
 
 ## Ver también {#see-also}
 

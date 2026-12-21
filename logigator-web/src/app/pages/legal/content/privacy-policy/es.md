@@ -1,4 +1,4 @@
-Última actualización: 1 de noviembre de 2026
+Última actualización: 21 de diciembre de 2026
 
 Esta política describe qué datos personales trata Logigator, con qué finalidad, con qué base jurídica y durante cuánto tiempo. Se aplica al sitio web y al editor en logigator.com. La versión alemana es la vinculante; las versiones inglesa, francesa y española son traducciones.
 
@@ -106,7 +106,7 @@ La base jurídica es tu consentimiento (art. 6, apdo. 1, letra a del RGPD, § 16
 
 ## Informes de errores
 
-Desde el editor puedes informarnos de un error. Un informe solo se envía cuando haces clic en «Enviar informe». Contiene tu descripción, el mensaje de error con sus detalles técnicos, información sobre tu navegador, tu sistema operativo, tu tarjeta gráfica y tu pantalla, la dirección en la que estabas, las últimas líneas del registro del editor, el proyecto abierto y, si has iniciado sesión, el identificador de tu cuenta.
+Desde el editor puedes informarnos de un error. Un informe solo se envía cuando haces clic en «Enviar informe». Contiene tu descripción, tu dirección de correo electrónico si la indicas para que podamos responderte, el mensaje de error con sus detalles técnicos, información sobre tu navegador, tu sistema operativo, tu tarjeta gráfica y tu pantalla, la dirección en la que estabas, las últimas líneas del registro del editor, el proyecto abierto y, si has iniciado sesión, el identificador de tu cuenta.
 
 El informe nos llega por correo y queda anotado en el registro del servidor. Lo eliminamos en cuanto el error está corregido y, como máximo, al cabo de seis meses.
 

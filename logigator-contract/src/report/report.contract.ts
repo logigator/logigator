@@ -50,6 +50,8 @@ export const reportErrorRequestSchema = z
     message: z.string().max(4000).optional(),
     stack: z.string().max(20_000).optional(),
     userMessage: z.string().max(4000).optional(),
+    /** Where a signed-out reporter wants an answer. */
+    contactEmail: emailSchema.optional(),
     client: reportClientInfoSchema.optional(),
     /** Recent client log lines leading up to the failure. */
     logs: z.string().max(100_000).optional(),
