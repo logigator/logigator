@@ -112,7 +112,8 @@ interface DocumentGroupRow extends DocumentGroup {
 /**
  * One kind's documents by visibility and hidden state, in one scan. Parked is
  * a pending text whose failures reached the limit, the half of
- * `analysisPendingWhere` the worker steps over.
+ * `analysisPendingWhere` the worker steps over. An empty document is not
+ * counted as awaiting its check: the worker takes none until it is drawn on.
  */
 async function readDocumentGroups(
   db: Queryable,
@@ -132,7 +133,7 @@ async function readDocumentGroups(
         Number
       ),
       awaitingCheck:
-        sql`count(*) filter (where ${awaitingCheck(table, analysisRuns)})`.mapWith(
+        sql`count(*) filter (where (${table.componentCount} > 0 or ${table.wireCount} > 0) and ${awaitingCheck(table, analysisRuns)})`.mapWith(
           Number
         ),
       parked:

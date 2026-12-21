@@ -204,7 +204,7 @@ export class Metrics {
 
   readonly textsAwaitingCheck = new Gauge({
     name: 'logigator_texts_awaiting_check',
-    help: 'Public documents whose current text waits for its check, while text analysis runs.',
+    help: 'Public documents, empty ones aside, whose current text waits for its check, while text analysis runs.',
     registers: [this.registry]
   });
 

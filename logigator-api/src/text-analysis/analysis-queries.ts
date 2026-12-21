@@ -51,11 +51,10 @@ interface ClaimedRow extends Record<string, unknown> {
  *
  * Pending is `analyzed_digest IS DISTINCT FROM text_digest`, so every write
  * path that changes the text makes the row pending again by itself. A private
- * or hidden document is never taken: it may not leave the database. An
- * unlisted empty one, with neither a component nor a wire, is passed by too:
- * nobody is shown it, and drawn on later it is taken from then, its text still
- * pending. A public empty one is taken like any other, since anybody can open
- * it and its text has to be judged. A text that failed
+ * or hidden document is never taken: it may not leave the database. An empty
+ * one, with neither a component nor a wire, is passed by too, whatever its
+ * visibility: no listing shows it, and drawn on later it is taken from then,
+ * its text still pending and so unlisted until checked. A text that failed
  * `MAX_ANALYSIS_ATTEMPTS` times is parked until its digest moves.
  *
  * The debounce covers the author's versions as well as the original: a version
@@ -81,7 +80,7 @@ export async function claimPending(
        WHERE id IN (
          SELECT id FROM ${table}
           WHERE ${analysisPendingWhere(table)}
-            AND NOT (visibility = 'unlisted' AND component_count = 0 AND wire_count = 0)
+            AND (component_count > 0 OR wire_count > 0)
             AND last_edited_at < now() - make_interval(secs => ${options.debounceSeconds})
             AND NOT EXISTS (
               SELECT 1 FROM ${textTableOf(table)} human
