@@ -80,6 +80,8 @@ reciente se muestra primero.
   mensaje te avisa si no se puede cargar el simulador.
 - El tablero ya no se queda congelado cuando el navegador le retira los gráficos,
   por ejemplo tras mucho tiempo en segundo plano.
+- Los mensajes de la esquina de la pantalla ahora aparecen delante de un diálogo
+  abierto y no detrás.
 
 ## [2.3.1] - 2026-12-15
 

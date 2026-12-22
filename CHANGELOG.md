@@ -77,6 +77,8 @@ listed first.
   message says so if the simulator can't be loaded.
 - The board no longer freezes for good when the browser takes its graphics away,
   for example after a long time in the background.
+- Messages in the corner of the screen now appear in front of an open dialog instead
+  of behind it.
 
 ## [2.3.1] - 2026-12-15
 
