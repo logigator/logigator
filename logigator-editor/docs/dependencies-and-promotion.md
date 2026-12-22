@@ -74,6 +74,14 @@ nested references session → file-local. Numbering is first-encounter
 session-order-independent and the same circuit always serializes
 byte-identically.
 
+Snapshots that would be stored identically — same circuit, details and
+provenance, nested ones included — become **one** definition, whatever session
+type ids they have: placing a master beside a component that embeds it, or again
+after a reload or after opening its editor, freezes the same state twice.
+Snapshots that differ in anything, the version included, stay separate, so a
+document may hold several of one master. Merging by `source` alone would be
+wrong: unsaved edits give two different circuits the same version.
+
 Provenance is `{ id: currentIdForId(def.id), version, origin }`. The `version`
 is kept verbatim but defaults to 1: an id with no version emits no provenance at
 all and re-orphans on reload. `origin` is read live from `resolveMaster`, so a
@@ -328,10 +336,9 @@ from it**:
   not fatal**: the cascade makes "snapshot, no edge" the steady state after a
   delete, and failing the save would let somebody else's deletion break a
   circuit that does not need them.
-- **A document embedding two snapshots of one master is refused** in strict mode
-  (lenient keeps the first): its instances would render from two frozen copies
-  of one component, and an edge table keyed by (dependent, dependency) has one
-  row to give it either way.
+- **A document may embed several snapshots of one master**, since instances stay
+  at the version they were placed at. The edge is still one: it says _that_ the
+  document embeds the master, and which versions is the document's own answer.
 - **A read answers `dependencies[]` describing each master as it stands now** —
   that `version` against the embedded snapshot's is the whole "an update is
   available" signal, since the document already embeds everything needed to

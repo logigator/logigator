@@ -20,6 +20,11 @@ aktuellste Veröffentlichung steht ganz oben.
   schiefgelaufen ist. Wenn du eine Antwort möchtest, kannst du eine E-Mail-Adresse
   angeben.
 
+### 🐛 Behoben
+
+- Cloud-Projekte und -Komponenten, in denen zwei Versionen derselben Komponente
+  stecken, lassen sich wieder speichern und hochladen.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Geändert

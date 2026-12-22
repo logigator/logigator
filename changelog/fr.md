@@ -19,6 +19,11 @@ la plus récente est indiquée en premier.
   fait et ce qui n'a pas fonctionné, et vous pouvez laisser une adresse e-mail pour
   recevoir une réponse.
 
+### 🐛 Corrigé
+
+- Les projets et composants dans le cloud qui contiennent deux versions d'un même
+  composant peuvent de nouveau être enregistrés et téléversés.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Modifié

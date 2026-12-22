@@ -108,13 +108,11 @@ describe('parseCircuitDocument', () => {
       ]
     });
 
-    it('emits one edge per server-origin snapshot, keyed by its document type id', () => {
+    it('names the master of a server-origin snapshot', () => {
       const result = parseCircuitDocument(
         withSource({ id: 'uuid-1', version: 7, origin: 'server' })
       );
-      expect(result.dependencies).toEqual([
-        { id: 'uuid-1', version: 7, model: 1000 }
-      ]);
+      expect(result.dependencies).toEqual(['uuid-1']);
     });
 
     it('treats a source-less snapshot as self-contained, not as an error', () => {
@@ -130,10 +128,10 @@ describe('parseCircuitDocument', () => {
       expect(result.dependencies).toEqual([]);
     });
 
-    describe('two snapshots of one master', () => {
-      const twice = {
+    it('keeps every snapshot of one master and names the master once', () => {
+      const result = parseCircuitDocument({
         ...EMPTY,
-        definitions: [1000, 1001].map((type) => ({
+        definitions: [1000, 1001].map((type, index) => ({
           type,
           name: 'D',
           symbol: 'D',
@@ -143,25 +141,12 @@ describe('parseCircuitDocument', () => {
           labels: [],
           components: [],
           wires: '',
-          source: { id: 'uuid-1', version: 7, origin: 'server' }
+          source: { id: 'uuid-1', version: 7 + index, origin: 'server' }
         }))
-      };
-
-      it('is rejected in strict mode', () => {
-        expect(() => parseCircuitDocument(twice)).toThrow(
-          CircuitIntegrityError
-        );
       });
-
-      it('keeps the first edge in lenient mode and reports the second', () => {
-        const result = parseCircuitDocument(twice, { mode: 'lenient' });
-        expect(result.dependencies).toEqual([
-          { id: 'uuid-1', version: 7, model: 1000 }
-        ]);
-        expect(result.warnings).toEqual([
-          expect.stringContaining('two snapshots of library component uuid-1')
-        ]);
-      });
+      expect(result.definitions.map((d) => d.source?.version)).toEqual([7, 8]);
+      expect(result.dependencies).toEqual(['uuid-1']);
+      expect(result.warnings).toEqual([]);
     });
   });
 

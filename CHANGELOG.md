@@ -18,6 +18,11 @@ listed first.
 - The bug report form in the editor now asks what you did and what went wrong, and
   you can leave an email address if you'd like an answer.
 
+### 🐛 Fixed
+
+- Cloud projects and components that contain two versions of the same component can
+  be saved and uploaded again.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Changed

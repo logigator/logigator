@@ -1,0 +1,49 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6ee2d048-a2ff-477c-8423-6860fe645bb5",
+  "prevIds": ["bf968210-6d1e-4642-be2c-5708d74c1f6e"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "component_dependencies",
+        "model_id"
+      ],
+      "writes": [
+        "s|col|public.component_dependencies.model_id",
+        "n|col|public.component_dependencies.model_id",
+        "e|col|public.component_dependencies.model_id"
+      ],
+      "reads": ["n|tbl|public.component_dependencies", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_dependencies",
+        "model_id"
+      ],
+      "writes": [
+        "s|col|public.project_dependencies.model_id",
+        "n|col|public.project_dependencies.model_id",
+        "e|col|public.project_dependencies.model_id"
+      ],
+      "reads": ["n|tbl|public.project_dependencies", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"component_dependencies\",\"model_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"project_dependencies\",\"model_id\"]"
+    }
+  ]
+}

@@ -18,6 +18,11 @@ reciente se muestra primero.
 - El formulario para informar de errores en el editor pregunta ahora qué hiciste y
   qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
 
+### 🐛 Arreglado
+
+- Los proyectos y componentes en la nube que contienen dos versiones del mismo
+  componente se pueden volver a guardar y subir.
+
 ## [2.3.1] - 2026-12-15
 
 ### 🔄 Cambiado

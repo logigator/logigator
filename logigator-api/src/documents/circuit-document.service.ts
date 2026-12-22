@@ -9,7 +9,6 @@ import {
   migrateToCurrent,
   parseCircuitDocument,
   UnsupportedVersionError,
-  type CircuitDependencyEdge,
   type CircuitSummary,
   type CurrentCircuitFile
 } from '@logigator/core';
@@ -24,8 +23,8 @@ export interface IngestedCircuit {
   wireCount: number;
   /** The port surface; only a library component stores it. */
   summary: CircuitSummary;
-  /** Which library masters the document embeds, at most one edge each. */
-  dependencies: CircuitDependencyEdge[];
+  /** The distinct ids of the library masters the document embeds. */
+  dependencies: string[];
   /**
    * The fork parent the document *claims*, resolved against nothing. Checking
    * it against real rows is the trust anchor of the attribution feature.

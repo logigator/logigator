@@ -38,16 +38,6 @@ import { CircuitIntegrityError, InvalidFileError } from './circuit-file.errors';
  */
 export type ParseMode = 'strict' | 'lenient';
 
-/** One edge from this document to a library master it embeds a snapshot of. */
-export interface CircuitDependencyEdge {
-  /** The master's persistent id in the library it lives in. */
-  id: string;
-  /** The master version the embedded snapshot was frozen at. */
-  version: number;
-  /** The document-local type id this document's instances reference. */
-  model: number;
-}
-
 /** Derived counts worth keeping beside the document as queryable columns. */
 export interface CircuitStats {
   components: number;
@@ -66,7 +56,8 @@ export interface ParsedCircuitDocument {
   body: SerializedCircuitBody;
   /** Its embedded custom-component snapshots, likewise decoded. */
   definitions: SnapshotDefinition[];
-  dependencies: CircuitDependencyEdge[];
+  /** The distinct ids of the library masters it embeds snapshots of. */
+  dependencies: string[];
   stats: CircuitStats;
   /** Migration notices plus lenient-mode repairs. */
   warnings: string[];
@@ -127,7 +118,7 @@ export function parseCircuitDocument(
     file: mode === 'lenient' ? reassemble(file, body, definitions) : file,
     body,
     definitions,
-    dependencies: extractDependencies(definitions, report),
+    dependencies: extractDependencies(definitions),
     stats: {
       components: body.components.length,
       wires: body.wires.length,
@@ -148,40 +139,20 @@ function reassemble(
 }
 
 /**
- * Only a `'server'` origin is a resolvable edge; a `'browser'` origin or an
- * absent `source` contributes none and is not an error.
+ * Only a `'server'` origin names a resolvable master; a `'browser'` origin or
+ * an absent `source` contributes none and is not an error.
  *
- * At most one edge per master: the same master under two type ids is a document
- * disagreeing with itself, and an edge table keyed by (dependent, dependency)
- * has one row to give it. `strict` rejects it, `lenient` keeps the first.
+ * Instances keep the state they were placed at, so a document may embed several
+ * snapshots of one master. Each master is listed once.
  */
 function extractDependencies(
-  definitions: readonly SnapshotDefinition[],
-  report: (message: string) => void
-): CircuitDependencyEdge[] {
-  const edges: CircuitDependencyEdge[] = [];
-  const seen = new Set<string>();
-
-  for (const definition of definitions) {
-    const source = definition.source;
-    if (source?.origin !== 'server') continue;
-
-    if (seen.has(source.id)) {
-      report(
-        `definitions embed two snapshots of library component ${source.id}, under types ` +
-          `${edges.find((edge) => edge.id === source.id)?.model} and ${definition.type}`
-      );
-      continue;
-    }
-    seen.add(source.id);
-
-    edges.push({
-      id: source.id,
-      version: source.version,
-      model: definition.type
-    });
+  definitions: readonly SnapshotDefinition[]
+): string[] {
+  const ids = new Set<string>();
+  for (const { source } of definitions) {
+    if (source?.origin === 'server') ids.add(source.id);
   }
-  return edges;
+  return [...ids];
 }
 
 /**
