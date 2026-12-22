@@ -63,6 +63,20 @@ describe('ComponentDescriptionComponent', () => {
     expect(button()).toBeNull();
   });
 
+  it('starts the next text at its top', () => {
+    render('Long', 400);
+    button()!.click();
+    fixture.detectChanges();
+    content().scrollTop = 300;
+
+    render('Another long one', 200);
+    content().dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(content().scrollTop).toBe(0);
+    expect(button()!.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('opens when the browser scrolls hidden text into view', () => {
     render('Long with a [link](https://example.com)', 200);
     content().scrollTop = 30;

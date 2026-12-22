@@ -77,6 +77,11 @@ export class ComponentDescriptionComponent {
     viewChild.required<ElementRef<HTMLElement>>('content');
 
   constructor() {
+    // The element outlives its text, and would keep the offset of the last one.
+    afterRenderEffect(() => {
+      this.text();
+      this.content().nativeElement.scrollTop = 0;
+    });
     afterRenderEffect(() => {
       this.text();
       this.measure();
