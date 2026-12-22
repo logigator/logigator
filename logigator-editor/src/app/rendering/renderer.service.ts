@@ -91,8 +91,13 @@ export class RendererService {
         globalMove: false
       }
     });
-    const renderer = await this._creating;
-    this._creating = null;
+    let renderer: Renderer;
+    try {
+      renderer = await this._creating;
+    } finally {
+      // Cleared on failure too, so a later lease starts a fresh attempt.
+      this._creating = null;
+    }
     if (this._leases === 0) {
       // Every lease was released while the renderer was still booting.
       renderer.destroy();
