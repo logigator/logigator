@@ -5,6 +5,8 @@ listed first.
 
 ## [Unreleased]
 
+## [2.4.0-beta.1] - 2026-12-22
+
 ### ✨ Added
 
 - If a cloud project or component was changed in another tab or on another device,
@@ -50,29 +52,22 @@ listed first.
   longer claims that it was changed somewhere else.
 - Holding down Ctrl+S or the shortcut that starts the simulation no longer repeats
   it, and the save dialog no longer opens several times.
-- A failed cloud save shows one message with the reason instead of two.
 - The editor no longer asks for a bug report when a browser extension causes the
   error.
-- The Keyboard component's window no longer shows an error when the browser or an
-  extension fills in text.
 - iPads with a current version of Safari are no longer told that their browser is
   not supported.
 - Importing a file that can't be opened now says why: it isn't a Logigator file,
   it is damaged, or it was made with a newer version.
 - Adding a shared circuit to your library while signed out now shows a hint with a
   button to sign in, instead of an error.
-- Searching the community or your own projects for a very long text no longer ends
-  on an error page.
 - Opening another project while pasted parts are still floating no longer leaves you
   with a board that doesn't respond.
 - The Edit menu can no longer change a circuit while it is being simulated, which
   could make the simulation fail.
-- Tips in the editor no longer cover the cookie question on phones.
 - Saving in the browser no longer fails until you reload the page when the browser
   has closed its storage in the background.
 - Editing a component that you uploaded in another tab now opens it from the
   cloud, and one that no longer exists disappears from the list.
-- The editor now starts even if one of its fonts can't be loaded.
 - The simulation no longer fails to start after a brief connection problem, and a
   message says so if the simulator can't be loaded.
 - The board no longer freezes for good when the browser takes its graphics away,
@@ -383,7 +378,8 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.1...HEAD
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.4.0-beta.1...HEAD
+[2.4.0-beta.1]: https://github.com/logigator/logigator/compare/v2.3.1...v2.4.0-beta.1
 [2.3.1]: https://github.com/logigator/logigator/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/logigator/logigator/compare/v2.1.3...v2.2.0

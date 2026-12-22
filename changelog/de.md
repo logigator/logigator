@@ -5,6 +5,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+## [2.4.0-beta.1] - 2026-12-22
+
 ### ✨ Hinzugefügt
 
 - Wurde ein Cloud-Projekt oder eine Cloud-Komponente in einem anderen Tab oder auf
@@ -55,31 +57,22 @@ aktuellste Veröffentlichung steht ganz oben.
   heißt es beim Speichern nicht mehr, sie sei an anderer Stelle geändert worden.
 - Wenn du Ctrl+S oder die Taste zum Starten der Simulation gedrückt hältst, wird
   das nicht mehr wiederholt, und der Speichern-Dialog öffnet sich nur einmal.
-- Schlägt das Speichern in der Cloud fehl, erscheint nur noch eine Meldung mit dem
-  Grund statt zwei.
 - Der Editor bittet nicht mehr um einen Fehlerbericht, wenn eine
   Browser-Erweiterung den Fehler verursacht.
-- Das Fenster der Tastatur zeigt keinen Fehler mehr, wenn der Browser oder eine
-  Erweiterung Text einfügt.
 - iPads mit einer aktuellen Version von Safari bekommen nicht mehr gemeldet, dass
   ihr Browser nicht unterstützt wird.
 - Lässt sich eine Datei nicht importieren, erfährst du jetzt, warum: Es ist keine
   Logigator-Datei, sie ist beschädigt oder stammt aus einer neueren Version.
 - Wenn du abgemeldet eine geteilte Schaltung in deine Bibliothek übernimmst,
   erscheint jetzt ein Hinweis mit einem Button zum Anmelden statt eines Fehlers.
-- Wer in der Community oder in den eigenen Projekten nach einem sehr langen Text
-  sucht, landet nicht mehr auf einer Fehlerseite.
 - Wenn du ein anderes Projekt öffnest, während eingefügte Teile noch schweben,
   reagiert die Arbeitsfläche danach wieder normal.
 - Das Menü „Bearbeiten“ kann eine Schaltung nicht mehr verändern, während sie
   simuliert wird. Bisher konnte die Simulation daran scheitern.
-- Tipps im Editor verdecken auf dem Handy nicht mehr die Cookie-Frage.
 - Das Speichern im Browser schlägt nicht mehr bis zum Neuladen der Seite fehl,
   wenn der Browser seinen Speicher im Hintergrund geschlossen hat.
 - Eine Komponente, die du in einem anderen Tab hochgeladen hast, öffnet sich jetzt
   aus der Cloud, und eine gelöschte verschwindet aus der Liste.
-- Der Editor startet jetzt auch dann, wenn eine seiner Schriftarten nicht geladen
-  werden kann.
 - Die Simulation scheitert beim Start nicht mehr an kurzen Verbindungsproblemen.
   Kann der Simulator nicht geladen werden, sagt dir das eine Meldung.
 - Die Arbeitsfläche friert nicht mehr dauerhaft ein, wenn der Browser ihr die

@@ -5,6 +5,8 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+## [2.4.0-beta.1] - 2026-12-22
+
 ### ✨ Ajouté
 
 - Si un projet ou un composant cloud a été modifié dans un autre onglet ou sur un
@@ -56,32 +58,22 @@ la plus récente est indiquée en premier.
   cloud, son enregistrement n'affirme plus qu'il a été modifié ailleurs.
 - Maintenir Ctrl+S ou le raccourci qui lance la simulation enfoncé ne répète plus
   l'action, et la boîte de dialogue d'enregistrement ne s'ouvre qu'une fois.
-- Un enregistrement cloud qui échoue affiche un seul message avec la raison, au
-  lieu de deux.
 - L'éditeur ne demande plus de rapport de bug quand l'erreur vient d'une extension
   du navigateur.
-- La fenêtre du clavier n'affiche plus d'erreur quand le navigateur ou une
-  extension remplit du texte.
 - Les iPad avec une version récente de Safari n'affichent plus que leur navigateur
   n'est pas pris en charge.
 - Quand l'import d'un fichier échoue, l'éditeur dit pourquoi : ce n'est pas un
   fichier Logigator, il est endommagé ou il vient d'une version plus récente.
 - Ajouter un circuit partagé à votre bibliothèque sans être connecté affiche
   maintenant un message avec un bouton de connexion au lieu d'une erreur.
-- Rechercher un texte très long dans la communauté ou dans vos projets n'aboutit
-  plus à une page d'erreur.
 - Ouvrir un autre projet pendant que des éléments collés flottent encore ne laisse
   plus un plan de travail qui ne répond pas.
 - Le menu Édition ne peut plus modifier un circuit pendant sa simulation, ce qui
   pouvait la faire échouer.
-- Les conseils de l'éditeur ne masquent plus la question sur les cookies sur
-  téléphone.
 - L'enregistrement dans le navigateur n'échoue plus jusqu'au rechargement de la
   page lorsque le navigateur a fermé son stockage en arrière-plan.
 - Un composant téléversé dans un autre onglet s'ouvre maintenant depuis le cloud,
   et un composant supprimé disparaît de la liste.
-- L'éditeur démarre maintenant même si l'une de ses polices ne peut pas être
-  chargée.
 - La simulation n'échoue plus au démarrage après une brève coupure de connexion, et
   un message vous prévient si le simulateur ne peut pas être chargé.
 - Le plan de travail ne reste plus figé quand le navigateur lui retire l'affichage

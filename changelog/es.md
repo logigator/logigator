@@ -5,6 +5,8 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+## [2.4.0-beta.1] - 2026-12-22
+
 ### ✨ Añadido
 
 - Si un proyecto o componente en la nube se modificó en otra pestaña o en otro
@@ -52,30 +54,22 @@ reciente se muestra primero.
   al guardarlo ya no se dice que se modificó en otro sitio.
 - Mantener pulsado Ctrl+S o el atajo que inicia la simulación ya no repite la
   acción, y el diálogo de guardar se abre una sola vez.
-- Cuando falla el guardado en la nube, aparece un solo mensaje con el motivo en
-  lugar de dos.
 - El editor ya no pide un informe de error cuando el fallo lo causa una extensión
   del navegador.
-- La ventana del teclado ya no muestra un error cuando el navegador o una
-  extensión rellena texto.
 - Los iPad con una versión actual de Safari ya no reciben el aviso de que su
   navegador no es compatible.
 - Si un archivo no se puede importar, ahora se te dice por qué: no es un archivo
   de Logigator, está dañado o se creó con una versión más reciente.
 - Al añadir un circuito compartido a tu biblioteca sin haber iniciado sesión,
   ahora aparece un aviso con un botón para iniciarla en lugar de un error.
-- Buscar un texto muy largo en la comunidad o en tus proyectos ya no lleva a una
-  página de error.
 - Abrir otro proyecto mientras los elementos pegados aún flotan ya no deja el
   tablero sin responder.
 - El menú Editar ya no puede cambiar un circuito mientras se simula, algo que podía
   hacer fallar la simulación.
-- Los consejos del editor ya no tapan la pregunta sobre las cookies en el móvil.
 - Guardar en el navegador ya no falla hasta recargar la página cuando el navegador
   ha cerrado su almacenamiento en segundo plano.
 - Un componente que subiste en otra pestaña ahora se abre desde la nube, y uno que
   ya no existe desaparece de la lista.
-- El editor ahora se inicia aunque no se pueda cargar una de sus fuentes.
 - La simulación ya no falla al iniciarse por un breve problema de conexión, y un
   mensaje te avisa si no se puede cargar el simulador.
 - El tablero ya no se queda congelado cuando el navegador le retira los gráficos,
