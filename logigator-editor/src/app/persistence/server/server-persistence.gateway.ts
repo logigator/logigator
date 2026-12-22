@@ -26,7 +26,11 @@ import { CustomComponentRegistry } from '../../components/custom/custom-componen
 import { ComponentProviderService } from '../../components/component-provider.service';
 import { buildProject, instantiateBody } from '../circuit-builder';
 import { warnSkippedCustoms } from '../load-warnings';
-import { AuthRequiredError, formatHttpError } from '../persistence-errors';
+import {
+  AuthRequiredError,
+  formatHttpError,
+  markSaveErrorReported
+} from '../persistence-errors';
 import {
   BoardSnapshotService,
   PREVIEW_SIZE
@@ -806,6 +810,7 @@ export class ServerPersistenceGateway {
    */
   reportSaveError(err: unknown, kind: 'project' | 'comp'): void {
     if (isApiError(err, 'version_conflict')) return;
+    markSaveErrorReported(err);
     if (isApiError(err, 'unauthorized')) {
       this.userService.sessionExpired();
       this.toast.error(

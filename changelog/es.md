@@ -34,6 +34,8 @@ reciente se muestra primero.
   al guardarlo ya no se dice que se modificó en otro sitio.
 - Mantener pulsado Ctrl+S o el atajo que inicia la simulación ya no repite la
   acción, y el diálogo de guardar se abre una sola vez.
+- Cuando falla el guardado en la nube, aparece un solo mensaje con el motivo en
+  lugar de dos.
 
 ## [2.3.1] - 2026-12-15
 

@@ -19,13 +19,22 @@ export class ForeignDocumentError extends Error {
   }
 }
 
+const reportedErrors = new WeakSet<object>();
+
+/** Marks a save-path error as shown to the user where it was caught. */
+export function markSaveErrorReported(err: unknown): void {
+  if (typeof err === 'object' && err !== null) reportedErrors.add(err);
+}
+
 /**
  * Whether a save-path error was already surfaced where it was raised, so outer
  * flows must not stack a generic failure toast on top.
  */
 export function isHandledSaveError(err: unknown): boolean {
   return (
-    err instanceof AuthRequiredError || err instanceof ForeignDocumentError
+    err instanceof AuthRequiredError ||
+    err instanceof ForeignDocumentError ||
+    (typeof err === 'object' && err !== null && reportedErrors.has(err))
   );
 }
 

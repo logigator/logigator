@@ -35,6 +35,8 @@ la plus récente est indiquée en premier.
   cloud, son enregistrement n'affirme plus qu'il a été modifié ailleurs.
 - Maintenir Ctrl+S ou le raccourci qui lance la simulation enfoncé ne répète plus
   l'action, et la boîte de dialogue d'enregistrement ne s'ouvre qu'une fois.
+- Un enregistrement cloud qui échoue affiche un seul message avec la raison, au
+  lieu de deux.
 
 ## [2.3.1] - 2026-12-15
 

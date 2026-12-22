@@ -36,6 +36,8 @@ aktuellste Veröffentlichung steht ganz oben.
   heißt es beim Speichern nicht mehr, sie sei an anderer Stelle geändert worden.
 - Wenn du Ctrl+S oder die Taste zum Starten der Simulation gedrückt hältst, wird
   das nicht mehr wiederholt, und der Speichern-Dialog öffnet sich nur einmal.
+- Schlägt das Speichern in der Cloud fehl, erscheint nur noch eine Meldung mit dem
+  Grund statt zwei.
 
 ## [2.3.1] - 2026-12-15
 

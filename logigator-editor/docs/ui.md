@@ -218,10 +218,11 @@ such dialog, and an overwrite that meets yet another change asks again.
 Closing a dirty tab prompts Save / Discard / Cancel via
 `CloseTabDialogComponent`, whose Save branch runs the same promote-then-save.
 
-Errors are toasted centrally here (already-toasted guard rejections are
-swallowed), so call sites just `void requestSave(project)`. The service lives in
-`ui/` because it orchestrates a dialog; persistence stays UI-free. The promotion
-mechanics behind the two upload detours are
+Errors are toasted centrally here (those a guard or the cloud gateway already
+toasted, `isHandledSaveError`, are swallowed), so call sites just
+`void requestSave(project)`. The service lives in `ui/` because it orchestrates
+a dialog; persistence stays UI-free. The promotion mechanics behind the two
+upload detours are
 [`dependencies-and-promotion.md`](dependencies-and-promotion.md).
 
 ## `UploadCoordinatorService`

@@ -95,8 +95,8 @@ export class SaveCoordinatorService {
         await this.persistence.saveDraftAsLocal(project, result.name);
       }
     } catch (err) {
-      // A signed-out or foreign-account rejection already toasted its specific
-      // reason at the guard; a generic failure on top would obscure it.
+      // The guard or the gateway already toasted the specific reason; a generic
+      // failure on top would obscure it.
       if (isHandledSaveError(err)) return;
       this.toast.error(
         this.translation.translate('persistence.saveFailedGeneric'),

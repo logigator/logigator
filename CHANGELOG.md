@@ -33,6 +33,7 @@ listed first.
   longer claims that it was changed somewhere else.
 - Holding down Ctrl+S or the shortcut that starts the simulation no longer repeats
   it, and the save dialog no longer opens several times.
+- A failed cloud save shows one message with the reason instead of two.
 
 ## [2.3.1] - 2026-12-15
 

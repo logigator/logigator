@@ -22,6 +22,7 @@ import { ProjectService } from '../project/project.service';
 import { UserService } from '../user/user.service';
 import { SaveConflictChoice } from './dialogs/save-conflict-dialog/save-conflict-dialog.component';
 import { SaveConflictService } from './save-conflict.service';
+import { SaveCoordinatorService } from './save-coordinator.service';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const COPY_ID = '22222222-2222-4222-8222-222222222222';
@@ -341,6 +342,22 @@ describe('SaveConflictService', () => {
     expect(await saved).toBe(false);
     expect(projectService.mainProject()).toBe(project);
     expect(metadataStore.isDirty(project)).toBe(true);
+  });
+
+  it('shows one toast for a failed cloud save', async () => {
+    const project = dirtyProject();
+    const toast = vi.spyOn(TestBed.inject(ToastService), 'error');
+
+    const requested = TestBed.inject(SaveCoordinatorService).requestSave(
+      project
+    );
+    (await expectGzipped(http, `${PROJECTS}/${ID}`)).flush(
+      { code: 'internal', message: 'nope' },
+      { status: 500, statusText: 'Server Error' }
+    );
+    await requested;
+
+    expect(toast).toHaveBeenCalledOnce();
   });
 
   it('passes any other failure on without asking', async () => {
