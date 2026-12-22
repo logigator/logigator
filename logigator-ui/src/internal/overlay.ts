@@ -221,8 +221,9 @@ export interface ConnectedOverlayOptions {
 
 /**
  * Creates the overlay below a banner, and with it below every dialog and menu,
- * for a panel that comes up unasked. CDK's own overlays sit in the browser's
- * top layer, or in a container above the banner where there is none.
+ * for a panel that comes up unasked. CDK's own container sits above the banner.
+ * `usePopover` is off here too, so the panel stays out of the browser's top
+ * layer in an app without `provideLgOverlays`.
  */
 function createUnderBanner(
   overlay: Overlay,

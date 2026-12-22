@@ -84,6 +84,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Kann der Simulator nicht geladen werden, sagt dir das eine Meldung.
 - Die Arbeitsfläche friert nicht mehr dauerhaft ein, wenn der Browser ihr die
   Grafik entzieht, etwa nach langer Zeit im Hintergrund.
+- Meldungen in der Ecke des Bildschirms erscheinen jetzt vor einem geöffneten Dialog
+  statt dahinter.
 
 ## [2.3.1] - 2026-12-15
 

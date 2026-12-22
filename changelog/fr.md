@@ -86,6 +86,8 @@ la plus récente est indiquée en premier.
   un message vous prévient si le simulateur ne peut pas être chargé.
 - Le plan de travail ne reste plus figé quand le navigateur lui retire l'affichage
   graphique, par exemple après un long moment en arrière-plan.
+- Les messages dans le coin de l'écran s'affichent maintenant devant une boîte de
+  dialogue ouverte et non plus derrière.
 
 ## [2.3.1] - 2026-12-15
 
