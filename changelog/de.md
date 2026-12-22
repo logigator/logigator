@@ -72,8 +72,7 @@ aktuellste Veröffentlichung steht ganz oben.
   reagiert die Arbeitsfläche danach wieder normal.
 - Das Menü „Bearbeiten“ kann eine Schaltung nicht mehr verändern, während sie
   simuliert wird. Bisher konnte die Simulation daran scheitern.
-- Tipps im Editor warten, bis du die Cookie-Frage beantwortet hast, statt sie auf
-  dem Handy zu verdecken.
+- Tipps im Editor verdecken auf dem Handy nicht mehr die Cookie-Frage.
 - Das Speichern im Browser schlägt nicht mehr bis zum Neuladen der Seite fehl,
   wenn der Browser seinen Speicher im Hintergrund geschlossen hat.
 - Eine Komponente, die du in einem anderen Tab hochgeladen hast, öffnet sich jetzt

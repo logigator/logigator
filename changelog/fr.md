@@ -72,8 +72,8 @@ la plus récente est indiquée en premier.
   plus un plan de travail qui ne répond pas.
 - Le menu Édition ne peut plus modifier un circuit pendant sa simulation, ce qui
   pouvait la faire échouer.
-- Les conseils de l'éditeur attendent votre réponse à la question sur les cookies,
-  au lieu de la masquer sur téléphone.
+- Les conseils de l'éditeur ne masquent plus la question sur les cookies sur
+  téléphone.
 - L'enregistrement dans le navigateur n'échoue plus jusqu'au rechargement de la
   page lorsque le navigateur a fermé son stockage en arrière-plan.
 - Un composant téléversé dans un autre onglet s'ouvre maintenant depuis le cloud,

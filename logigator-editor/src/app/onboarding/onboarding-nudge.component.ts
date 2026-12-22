@@ -5,7 +5,6 @@ import {
   inject
 } from '@angular/core';
 import { LgButton } from '@logigator/ui';
-import { ConsentService } from '../consent/consent.service';
 import { ProjectService } from '../project/project.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { WorkMode } from '../work-mode/work-mode.enum';
@@ -52,13 +51,10 @@ export class OnboardingNudgeComponent {
   private readonly onboarding = inject(OnboardingService);
   private readonly runner = inject(TutorialRunnerService);
   private readonly projectService = inject(ProjectService);
-  private readonly consent = inject(ConsentService);
   private readonly workMode = inject(WorkModeService);
 
   protected readonly visible = computed(
     () =>
-      // One question at a time: the cookie banner comes first.
-      !this.consent.pending() &&
       !this.onboarding.nudgeDismissed() &&
       this.onboarding.tipsEnabled() &&
       !this.onboarding.hasCompletedTutorial(GETTING_STARTED_TUTORIAL) &&

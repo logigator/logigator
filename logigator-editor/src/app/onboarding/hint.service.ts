@@ -24,7 +24,6 @@ import {
   originVisibilityChanges,
   positionForSide
 } from '@logigator/ui';
-import { ConsentService } from '../consent/consent.service';
 import { DocumentationService } from '../documentation/documentation.service';
 import { WorkMode } from '../work-mode/work-mode.enum';
 import { WorkModeService } from '../work-mode/work-mode.service';
@@ -82,8 +81,7 @@ interface HintSession {
  * was already seen, or its platform/completion gate excludes it. At most one
  * shows at a time; a trigger firing while one is up waits in a short queue and
  * gets its turn once the showing hint closes — re-checked then, and dropped
- * unseen if it no longer applies. The consent banner holds hints back the same
- * way, since on a phone they would cover it. Instantiated for its side effects.
+ * unseen if it no longer applies. Instantiated for its side effects.
  *
  * An open hint stays anchored reactively: a per-hint effect re-resolves its
  * target from {@link OnboardingTargetRegistry}, so the popover follows the
@@ -103,7 +101,6 @@ export class HintService {
   private readonly logging = inject(LoggingService);
   private readonly registry = inject(OnboardingTargetRegistry);
   private readonly documentation = inject(DocumentationService);
-  private readonly consent = inject(ConsentService);
   private readonly scrollDispatcher = inject(ScrollDispatcher);
   private readonly viewportRuler = inject(ViewportRuler);
 
@@ -126,11 +123,6 @@ export class HintService {
     // Tips turned off from anywhere: nothing waiting may outlive the switch.
     effect(() => {
       if (!this.onboarding.tipsEnabled()) this.queue = [];
-    });
-
-    // Whatever fired behind the consent banner gets its turn once it is gone.
-    effect(() => {
-      if (!this.consent.pending()) untracked(() => this.showNext());
     });
 
     // First compact board load with nothing built yet.
@@ -208,14 +200,13 @@ export class HintService {
       this.logging.debug(`hint ${hint.id} suppressed`, 'HintService');
       return;
     }
-    if (this.session || this.consent.pending()) this.enqueue(hint);
+    if (this.session) this.enqueue(hint);
     else this.serve(hint);
   }
 
   /**
-   * Parks `hint` behind the showing one or the consent banner. A showing hint
-   * is already marked seen, so it never lands here; neither does a hint already
-   * waiting.
+   * Parks `hint` behind the showing one. The showing hint is already marked
+   * seen, so it never lands here; neither does a hint already waiting.
    */
   private enqueue(hint: Hint): void {
     if (this.queue.some((queued) => queued.id === hint.id)) return;
@@ -233,7 +224,6 @@ export class HintService {
    * it waited; one that no longer applies goes unseen, free to fire again.
    */
   private showNext(): void {
-    if (this.consent.pending()) return;
     while (!this.session && this.queue.length > 0) {
       const hint = this.queue.shift()!;
       if (this.canShow(hint) && this.triggerHolds(hint)) {
@@ -355,6 +345,7 @@ export class HintService {
       const side = session.hint.side?.[platform];
       session.overlayRef = this.overlayService.connected({
         origin: target,
+        underBanner: true,
         // The popover sizes itself; a CDK-measured flexible box goes stale once
         // the anchor has scrolled out of view and back.
         flexibleDimensions: false,
@@ -370,6 +361,7 @@ export class HintService {
       // higher on compact where the tool/sim bars occupy that edge.
       session.overlayRef = this.overlayService.global({
         placement: 'bottom-center',
+        underBanner: true,
         hasBackdrop: false,
         panelClass: ['mb-24', 'lg:mb-16']
       });
@@ -410,9 +402,9 @@ export class HintService {
       cmp.setInput('hasDocsLink', true);
       session.subscriptions.add(
         cmp.instance.learnMore.subscribe(() => {
-          // Overlays stack in open order, so a waiting hint served now would
-          // land on top of the documentation just asked for. It goes unseen
-          // instead and fires again on its next trigger.
+          // A waiting hint served now would come up beneath the documentation
+          // just asked for. It goes unseen instead and fires again on its next
+          // trigger.
           this.queue = [];
           this.dismiss();
           this.documentation.open(docs.page, docs.anchor);

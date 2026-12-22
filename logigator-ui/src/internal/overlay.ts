@@ -3,6 +3,7 @@ import {
   ConnectedPosition,
   FlexibleConnectedPositionStrategy,
   Overlay,
+  OverlayConfig,
   OverlayRef,
   ScrollingVisibility
 } from '@angular/cdk/overlay';
@@ -196,6 +197,9 @@ export function sideOfPosition(position: ConnectedPosition): LgOverlaySide {
   return position.overlayX === 'end' ? 'left' : 'right';
 }
 
+/** Styled in `overlay.css`. */
+const UNDER_BANNER_LAYER = 'lg-under-banner-layer';
+
 export interface ConnectedOverlayOptions {
   origin: ElementRef<HTMLElement> | HTMLElement;
   positions: ConnectedPosition[];
@@ -211,6 +215,31 @@ export interface ConnectedOverlayOptions {
    * correctly after its anchor leaves the viewport and comes back.
    */
   flexibleDimensions?: boolean;
+  /** See {@link createUnderBanner}. */
+  underBanner?: boolean;
+}
+
+/**
+ * Creates the overlay below a banner, and with it below every dialog and menu,
+ * for a panel that comes up unasked. CDK's own overlays sit in the browser's
+ * top layer, or in a container above the banner where there is none.
+ */
+function createUnderBanner(
+  overlay: Overlay,
+  config: OverlayConfig
+): OverlayRef {
+  const ref = overlay.create({ ...config, usePopover: false });
+  const host = ref.hostElement;
+  const { body } = host.ownerDocument;
+  let layer = body.querySelector(`:scope > .${UNDER_BANNER_LAYER}`);
+  if (!layer) {
+    layer = host.ownerDocument.createElement('div');
+    layer.className = UNDER_BANNER_LAYER;
+    body.appendChild(layer);
+  }
+  // CDK re-attaches a host to the parent it was detached from.
+  layer.appendChild(host);
+  return ref;
 }
 
 /**
@@ -239,14 +268,17 @@ export function createConnectedOverlay(
     positionStrategy.withScrollableContainers(options.scrollableAncestors);
   }
 
-  return overlay.create({
+  const config: OverlayConfig = {
     positionStrategy,
     scrollStrategy: overlay.scrollStrategies.reposition(),
     hasBackdrop: options.hasBackdrop ?? false,
     backdropClass: options.backdropClass ?? 'cdk-overlay-transparent-backdrop',
     panelClass: options.panelClass,
     disposeOnNavigation: true
-  });
+  };
+  return options.underBanner
+    ? createUnderBanner(overlay, config)
+    : overlay.create(config);
 }
 
 /** Where a global (viewport-positioned, non-anchored) overlay sits. */
@@ -263,6 +295,8 @@ export interface GlobalOverlayOptions {
    * full-screen, non-scrolling apps where blocking only risks a layout shift.
    */
   blockScroll?: boolean;
+  /** See {@link createUnderBanner}. */
+  underBanner?: boolean;
 }
 
 /**
@@ -299,7 +333,7 @@ export function createGlobalOverlay(
       break;
   }
 
-  return overlay.create({
+  const config: OverlayConfig = {
     positionStrategy: strategy,
     scrollStrategy: options.blockScroll
       ? overlay.scrollStrategies.block()
@@ -308,5 +342,8 @@ export function createGlobalOverlay(
     backdropClass: options.backdropClass ?? 'cdk-overlay-dark-backdrop',
     panelClass: options.panelClass,
     disposeOnNavigation: true
-  });
+  };
+  return options.underBanner
+    ? createUnderBanner(overlay, config)
+    : overlay.create(config);
 }

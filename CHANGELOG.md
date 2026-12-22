@@ -66,8 +66,7 @@ listed first.
   with a board that doesn't respond.
 - The Edit menu can no longer change a circuit while it is being simulated, which
   could make the simulation fail.
-- Tips in the editor wait until you have answered the cookie question, instead of
-  covering it on phones.
+- Tips in the editor no longer cover the cookie question on phones.
 - Saving in the browser no longer fails until you reload the page when the browser
   has closed its storage in the background.
 - Editing a component that you uploaded in another tab now opens it from the

@@ -5,7 +5,6 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { configureTestBed } from '../../testing/configure-test-bed';
 import { ProjectService } from '../project/project.service';
-import { ConsentService } from '../consent/consent.service';
 import { DocumentationService } from '../documentation/documentation.service';
 import { SimulationService } from '../simulation/simulation.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
@@ -21,12 +20,11 @@ import { OnboardingTargetRegistry } from './onboarding-target-registry.service';
 import { EditorSettingsService } from '../settings/editor-settings.service';
 
 function popover(): Element | null {
-  return document.querySelector('.cdk-overlay-container app-hint-popover');
+  return document.querySelector('app-hint-popover');
 }
 
 function popoverCount(): number {
-  return document.querySelectorAll('.cdk-overlay-container app-hint-popover')
-    .length;
+  return document.querySelectorAll('app-hint-popover').length;
 }
 
 function pressEscape(): void {
@@ -60,7 +58,6 @@ describe('HintService', () => {
   let activeProject: WritableSignal<ReturnType<typeof makeFakeProject> | null>;
   let docsOpen: ReturnType<typeof vi.fn>;
   let conflictShown$: Subject<void>;
-  let consentPending: WritableSignal<boolean>;
 
   const tick = () => TestBed.inject(ApplicationRef).tick();
   const enterWireTool = () => {
@@ -95,7 +92,6 @@ describe('HintService', () => {
     localStorage.clear();
     activeProject = signal<ReturnType<typeof makeFakeProject> | null>(null);
     conflictShown$ = new Subject<void>();
-    consentPending = signal(false);
     configureTestBed([
       {
         provide: ProjectService,
@@ -105,8 +101,7 @@ describe('HintService', () => {
         provide: DocumentationService,
         useValue: { open: (docsOpen = vi.fn()) }
       },
-      { provide: SimulationService, useValue: { conflictShown$ } },
-      { provide: ConsentService, useValue: { pending: consentPending } }
+      { provide: SimulationService, useValue: { conflictShown$ } }
     ]);
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load('en'));
@@ -119,7 +114,7 @@ describe('HintService', () => {
   });
 
   afterEach(() => {
-    document.querySelector('.cdk-overlay-container')?.remove();
+    document.querySelector('.lg-under-banner-layer')?.remove();
     localStorage.clear();
   });
 
@@ -446,36 +441,10 @@ describe('HintService', () => {
     expect(popoverCount()).toBe(1);
   });
 
-  it('holds a hint until the consent question is answered', () => {
-    consentPending.set(true);
-    enterWireTool();
-    expect(popover()).toBeNull();
-    expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(false);
-
-    consentPending.set(false);
-    tick();
-    expect(popover()).not.toBeNull();
-    expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(true);
-  });
-
-  it('drops a hint held for the consent question once its tool is left', () => {
-    consentPending.set(true);
-    enterWireTool();
-    workMode.setMode(WorkMode.PAN);
-    tick();
-
-    consentPending.set(false);
-    tick();
-    expect(popover()).toBeNull();
-    expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(false);
-  });
-
   it('opens the linked documentation page from the learn-more action', () => {
     enterWireTool();
     const learnMore = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(
-        '.cdk-overlay-container app-hint-popover button'
-      )
+      document.querySelectorAll<HTMLButtonElement>('app-hint-popover button')
     ).find((button) => button.textContent?.includes('Learn more'));
     expect(learnMore).toBeDefined();
 
@@ -497,9 +466,7 @@ describe('HintService', () => {
   it('turns off all tips from the hint and closes it', () => {
     enterWireTool();
     const turnOff = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(
-        '.cdk-overlay-container app-hint-popover button'
-      )
+      document.querySelectorAll<HTMLButtonElement>('app-hint-popover button')
     ).find((button) => button.textContent?.includes('Turn off all tips'));
     turnOff?.click();
     expect(onboarding.tipsEnabled()).toBe(false);

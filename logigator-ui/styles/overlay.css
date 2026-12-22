@@ -16,6 +16,14 @@
   z-index: var(--lg-z-overlay);
 }
 
+/* The container of overlays that stay below a banner. */
+.lg-under-banner-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lg-z-under-banner);
+  pointer-events: none;
+}
+
 /* An anchored overlay sits in an empty box that CDK lays out over the whole
    viewport, then shrinks a frame later. Hidden, the box doesn't count as a
    large layout shift every time a tooltip or menu opens. */
