@@ -4,7 +4,7 @@ Avec un compte Logigator, projets et composants personnalisés sont stockés dan
 
 ## Se connecter et se déconnecter {#signing-in-and-out}
 
-Le menu du compte, à l'extrémité droite de la barre de titre, affiche « Se connecter » et « S'inscrire » tant que vous n'êtes pas connecté. Les deux ouvrent le site Logigator dans un nouvel onglet, et l'éditeur remarque de lui-même que vous vous y êtes connecté. Une fois connecté, le menu affiche « Compte », qui ouvre votre page de compte sur le site, et « Se déconnecter ».
+Le menu du compte, à l'extrémité droite de la barre de titre, affiche « Se connecter » et « S'inscrire » tant que vous n'êtes pas connecté. Les deux ouvrent le site Logigator dans un nouvel onglet, et l'éditeur remarque de lui-même que vous vous y êtes connecté. Une fois connecté, le menu affiche « Mes projets », « Mes composants » et « Compte », qui ouvrent ces pages du site dans un nouvel onglet, et « Se déconnecter ».
 
 Si un projet ou un composant cloud a des modifications non enregistrées au moment de la déconnexion, l'éditeur demande s'il faut d'abord enregistrer :
 
@@ -70,4 +70,4 @@ Dans l'éditeur, un document partagé porte l'étiquette Partagé. Vous pouvez l
 
 - [Enregistrement et fichiers](docs:saving-and-files) : enregistrement, fichiers et export d'image
 - [Composants personnalisés](docs:custom-components) : les composants qui voyagent avec un projet
-- [Paramètres](docs:settings) : le menu du compte
+- [Paramètres](docs:settings) : thème, langue et paramètres de l'éditeur

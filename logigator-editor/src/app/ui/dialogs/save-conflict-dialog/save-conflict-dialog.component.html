@@ -1,0 +1,60 @@
+<div *appTranslate="let t" class="flex flex-col gap-4">
+  <p>{{ t('saveConflict.message', { name: name }) }}</p>
+
+  <div class="flex items-center justify-between gap-4">
+    <p id="save-conflict-copy" class="text-sm text-muted">
+      {{ t('saveConflict.copyHint') }}
+    </p>
+    <button
+      lgButton
+      class="shrink-0"
+      aria-describedby="save-conflict-copy"
+      (onClick)="copy()"
+    >
+      {{ t('saveConflict.copy') }}
+    </button>
+  </div>
+
+  <div class="flex items-center justify-between gap-4">
+    <p id="save-conflict-reload" class="text-sm text-muted">
+      {{ t('saveConflict.reloadHint') }}
+    </p>
+    <button
+      lgButton
+      class="shrink-0"
+      severity="secondary"
+      [outlined]="true"
+      aria-describedby="save-conflict-reload"
+      (onClick)="reload()"
+    >
+      {{ t('saveConflict.reload') }}
+    </button>
+  </div>
+
+  <div class="flex items-center justify-between gap-4">
+    <p id="save-conflict-overwrite" class="text-sm text-muted">
+      {{ t('saveConflict.overwriteHint') }}
+    </p>
+    <button
+      lgButton
+      class="shrink-0"
+      severity="danger"
+      [outlined]="true"
+      aria-describedby="save-conflict-overwrite"
+      (onClick)="confirmOverwrite($event)"
+    >
+      {{ t('saveConflict.overwrite') }}
+    </button>
+  </div>
+
+  <div class="flex justify-end">
+    <button
+      lgButton
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="cancel()"
+    >
+      {{ t('common.cancel') }}
+    </button>
+  </div>
+</div>

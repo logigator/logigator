@@ -10,9 +10,11 @@ import { ShortcutService } from '../shortcuts/shortcut.service';
 import { ShortcutActionEnum } from '../shortcuts/shortcut-action.enum';
 import { SaveCoordinatorService } from './save-coordinator.service';
 import { DiscardChangesService } from './discard-changes.service';
+import { RecoveryCoordinatorService } from './recovery/recovery-coordinator.service';
 import { UploadCoordinatorService } from './upload/upload-coordinator.service';
 import { OpenProjectDialogComponent } from './dialogs/open-project-dialog/open-project-dialog.component';
 import { NewComponentDialogComponent } from './dialogs/new-component-dialog/new-component-dialog.component';
+import { SettingsComponent } from '../settings/settings.component';
 import { ShortcutManagerComponent } from '../shortcuts/shortcut-manager/shortcut-manager.component';
 import { ExportImageDialogComponent } from './dialogs/export-image-dialog/export-image-dialog.component';
 import { ShareDialogComponent } from './dialogs/share-dialog/share-dialog.component';
@@ -20,12 +22,17 @@ import { AboutDialogComponent } from './dialogs/about-dialog/about-dialog.compon
 import { ChangelogService } from '../changelog/changelog.service';
 import { DOCS_LINKS } from '../documentation/docs-links';
 import { DocumentationService } from '../documentation/documentation.service';
-import { OnboardingService } from '../onboarding/onboarding.service';
+import {
+  GETTING_STARTED_TUTORIAL,
+  OnboardingService
+} from '../onboarding/onboarding.service';
+import { TutorialRunnerService } from '../onboarding/tutorial-runner.service';
 import { DebugMenuService } from './debug-menu.service';
 import { DebugMenuToggleService } from './debug-menu-toggle.service';
 import { ConsentService } from '../consent/consent.service';
 import { WireRepairService } from '../project/wire-repair.service';
 import { ToastService } from '../logging/toast.service';
+import { WorkModeService } from '../work-mode/work-mode.service';
 import { isHandledSaveError } from '../persistence/persistence-errors';
 import { isApiError } from '@logigator/contract';
 
@@ -44,15 +51,18 @@ export class EditorMenuService {
   private readonly changelogService = inject(ChangelogService);
   private readonly documentationService = inject(DocumentationService);
   private readonly onboardingService = inject(OnboardingService);
+  private readonly tutorialRunner = inject(TutorialRunnerService);
   private readonly discardChanges = inject(DiscardChangesService);
   private readonly clipboardService = inject(ClipboardService);
   private readonly shortcutService = inject(ShortcutService);
   private readonly saveCoordinator = inject(SaveCoordinatorService);
   private readonly uploadCoordinator = inject(UploadCoordinatorService);
+  private readonly recovery = inject(RecoveryCoordinatorService);
   private readonly injector = inject(Injector);
   private readonly toastService = inject(ToastService);
   private readonly consentService = inject(ConsentService);
   private readonly wireRepairService = inject(WireRepairService);
+  private readonly workModeService = inject(WorkModeService);
   private readonly debugMenuToggle = inject(DebugMenuToggleService);
 
   /** Rebuilt whenever the active language changes so labels stay translated. */
@@ -81,6 +91,7 @@ export class EditorMenuService {
             separator: true
           },
           this.openItem(),
+          ...this.restoreItems(),
           ...this.saveItems(),
           ...this.cloudItems(),
           ...this.exportFileItems(),
@@ -98,6 +109,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.undo.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.UNDO)(),
+            disabled: this.workModeService.editingLocked(),
             command: () =>
               this.projectService.mainProject()?.actionManager.undo()
           },
@@ -106,6 +118,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.redo.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.REDO)(),
+            disabled: this.workModeService.editingLocked(),
             command: () =>
               this.projectService.mainProject()?.actionManager.redo()
           },
@@ -117,6 +130,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.cut.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.CUT)(),
+            disabled: this.workModeService.editingLocked(),
             command: () => this.cut()
           },
           {
@@ -131,6 +145,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.paste.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.PASTE)(),
+            disabled: this.workModeService.editingLocked(),
             command: () => this.paste()
           },
           {
@@ -141,6 +156,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.delete.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.DELETE)(),
+            disabled: this.workModeService.editingLocked(),
             command: () => this.delete()
           },
           {
@@ -150,6 +166,7 @@ export class EditorMenuService {
           {
             separator: true
           },
+          this.editorSettingsItem(),
           {
             label: this.translation.translate('shortcuts.title'),
             command: () => this.openShortcutManager()
@@ -193,6 +210,7 @@ export class EditorMenuService {
         items: [
           this.documentationItem(),
           this.changelogItem(),
+          this.startTutorialItem(),
           this.showTipsAgainItem(),
           this.cookieSettingsItem(),
           this.aboutItem()
@@ -214,6 +232,7 @@ export class EditorMenuService {
       this.newProjectItem(),
       this.newComponentItem(),
       this.openItem(),
+      ...this.restoreItems(),
       {
         separator: true
       },
@@ -222,9 +241,11 @@ export class EditorMenuService {
       this.generateImageItem(),
       { separator: true },
       this.repairWiresItem(),
+      this.editorSettingsItem(),
       { separator: true },
       this.documentationItem(),
       this.changelogItem(),
+      this.startTutorialItem(),
       this.showTipsAgainItem(),
       this.cookieSettingsItem(),
       this.aboutItem()
@@ -271,6 +292,20 @@ export class EditorMenuService {
       shortcut: this.shortcutService.binding(ShortcutActionEnum.OPEN)(),
       command: () => this.openProject()
     };
+  }
+
+  /** Present only while there are unsaved circuits to restore. */
+  private restoreItems(): MenuItem[] {
+    if (this.recovery.offers().length === 0) return [];
+    return [
+      {
+        label: this.translation.translate(
+          'titleBar.menuBar.file.items.restoreUnsaved.label'
+        ),
+        icon: 'ph ph-clock-counter-clockwise',
+        command: () => this.recovery.openDialog()
+      }
+    ];
   }
 
   /**
@@ -368,6 +403,25 @@ export class EditorMenuService {
     };
   }
 
+  private editorSettingsItem(): MenuItem {
+    return {
+      label: this.translation.translate('settings.title'),
+      icon: 'ph ph-gear',
+      command: () => this.openEditorSettings()
+    };
+  }
+
+  private openEditorSettings(): void {
+    this.dialogService.open(SettingsComponent, {
+      header: this.translation.translate('settings.title'),
+      width: '32rem',
+      modal: true,
+      closable: true,
+      help: this.documentationService.helpAction(DOCS_LINKS.editorSettings),
+      telemetryId: DialogId.EditorSettings
+    });
+  }
+
   private openShortcutManager(): void {
     this.dialogService.open(ShortcutManagerComponent, {
       header: this.translation.translate('shortcuts.title'),
@@ -431,6 +485,15 @@ export class EditorMenuService {
 
   private openChangelog(): void {
     this.changelogService.open();
+  }
+
+  private startTutorialItem(): MenuItem {
+    return {
+      label: this.translation.translate('onboarding.menu.startTutorial'),
+      icon: 'ph ph-graduation-cap',
+      disabled: this.onboardingService.activeTutorial() !== null,
+      command: () => void this.tutorialRunner.launch(GETTING_STARTED_TUTORIAL)
+    };
   }
 
   private showTipsAgainItem(): MenuItem {
@@ -650,6 +713,7 @@ export class EditorMenuService {
         'titleBar.menuBar.edit.items.repairWires.label'
       ),
       icon: 'ph ph-wrench',
+      disabled: this.workModeService.editingLocked(),
       command: () => this.repairWires()
     };
   }

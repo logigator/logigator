@@ -15,6 +15,7 @@ import { Point } from 'pixi.js';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ToastService } from '../../logging/toast.service';
+import { LoadFailuresService } from '../../app-version/load-failures.service';
 import {
   componentBodiesAt,
   holdInputAt
@@ -56,6 +57,7 @@ export class SubCircuitWatchComponent implements AfterViewInit, OnDestroy {
   private readonly rendererService = inject(RendererService);
   private readonly injector = inject(Injector);
   private readonly toast = inject(ToastService);
+  private readonly loadFailures = inject(LoadFailuresService);
   private readonly translation = inject(TranslationService);
 
   @ViewChild('canvas', { static: true })
@@ -123,6 +125,14 @@ export class SubCircuitWatchComponent implements AfterViewInit, OnDestroy {
       { injector: this.injector }
     );
 
+    // A graphics context that returns has lost what was drawn.
+    effect(
+      () => {
+        if (this.rendererService.available()) untracked(() => this.render());
+      },
+      { injector: this.injector }
+    );
+
     void this.rendererService
       .acquire()
       .then((lease) => {
@@ -134,6 +144,7 @@ export class SubCircuitWatchComponent implements AfterViewInit, OnDestroy {
         this.render();
       })
       .catch((err) => {
+        if (this.loadFailures.report(err, 'SubCircuitWatchComponent')) return;
         this.toast.error(
           this.translation.translate('watch.rendererFailed'),
           'SubCircuitWatchComponent',

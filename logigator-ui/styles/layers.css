@@ -10,6 +10,8 @@
  *   navbar          a page's own top bar, over the content that scrolls under
  *                   it and under every panel it opens
  *   skip-link       the focused skip link, over the bar it jumps past
+ *   under-banner    a panel that comes up unasked (a tip), over the page but
+ *                   never over a banner or anything the user opened
  *   banner          a notice pinned across the viewport's edge (the consent
  *                   bar), over the page and its bars, under every overlay so
  *                   a dialog it opens covers it
@@ -24,6 +26,7 @@
   --lg-z-window: 20;
   --lg-z-navbar: 24;
   --lg-z-skip-link: 26;
+  --lg-z-under-banner: 27;
   --lg-z-banner: 28;
   --lg-z-overlay: 30;
   --lg-z-toast: 40;

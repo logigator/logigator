@@ -95,10 +95,9 @@ function cursorParts(line: TerminalScreenLine, column: number): CursorParts {
               @case ('row') {
                 @if (line.cursor !== null) {
                   @let parts = cursor(line);
-                  <span>{{ parts.before }}</span
-                  ><span class="bg-primary text-primary-contrast">{{
-                    parts.at
-                  }}</span
+                  <span>{{ parts.before }}</span><span
+                    class="bg-primary text-primary-contrast"
+                    >{{ parts.at }}</span
                   ><span>{{ parts.after }}</span>
                 } @else {
                   <span>{{ line.text }}</span>

@@ -15,7 +15,7 @@ import {
   ManualFrameScheduler
 } from '../../testing/fake-simulation-worker';
 import { FakeUserInput } from '../../testing/fake-user-input';
-import { Point } from 'pixi.js';
+import { Point, Rectangle } from 'pixi.js';
 import { Component } from '../components/component';
 import { InputFrame } from '../components/component-inspection';
 import { ComponentProviderService } from '../components/component-provider.service';
@@ -31,6 +31,10 @@ import { WorkMode } from '../work-mode/work-mode.enum';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { ThemingService } from '../theming/theming.service';
 import { ThemeType } from '../theming/theme-type.enum';
+import { AddComponentsAction } from '../actions/actions/add-components.action';
+import { ClipboardService } from '../clipboard/clipboard.service';
+import { WorkModeRouter } from '../rendering/interaction/work-mode-router';
+import { SelectionMoveSession } from '../rendering/sessions/selection-move.session';
 import { SimulationService } from './simulation.service';
 import { TOP_LEVEL_PATH } from './compiler/compiled-board.model';
 import { HELD_INPUT_BACKLOG } from './held-input';
@@ -1301,6 +1305,72 @@ describe('SimulationService', () => {
 
     expect(workModeService.mode()).toBe(WorkMode.SIMULATION);
     expect(service.isReady()).toBe(true);
+  });
+
+  it('compiles the board as it stands once a provisional scissor cut is taken back', () => {
+    const source = makeSwitch();
+    project.addComponent(source);
+    const port = source.connectionPoints[0];
+    project.addWire(wireBetween(port, new Point(port.x + 10, port.y)));
+    project.selectionManager.commit(
+      new Rectangle(port.x + 3, port.y - 1, 4, 2),
+      WorkMode.SELECT_EXACT
+    );
+    expect([...project.wires].length).toBeGreaterThan(1);
+
+    service.enter();
+
+    const wires = [...project.wires];
+    expect(wires).toHaveLength(1);
+    const mapped = (service.board!.mapping.get(TOP_LEVEL_PATH) ?? []).flatMap(
+      (link) => [...link.wires]
+    );
+    expect(mapped).toEqual(wires);
+  });
+
+  it('puts detached elements back before compiling', () => {
+    const and = makeAnd(2, undefined, 2, 2);
+    project.addComponent(and);
+    const router = new WorkModeRouter();
+    router.setProject(project);
+    project.selectionManager.select([and], []);
+    router.startSession(SelectionMoveSession.forSelection(project, null));
+    expect(project.componentCount).toBe(0);
+
+    service.enter();
+
+    expect([...project.components]).toEqual([and]);
+    expect(service.board!.descriptor.components).toHaveLength(1);
+    router.destroy();
+  });
+
+  it('refuses undo, redo and paste until the session ends', () => {
+    const and = makeAnd(2, undefined, 0, 0);
+    const other = makeAnd(2, undefined, 10, 10);
+    project.actionManager.push(new AddComponentsAction([and]));
+    project.actionManager.push(new AddComponentsAction([other]));
+    project.actionManager.undo();
+    and.destroy({ children: true });
+    other.destroy({ children: true });
+    const clipboard = TestBed.inject(ClipboardService);
+    project.selectionManager.select([...project.components], []);
+    clipboard.copy(project);
+    const pastes = vi.fn();
+    project.pasteRequest$.subscribe(pastes);
+
+    service.enter();
+    project.actionManager.undo();
+    project.actionManager.redo();
+    clipboard.paste(project);
+
+    expect(project.componentCount).toBe(1);
+    expect(pastes).not.toHaveBeenCalled();
+
+    service.exit();
+    project.actionManager.undo();
+    expect(project.componentCount).toBe(0);
+    clipboard.paste(project);
+    expect(pastes).toHaveBeenCalledOnce();
   });
 
   it('ignores user input after exit', () => {

@@ -5,6 +5,8 @@ import { consentEn } from '@logigator/core/consent-text/en';
 
 const en = {
   common: {
+    showMore: 'Show more',
+    showLess: 'Show less',
     save: 'Save',
     cancel: 'Cancel',
     untitled: 'Untitled',
@@ -56,7 +58,8 @@ const en = {
     notSignedIn: 'Not signed in',
     theme: 'Theme',
     language: 'Language',
-    editorSettings: 'Editor Settings',
+    myProjects: 'My Projects',
+    myComponents: 'My Components',
     account: 'Account',
     logOut: 'Log Out',
     logIn: 'Log In',
@@ -92,6 +95,7 @@ const en = {
     radixLabel: 'Number base'
   },
   settings: {
+    title: 'Editor Settings',
     options: {
       fpsCounter: 'FPS Counter',
       showGrid: 'Show Grid',
@@ -111,8 +115,7 @@ const en = {
         'During simulation, draws a wire in orange when the outputs driving it disagree, or when an SR flip-flop was clocked with S and R both at 1.',
       onboardingTips:
         'Shows a tip the first time you meet something new in the editor.'
-    },
-    info: 'What "{{setting}}" does'
+    }
   },
   minimap: {
     expand: 'Show minimap',
@@ -494,6 +497,9 @@ const en = {
           open: {
             label: 'Open'
           },
+          restoreUnsaved: {
+            label: 'Restore Unsaved Circuits'
+          },
           save: {
             label: 'Save'
           },
@@ -686,7 +692,12 @@ const en = {
       openCloud: 'Could not open the cloud project.',
       deleteCloud: 'Could not delete the cloud project.',
       renameCloud: 'Could not rename the cloud project.',
-      importFailed: 'Could not import the file: {{detail}}',
+      importFailed: 'Could not import the file.',
+      importForeign:
+        "This isn't a Logigator file. Files exported from the editor end in .lgix or .json.",
+      importDamaged: "The file is damaged and can't be opened.",
+      importNewer:
+        'This file was made with a newer version of Logigator. Reload the page to get the latest version, then try again.',
       readFailed: 'Could not read the selected file.'
     }
   },
@@ -814,6 +825,31 @@ const en = {
     draftStorageFull:
       'Your cloud storage is full, so “{{name}}” was not saved. Save it locally instead, or delete projects or components you no longer need.'
   },
+  recoveryDialog: {
+    header: 'Restore unsaved circuit',
+    message: 'The editor was closed before these changes were saved.',
+    edited: 'Last changed {{relative}}',
+    restore: 'Restore',
+    restoreNamed: 'Restore “{{name}}”',
+    discard: 'Discard',
+    discardNamed: 'Discard “{{name}}”',
+    later: 'Decide later',
+    laterHint:
+      "If you decide later, you'll find them under File → Restore Unsaved Circuits. They stay in this browser for 30 days.",
+    discardHeader: 'Discard unsaved circuit?',
+    discardMessage:
+      'The unsaved changes to “{{name}}” will be deleted. This cannot be undone.',
+    discardFailed: 'Could not discard the unsaved circuit.',
+    restored: 'Unsaved circuit restored. Save it to keep the changes.',
+    restoredAsNewProject:
+      'The project was changed or deleted in the meantime, so your unsaved circuit was restored as a new project. Save it to keep it.',
+    restoredAsNewComponent:
+      'The component was changed or deleted in the meantime, so your unsaved circuit was restored as a new local component.',
+    restoreFailed: 'Could not restore the unsaved circuit.',
+    gone: 'This circuit was already restored or discarded in another tab.',
+    componentOpen:
+      'This component is already open with unsaved changes. Save or close it first.'
+  },
   closeTab: {
     header: 'Unsaved changes',
     message: '“{{name}}” has unsaved changes. Save them before closing?',
@@ -822,6 +858,24 @@ const en = {
     save: 'Save',
     discard: 'Discard',
     cancel: 'Cancel'
+  },
+  saveConflict: {
+    header: 'Changed somewhere else',
+    message:
+      '“{{name}}” was changed in another tab or on another device after you opened it, so your changes were not saved.',
+    copyHint:
+      'Saves your version as a new private document in your cloud library. You continue working on the copy.',
+    copy: 'Save as a copy',
+    reloadHint:
+      'Opens the version from the cloud. Your unsaved changes are lost.',
+    reload: 'Reload',
+    overwriteHint:
+      'Replaces the version in the cloud with yours. The changes made there are lost.',
+    overwrite: 'Overwrite',
+    overwriteConfirm:
+      'The version in the cloud is replaced and cannot be restored. Overwrite it?',
+    copySuffix: '(copy)',
+    copySaved: 'Saved as “{{name}}”. You are now working on the copy.'
   },
   sourceIndicator: {
     cloudTitle: 'Saved in your cloud library',
@@ -931,6 +985,16 @@ const en = {
       'An unexpected error occurred. Tell us what you were doing so we can track it down.',
     errorDetails: 'Error details',
     placeholder: 'What happened?',
+    stepsLabel: 'What did you do?',
+    problemLabel: 'What went wrong?',
+    minLengthHint: 'At least {{count}} characters.',
+    minLengthError: 'Please write at least {{count}} characters.',
+    emailLabel: 'Your email (optional)',
+    emailHint: 'Only used to answer this report.',
+    emailInvalid: 'This is not a valid email address.',
+    sentAs: 'Sending as {{username}}',
+    limitReached:
+      'You have sent several reports already. Please try again later.',
     dataNotice:
       'Your current project, browser details and recent activity are attached to help us reproduce the issue.',
     send: 'Send report',
@@ -947,6 +1011,7 @@ const en = {
     projectUploaded: 'Project uploaded to your cloud library.',
     projectCreated: 'Project created.',
     projectExported: 'Project exported to file.',
+    exportAsFile: 'Export as file',
     exportFailed: 'Could not export the project to a file.',
     localSaveFailed: 'Could not save the project to local storage.',
     localComponentSaveFailed: 'Could not save the component to local storage.',
@@ -955,8 +1020,6 @@ const en = {
     createFailed: 'Could not create the project: {{detail}}',
     saveTooLarge:
       'This circuit is too large to save to the cloud. Remove some components and try again.',
-    versionMismatch:
-      'This project was changed somewhere else. Reload it before saving again.',
     storageFull:
       'Your cloud storage is full. Delete projects or components you no longer need to make room.',
     saveStorageFull:
@@ -964,10 +1027,13 @@ const en = {
     componentSaveStorageFull:
       'Your cloud storage is full, so the changes were not saved. Delete projects or components you no longer need to make room.',
     loadFailed: 'Could not load the project.',
+    localProjectMissing:
+      'This project is no longer stored here. Local projects exist only in the browser they were saved in, and clearing its site data deletes them.',
     componentLoadFailed: 'Could not load the component.',
     shareLoadFailed: 'Could not load the shared circuit.',
     shareAuthRequired:
       'Sign in to add this shared circuit to your cloud library.',
+    shareSignIn: 'Sign in',
     shareCloned: 'Shared circuit cloned to your cloud library.',
     shareCloneFailed: 'Could not clone the shared circuit.',
     dumpElementCountChanged:
@@ -981,7 +1047,26 @@ const en = {
     unsupported:
       'This browser is not supported, so parts of the editor may not work. If you run into problems, try updating it.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'New version available',
+      message:
+        'Logigator has been updated. Reload the page to use the new version.'
+    },
+    graphicsLost: {
+      header: "The board can't be drawn",
+      message:
+        'The browser stopped drawing the board. Your circuit is still there. Reload the page to see it again.'
+    },
+    unsaved: 'You have unsaved changes. Save them before you reload?',
+    reload: 'Reload',
+    save: 'Save & Reload',
+    discard: 'Reload without Saving',
+    later: 'Later'
+  },
   editor: {
+    partLoadFailed:
+      'A part of the editor could not be loaded. Check your connection or reload the page.',
     rendererInitFailed:
       'Could not start the graphics renderer. Your browser or GPU may be unsupported.',
     fontLoadFailed:
@@ -995,6 +1080,8 @@ const en = {
       'The simulation worker sent an unreadable message. Simulation stopped.',
     engineInitFailed:
       'Could not start the simulation engine. Your browser may not support WebAssembly.',
+    workerLoadFailed:
+      'The simulator could not be loaded. Check your connection or reload the page.',
     workerCrashed: 'The simulation stopped unexpectedly.',
     unsupportedComponent:
       'Component “{{symbol}}” is not supported by the simulator.',
@@ -1018,6 +1105,8 @@ const en = {
     updateAll: 'Update all instances ({{count}})',
     createFailed: 'Could not create the component.',
     openFailed: 'Could not open the component.',
+    goneFromLibrary:
+      'This component is no longer in your library, so it was removed from the list. Placed instances keep working.',
     cloudLoadFailed: 'Could not load the component from the cloud.',
     view: 'View inside',
     viewTooltip:
@@ -1143,6 +1232,7 @@ const en = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Start Tutorial',
       showTipsAgain: 'Show Tips Again'
     },
     nudge: {
@@ -1167,6 +1257,10 @@ const en = {
         '<strong>Cut wires</strong> cuts every wire at the edge of the selection box. Hold <strong>Alt</strong> while dragging a box to turn it on.',
       scissorSelectCompact:
         '<strong>Cut wires</strong> cuts every wire at the edge of the selection box.',
+      portNegated:
+        'The <strong>negation bubble</strong> inverts the signal at this port. A NOT gate with a bubble on its output inverts twice, so its output equals its input. Tap the port again to remove the bubble.',
+      customPortNegation:
+        "The ports of a <strong>custom component</strong> can't have negation bubbles. Connect a NOT gate to the port instead, or add the bubble inside the component.",
       eraser: 'Drag across anything to delete it.',
       simControls:
         'Editing is locked while the simulation runs. These buttons pause it, step it and set its speed. Switches and buttons on the board still respond.',
@@ -1239,9 +1333,9 @@ const en = {
           complete: {
             title: 'Your circuit works',
             textDesktop:
-              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Show Tips Again” in the <strong>Help</strong> menu. The documentation is in the same menu.',
+              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Start Tutorial” in the <strong>Help</strong> menu. The documentation is in the same menu.',
             textCompact:
-              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Show Tips Again” in the <strong>menu</strong>. The documentation is in the same menu.'
+              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Start Tutorial” in the <strong>menu</strong>. The documentation is in the same menu.'
           }
         }
       }

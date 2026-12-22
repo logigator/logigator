@@ -282,7 +282,6 @@ export type {
 export { assembleCircuitFile } from './format/assemble-circuit-file';
 export { parseCircuitDocument } from './format/parse-circuit-document';
 export type {
-  CircuitDependencyEdge,
   CircuitStats,
   ParseCircuitDocumentOptions,
   ParsedCircuitDocument,

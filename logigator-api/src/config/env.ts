@@ -18,6 +18,11 @@ const variables = z.object({
     .default('development'),
   HOST: z.string().min(1).default('0.0.0.0'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  /**
+   * Where `GET /metrics` is served, on `HOST`, by a listener of its own that
+   * no proxy route reaches. Unset serves no metrics.
+   */
+  METRICS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
@@ -85,6 +90,21 @@ const variables = z.object({
    * means logged only; document reports are stored either way.
    */
   REPORT_MAIL_TO: z.string().optional(),
+  /**
+   * The accounts that may moderate on the site, by id, comma-separated: they
+   * open a report from its mail and act on it there. Empty means nobody does,
+   * and `db:moderate` is the only way.
+   */
+  MODERATOR_USER_IDS: z
+    .string()
+    .transform((value) =>
+      value
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean)
+    )
+    .pipe(z.array(z.uuid()))
+    .default([]),
 
   /**
    * Both unset means Google sign-in is off; `GET /meta` reports whether it is

@@ -2,8 +2,9 @@
    and unhides documents, and resolves reports, then exits.
 
    An Rspack entry beside `renormalize.js`, booting the application container
-   for its database and nothing else. There is no admin role or admin route:
-   running this against the database is what being a moderator means.
+   for its database and nothing else. Running this against the database is
+   one way to moderate; the accounts `MODERATOR_USER_IDS` names do the same
+   on the site.
    Hiding and unhiding mail the document's owner; the output says whether
    they were mailed.
 

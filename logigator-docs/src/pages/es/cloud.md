@@ -4,7 +4,7 @@ Con una cuenta de Logigator, los proyectos y componentes personalizados se guard
 
 ## Iniciar y cerrar sesión {#signing-in-and-out}
 
-El menú de la cuenta, en el extremo derecho de la barra de título, muestra «Iniciar sesión» y «Registrarse» mientras no has iniciado sesión. Ambos abren el sitio web de Logigator en una pestaña nueva, y el editor detecta por sí solo cuando has iniciado sesión allí. Con la sesión iniciada, el menú muestra «Cuenta», que abre tu página de cuenta en el sitio, y «Cerrar sesión».
+El menú de la cuenta, en el extremo derecho de la barra de título, muestra «Iniciar sesión» y «Registrarse» mientras no has iniciado sesión. Ambos abren el sitio web de Logigator en una pestaña nueva, y el editor detecta por sí solo cuando has iniciado sesión allí. Con la sesión iniciada, el menú muestra «Mis proyectos», «Mis componentes» y «Cuenta», que abren esas páginas del sitio en una pestaña nueva, y «Cerrar sesión».
 
 Si un proyecto o componente de la nube tiene cambios sin guardar al cerrar sesión, el editor pregunta si quieres guardarlos antes:
 
@@ -70,4 +70,4 @@ En el editor, un documento compartido lleva la etiqueta Compartido. Puedes cambi
 
 - [Guardar y archivos](docs:saving-and-files): guardar, archivos y exportar imágenes
 - [Componentes personalizados](docs:custom-components): componentes que viajan con un proyecto
-- [Ajustes](docs:settings): el menú de la cuenta
+- [Ajustes](docs:settings): el tema, el idioma y los ajustes del editor

@@ -24,16 +24,23 @@ export function reportingEndpoints(origin: string): string {
 }
 
 /**
- * Hands a render's document its nonce before the app renders into it. The
- * template's own scripts take it directly, event replay's contract among them;
- * the critical-CSS step reads it off the root element's `ngCspNonce`, and puts
- * a script carrying it in place of the stylesheet's `onload` handler.
+ * The script Angular's critical-CSS step adds to every page to switch the
+ * deferred stylesheet on. It is written after the render and carries no nonce.
+ * Its text is a constant of the `beasties` package, the same on every page but
+ * free to change with an update. The Caddyfile's editor policy names the same
+ * hash, and the stack's smoke test checks both against the pages served.
+ */
+const DEFERRED_STYLESHEET_SCRIPT_HASH =
+  'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM=';
+
+/**
+ * Stamps the nonce on the template's own scripts, event replay's contract
+ * among them, before the app renders into the document.
  */
 export function stampCspNonce(document: Document, nonce: string): void {
   for (const script of document.querySelectorAll('script:not([nonce])')) {
     script.setAttribute('nonce', nonce);
   }
-  document.querySelector('web-root')?.setAttribute('ngCspNonce', nonce);
 }
 
 /** 128 random bits, base64: a fresh one per response. */
@@ -51,9 +58,9 @@ export function createCspNonce(): string {
  * silence it.
  *
  * Scripts are the bundle, PostHog's own lazily loaded scripts, Turnstile's on
- * the pages with a challenge, and the inline ones the render stamps with
- * `nonce`: event replay's contract and the loader that swaps in the full
- * stylesheet. No `'strict-dynamic'`, so the host list stays in force. Styles keep `'unsafe-inline'`: components set `style`
+ * the pages with a challenge, the inline ones the render stamps with `nonce`,
+ * and the stylesheet's by its hash. No `'strict-dynamic'`, so the host list
+ * stays in force. Styles keep `'unsafe-inline'`: components set `style`
  * attributes at runtime, and a nonce beside it would switch it off.
  */
 export function siteContentSecurityPolicy(
@@ -65,7 +72,7 @@ export function siteContentSecurityPolicy(
 
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' ${posthog} ${TURNSTILE_ORIGIN}`,
+    `script-src 'self' 'nonce-${nonce}' '${DEFERRED_STYLESHEET_SCRIPT_HASH}' ${posthog} ${TURNSTILE_ORIGIN}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

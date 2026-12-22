@@ -3,7 +3,10 @@ import { Project } from '../project/project';
 import { ProjectService } from '../project/project.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { WorkMode } from '../work-mode/work-mode.enum';
-import { ProjectMetadataStore } from '../persistence/project-metadata.store';
+import {
+  type ProjectMetadata,
+  ProjectMetadataStore
+} from '../persistence/project-metadata.store';
 import { PersistenceService } from '../persistence/persistence.service';
 import { buildProject, instantiateBody } from '../persistence/circuit-builder';
 import { ComponentLibraryService } from './component-library.service';
@@ -20,10 +23,13 @@ import { ToastService } from '../logging/toast.service';
 import { TranslationService } from '../translation/translation.service';
 import { firstValueFrom } from 'rxjs';
 import { DialogService } from '@logigator/ui';
-import { DefinitionBinding } from './definition-binding';
+import { DefinitionBindingService } from './definition-binding.service';
 import { WireRepairService } from '../project/wire-repair.service';
 import { UploadCoordinatorService } from '../ui/upload/upload-coordinator.service';
-import { isHandledSaveError } from '../persistence/persistence-errors';
+import {
+  isHandledSaveError,
+  MissingRecordError
+} from '../persistence/persistence-errors';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AnalyticsEvent, DialogId } from '../analytics/analytics.mapping';
 import {
@@ -45,7 +51,7 @@ export interface NewComponentMeta {
  * Editor-side orchestration of custom components: create / open / close a
  * component editor tab, distinct from the rendering/registry layer. An editor
  * is a {@link Project} registered with `type: 'comp'`, carrying a
- * {@link DefinitionBinding} that keeps its master's summary current.
+ * `DefinitionBinding` that keeps its master's summary current.
  */
 @Injectable({ providedIn: 'root' })
 export class CustomComponentService {
@@ -63,11 +69,12 @@ export class CustomComponentService {
   private readonly wireRepair = inject(WireRepairService);
   private readonly toast = inject(ToastService);
   private readonly translation = inject(TranslationService);
+  private readonly bindings = inject(DefinitionBindingService);
 
-  private readonly _bindings = new Map<Project, DefinitionBinding>();
   // Snapshot type id -> its open read-only view tab, so viewing the same
   // embedded custom twice focuses one tab instead of opening a second copy.
   private readonly _snapshotViews = new Map<number, Project>();
+  private readonly _opening = new Map<string, Promise<void>>();
 
   /**
    * Creates a new editable master and opens an empty editor tab for it. A
@@ -136,7 +143,19 @@ export class CustomComponentService {
    * the circuit from whichever library the master belongs to. A reused master
    * shares its session type id, so palette tile and editor stay one definition.
    */
-  public async openComponentForEdit(masterId: string): Promise<void> {
+  public openComponentForEdit(masterId: string): Promise<void> {
+    // Repeated clicks share one attempt rather than open or fail once each.
+    let opening = this._opening.get(masterId);
+    if (!opening) {
+      opening = this._openForEdit(masterId).finally(() =>
+        this._opening.delete(masterId)
+      );
+      this._opening.set(masterId, opening);
+    }
+    return opening;
+  }
+
+  private async _openForEdit(masterId: string): Promise<void> {
     // A placed instance's frozen snapshot id predates a later promotion, so
     // resolve it through the alias: the match and the load both need the id the
     // store or API knows, or the GET 404s until a reload.
@@ -155,12 +174,68 @@ export class CustomComponentService {
       this._openEditor(project, masterTypeId);
       this._disarmPlacementFor(id);
     } catch (err) {
+      const typeId = this.registry.masterTypeIdForId(id);
+      const missing =
+        err instanceof MissingRecordError || isApiError(err, 'not_found');
+      if (missing && typeId !== undefined) {
+        await this._openMissing(typeId, err);
+        return;
+      }
       this.toast.error(
         this.translation.translate('componentActions.openFailed'),
         'CustomComponentService',
         err
       );
     }
+  }
+
+  /**
+   * Handles a master whose record another tab or device uploaded or deleted:
+   * the uploaded one opens from the cloud, anything else leaves the library
+   * here too.
+   */
+  private async _openMissing(
+    masterTypeId: number,
+    cause: unknown
+  ): Promise<void> {
+    try {
+      const newId = await this.componentLibrary.followPromotion(masterTypeId);
+      if (newId !== null) {
+        await this._openForEdit(newId);
+        return;
+      }
+    } catch (err) {
+      if (isApiError(err, 'unauthorized')) {
+        this.toast.warn(
+          this.translation.translate('componentActions.signInTooltip'),
+          'CustomComponentService',
+          err
+        );
+        return;
+      }
+      if (!isApiError(err, 'not_found')) {
+        this.toast.error(
+          this.translation.translate('componentActions.openFailed'),
+          'CustomComponentService',
+          err
+        );
+        return;
+      }
+    }
+    this._dropMaster(masterTypeId);
+    this.toast.warn(
+      this.translation.translate('componentActions.goneFromLibrary'),
+      'CustomComponentService',
+      cause
+    );
+  }
+
+  /** Removes a master from the session, its armed placement included. */
+  private _dropMaster(masterTypeId: number): void {
+    if (this.workModeService.selectedComponentType() === masterTypeId) {
+      this.workModeService.setMode(WorkMode.PAN);
+    }
+    this.registry.removeMaster(masterTypeId);
   }
 
   /**
@@ -211,7 +286,7 @@ export class CustomComponentService {
    * document, so every read-only suppression applies unchanged: saving is
    * refused, the File menu drops its save entry, dirty tracking is off, and the
    * wire-repair offer stays quiet on a circuit the viewer cannot fix. It carries
-   * no {@link DefinitionBinding} (there is no master to keep in sync) and no
+   * no `DefinitionBinding` (there is no master to keep in sync) and no
    * store id; closing it just disposes it. Viewing an already-open snapshot
    * focuses its tab. No-op for a type id that is not an embedded snapshot.
    */
@@ -275,11 +350,7 @@ export class CustomComponentService {
       const open = this._findOpenEditor(this.registry.currentIdForId(def.id));
       if (open) this.forceCloseComponent(open);
     }
-    // The palette tile is gone, so a placement still pointed at it must go.
-    if (this.workModeService.selectedComponentType() === masterTypeId) {
-      this.workModeService.setMode(WorkMode.PAN);
-    }
-    this.registry.removeMaster(masterTypeId);
+    this._dropMaster(masterTypeId);
 
     this.analytics.capture(AnalyticsEvent.CustomComponentDeleted, {
       source: def.source
@@ -362,14 +433,27 @@ export class CustomComponentService {
     }
   }
 
+  /**
+   * Opens a component restored from a recovery copy in a tab, with unsaved
+   * changes. An editor already open for that master is replaced.
+   */
+  public openRestoredEditor(
+    project: Project,
+    metadata: ProjectMetadata,
+    masterTypeId: number
+  ): void {
+    const open = this._findOpenEditor(metadata.id);
+    if (open) this._disposeEditor(open);
+    this.metadataStore.register(project, metadata);
+    this.metadataStore.markDirty(project);
+    this._openEditor(project, masterTypeId);
+  }
+
   /** Adds the editor as a tab, focuses it, and attaches its definition binding. */
   private _openEditor(project: Project, masterTypeId: number): void {
     this.projectService.addOpenComponent(project);
     this.projectService.setActiveProject(project);
-    this._bindings.set(
-      project,
-      new DefinitionBinding(project, masterTypeId, this.registry)
-    );
+    this.bindings.bind(project, masterTypeId);
     // A master's circuit can carry the same wire corruption as a project's.
     this.wireRepair.offerRepairOnLoad(project);
   }
@@ -447,8 +531,7 @@ export class CustomComponentService {
   }
 
   private _disposeEditor(project: Project): void {
-    this._bindings.get(project)?.dispose();
-    this._bindings.delete(project);
+    this.bindings.release(project);
     for (const [typeId, view] of this._snapshotViews) {
       if (view === project) this._snapshotViews.delete(typeId);
     }

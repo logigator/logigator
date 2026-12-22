@@ -5,6 +5,95 @@ listed first.
 
 ## [Unreleased]
 
+### ✨ Added
+
+- If a cloud project or component was changed in another tab or on another device,
+  saving now lets you keep your version as a copy, reload or overwrite.
+- Help → Start Tutorial starts the tutorial whenever you like, on phones from the
+  project menu. Show Tips Again now only brings back the tips.
+- The first time you add a negation bubble to a port, a tip explains what it does.
+- Tapping a port of a custom component with the Wire tool now tells you that these
+  ports can't have negation bubbles.
+- **Unsaved circuits can be restored.** If the tab closes or crashes before you
+  save, the editor offers your unsaved work the next time you open it.
+- When a new version of Logigator is out, the editor tells you and offers to
+  reload, saving your work first if you like.
+
+### 🔄 Changed
+
+- The website's menu on phones is easier to use, with larger links, a button that
+  opens the editor and direct links to community projects and components.
+- The website's header now has a button that opens the editor. My Projects and
+  My Components moved to the account menu, and the editor's account menu has them
+  too.
+- The editor's settings moved out of the account menu into a dialog of their own,
+  with each setting explained. Open it with Edit → Editor Settings, or from the
+  project menu on phones.
+- The bug report form in the editor now asks what you did and what went wrong, and
+  you can leave an email address if you'd like an answer.
+- The component settings show two lines of a long description, with a button for the
+  rest, so they cover less of the board on tablets.
+- The text of a label opens for editing as soon as you place it. The settings shown
+  while placing no longer offer a text for all new labels.
+- When a project can't be saved in the browser, the error message now offers to
+  export it as a file, so your work isn't lost.
+- The editor now asks your browser to keep projects saved in it, and explains what
+  may have happened when one is missing.
+
+### 🐛 Fixed
+
+- Cloud projects and components that contain two versions of the same component can
+  be saved and uploaded again.
+- The simulation now also starts on older computers whose processor used to be too
+  old for it.
+- After you edit the name, symbol or description of a cloud component, saving it no
+  longer claims that it was changed somewhere else.
+- Holding down Ctrl+S or the shortcut that starts the simulation no longer repeats
+  it, and the save dialog no longer opens several times.
+- A failed cloud save shows one message with the reason instead of two.
+- The editor no longer asks for a bug report when a browser extension causes the
+  error.
+- The Keyboard component's window no longer shows an error when the browser or an
+  extension fills in text.
+- iPads with a current version of Safari are no longer told that their browser is
+  not supported.
+- Importing a file that can't be opened now says why: it isn't a Logigator file,
+  it is damaged, or it was made with a newer version.
+- Adding a shared circuit to your library while signed out now shows a hint with a
+  button to sign in, instead of an error.
+- Searching the community or your own projects for a very long text no longer ends
+  on an error page.
+- Opening another project while pasted parts are still floating no longer leaves you
+  with a board that doesn't respond.
+- The Edit menu can no longer change a circuit while it is being simulated, which
+  could make the simulation fail.
+- Tips in the editor no longer cover the cookie question on phones.
+- Saving in the browser no longer fails until you reload the page when the browser
+  has closed its storage in the background.
+- Editing a component that you uploaded in another tab now opens it from the
+  cloud, and one that no longer exists disappears from the list.
+- The editor now starts even if one of its fonts can't be loaded.
+- The simulation no longer fails to start after a brief connection problem, and a
+  message says so if the simulator can't be loaded.
+- The board no longer freezes for good when the browser takes its graphics away,
+  for example after a long time in the background.
+
+## [2.3.1] - 2026-12-15
+
+### 🔄 Changed
+
+- The editor and the website load faster on your first visit and after an update,
+  with about a fifth less code to download.
+- Signing in with Google or linking a Google account now lets you pick which
+  account to use every time, instead of taking the one you're signed in to.
+
+### 🐛 Fixed
+
+- The reason field in the Report dialog no longer looks squashed before you pick a
+  reason.
+
+## [2.3.0] - 2026-11-30
+
 The **whole website is rebuilt** to match the editor, with the documentation
 now right on the site. In the editor, wires show conflicting signals as they
 happen, and a gamepad, a keyboard and a terminal let your circuits take input
@@ -38,6 +127,8 @@ and print text while they run.
   component with nothing on it stays out of the listings. Names and descriptions
   in another language translate with one click, and every example reads in your
   language.
+- A Report button on shared projects and components, for anything illegal,
+  hateful or spam. Every report is read by a person.
 - **Descriptions with formatting.** Bold, lists, links and more in descriptions
   and bios, edited right in place. Every built-in component's description in
   the editor uses it too.
@@ -290,7 +381,9 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.3.1...HEAD
+[2.3.1]: https://github.com/logigator/logigator/compare/v2.3.0...v2.3.1
+[2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/logigator/logigator/compare/v2.1.3...v2.2.0
 [2.1.3]: https://github.com/logigator/logigator/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/logigator/logigator/compare/v2.1.1...v2.1.2

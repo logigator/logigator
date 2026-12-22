@@ -8,7 +8,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TranslationService } from '../translation/translation.service';
 import { PersistenceService } from './persistence.service';
-import { AuthRequiredError, ForeignDocumentError } from './persistence-errors';
+import {
+  AuthRequiredError,
+  ForeignDocumentError,
+  isHandledSaveError
+} from './persistence-errors';
 import { ProjectMetadataStore } from './project-metadata.store';
 import { ProjectService } from '../project/project.service';
 import { Project } from '../project/project';
@@ -28,11 +32,13 @@ import { LogLevel } from '../logging/log-level.enum';
 import { ToastService } from '../logging/toast.service';
 import { ProjectDumpService } from './dump/project-dump.service';
 import { ComponentLibraryService } from '../custom-component/component-library.service';
+import { CustomComponentService } from '../custom-component/custom-component.service';
 import { PromotionService } from './promotion.service';
 import { BrowserProjectStore } from './browser/browser-project.store';
 import { BrowserComponentStore } from './browser/browser-component.store';
 import { ComponentIdMapStore } from './browser/component-id-map.store';
 import { CircuitFileService } from './file/circuit-file.service';
+import type { ImportFailure } from './file/import-error';
 import { CustomComponentRegistry } from '../components/custom/custom-component-registry.service';
 import { ComponentProviderService } from '../components/component-provider.service';
 import { CustomComponent } from '../components/custom/custom-component';
@@ -398,6 +404,24 @@ describe('PersistenceService', () => {
       expect(record).toBeDefined();
       expect(JSON.parse(record!.content).name).toBe('Local');
       expect(metadataStore.isDirty(project)).toBe(false);
+    });
+
+    it('offers a file and stays dirty when browser storage fails', async () => {
+      const project = service.createAndSetEmptyProject();
+      metadataStore.markDirty(project);
+      vi.spyOn(browserStore, 'save').mockRejectedValue(new Error('closing'));
+      const offer = vi.spyOn(TestBed.inject(ToastService), 'errorWithAction');
+      const exported = vi
+        .spyOn(service, 'exportProjectToFile')
+        .mockResolvedValue();
+
+      await expect(service.saveProject(project)).rejects.toSatisfy(
+        isHandledSaveError
+      );
+      offer.mock.calls[0][2].handler();
+
+      expect(metadataStore.isDirty(project)).toBe(true);
+      expect(exported).toHaveBeenCalledWith(project);
     });
 
     it('promotes a fresh browser draft: generates an id and updates the URL', async () => {
@@ -1230,6 +1254,10 @@ describe('PersistenceService', () => {
     it('rejects with AuthRequiredError when the clone needs a session', async () => {
       // Reading a share needs no session — the link is the capability — but
       // cloning writes into an account, and the API is what says so.
+      const toast = TestBed.inject(ToastService);
+      const error = vi.spyOn(toast, 'error');
+      const hint = vi.spyOn(toast, 'infoWithAction');
+      const openTab = vi.spyOn(window, 'open').mockReturnValue(null);
       const promise = service.cloneShare('project', 'link-1');
 
       httpMock
@@ -1240,6 +1268,11 @@ describe('PersistenceService', () => {
         });
 
       await expect(promise).rejects.toEqual(expect.any(AuthRequiredError));
+      // Expected, so it is a hint that leads to the sign-in and no error.
+      expect(error).not.toHaveBeenCalled();
+      hint.mock.calls[0][2].handler();
+      expect(openTab).toHaveBeenCalledWith('/login', '_blank', 'noopener');
+      openTab.mockRestore();
     });
 
     it('clones, loads, sets as main, and updates URL', async () => {
@@ -1481,6 +1514,21 @@ describe('PersistenceService', () => {
 
       expect(metadataStore.getMetadata(project)!.name).toBe('Plain');
     });
+
+    it('importProjectFromFile says what is wrong with a file it cannot read', async () => {
+      const lgix = await encodeLgix('{"version":1}');
+      const cases: [Uint8Array<ArrayBuffer>, ImportFailure][] = [
+        [new Uint8Array(lgix.subarray(0, lgix.length - 8)), 'damaged'],
+        [new TextEncoder().encode('<circuit/>'), 'foreign'],
+        [new TextEncoder().encode('{"version":99,"components":[]}'), 'newer']
+      ];
+      for (const [bytes, failure] of cases) {
+        await expect(
+          service.importProjectFromFile(bytes.buffer)
+        ).rejects.toMatchObject({ name: 'ImportError', failure });
+      }
+      expect(browserStore.records.size).toBe(0);
+    });
   });
 
   describe('Project Dump', () => {
@@ -1692,6 +1740,19 @@ describe('PersistenceService', () => {
       await expect(service.loadLocalProject('nope')).rejects.toThrow();
     });
 
+    it('says why a local project can be missing, and leaves a blank board', async () => {
+      const translate = vi.spyOn(
+        TestBed.inject(TranslationService),
+        'translate'
+      );
+
+      await service.loadLocalProjectAsMain('cleared');
+
+      expect(translate).toHaveBeenCalledWith('persistence.localProjectMissing');
+      expect(translate).not.toHaveBeenCalledWith('persistence.loadFailed');
+      expect(projectService.mainProject()).not.toBeNull();
+    });
+
     it('loadLocalProjectAsMain sets the project as main and updates the URL', async () => {
       const record = await browserStore.save({
         name: 'Stored',
@@ -1801,6 +1862,36 @@ describe('PersistenceService', () => {
       // A rename bumps the counter, and the next save must present the new
       // one.
       expect(metadata.version).toBe(3);
+    });
+
+    it('keeps the held version when somebody else saved before the rename', async () => {
+      const project = new Project();
+      metadataStore.register(project, {
+        id: uuid('srv-1'),
+        name: 'Before',
+        type: 'project',
+        source: 'server',
+        version: 2,
+        visibility: 'unlisted'
+      });
+
+      const promise = firstValueFrom(
+        service.renameProject(uuid('srv-1'), 'After')
+      );
+      httpMock.expectOne(PROJECT_URL(uuid('srv-1'))).flush(
+        projectSummaryResponse({
+          id: uuid('srv-1'),
+          name: 'After',
+          version: 4
+        })
+      );
+      await promise;
+
+      // The next save has to be refused rather than overwrite their circuit.
+      expect(metadataStore.getMetadata(project)).toMatchObject({
+        name: 'After',
+        version: 2
+      });
     });
   });
 
@@ -2663,6 +2754,78 @@ describe('PersistenceService', () => {
       get.flush(componentDetailResponse({ id: uuid('srv-inv'), version: 2 }));
       const { project: reopened } = await reopen;
       expect(metadataStore.getMetadata(reopened)!.version).toBe(2);
+    });
+
+    describe('after a details edit', () => {
+      const id = uuid('srv-details');
+      const tick = () => new Promise((r) => setTimeout(r, 0));
+      let masterTypeId: number;
+
+      beforeEach(async () => {
+        masterTypeId = registry.createMaster(
+          { id, version: 3, symbol: 'C', name: 'C' },
+          'server'
+        );
+        const ensure = library.ensureServerMasterCircuit(masterTypeId);
+        await tick();
+        httpMock
+          .expectOne(COMPONENT_URL(id))
+          .flush(componentDetailResponse({ id, version: 3 }));
+        await ensure;
+      });
+
+      async function editDetails(answeredVersion: number): Promise<void> {
+        const edit = TestBed.inject(
+          CustomComponentService
+        ).updateComponentDetails(masterTypeId, {
+          name: 'Renamed',
+          symbol: 'R',
+          description: ''
+        });
+        await tick();
+        const patch = httpMock.expectOne(COMPONENT_URL(id));
+        expect(patch.request.method).toBe('PATCH');
+        patch.flush(componentSummaryResponse({ id, version: answeredVersion }));
+        await edit;
+      }
+
+      async function savedVersion(editor: Project): Promise<number> {
+        metadataStore.markDirty(editor);
+        const save = service.saveProject(editor);
+        const put = await expectGzipped(httpMock, COMPONENT_URL(id));
+        const { version } = await gzippedBody(put);
+        put.flush(componentSummaryResponse({ id, version: version + 1 }));
+        await save;
+        return version;
+      }
+
+      it('an open editor saves against the version the edit produced', async () => {
+        const { project } = await service.loadServerComponentForEdit(id);
+
+        await editDetails(4);
+
+        expect(await savedVersion(project)).toBe(4);
+      });
+
+      it('an editor opened later saves against the version the edit produced', async () => {
+        await editDetails(4);
+
+        const open = service.loadServerComponentForEdit(id);
+        await tick();
+        httpMock
+          .expectOne(COMPONENT_URL(id))
+          .flush(componentDetailResponse({ id, version: 4 }));
+
+        expect(await savedVersion((await open).project)).toBe(4);
+      });
+
+      it('an open editor keeps its version when somebody else saved in between', async () => {
+        const { project } = await service.loadServerComponentForEdit(id);
+
+        await editDetails(5);
+
+        expect(await savedVersion(project)).toBe(3);
+      });
     });
 
     it('preloadServerMasters is a silent no-op when signed out (list 401s)', async () => {

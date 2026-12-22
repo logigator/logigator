@@ -28,5 +28,6 @@ export const DOCS_LINKS = {
   gamepadButtonNames: { page: 'inputs', anchor: 'button-names' },
   keyboardWindow: { page: 'inputs', anchor: 'the-keyboard-window' },
   romEditor: { page: 'memory', anchor: 'editing-the-contents' },
+  editorSettings: { page: 'settings', anchor: 'editor-settings' },
   shortcutManager: { page: 'shortcuts', anchor: 'changing-a-binding' }
 } as const satisfies Record<string, DocsTarget>;

@@ -1,4 +1,5 @@
 import { Point, Rectangle } from 'pixi.js';
+import { CUSTOM_TYPE_ID_BASE } from '@logigator/core';
 import { Project } from '../../../project/project';
 import { Component, PortSide } from '../../../components/component';
 import { Wire } from '../../../wires/wire';
@@ -201,6 +202,9 @@ export class WireTool implements BoardTool {
 
     if (!action) {
       this._selectAt(project, gridPoint, additive);
+      if (!additive && this._isCustomPortAt(project, gridPoint)) {
+        project.emitPortTap('custom-refused');
+      }
     }
     return {
       project,
@@ -223,13 +227,15 @@ export class WireTool implements BoardTool {
 
   /** Flips the port's negation bubble and records it, returning the action. */
   private _togglePortNegation(project: Project, hit: PortHit): Action {
+    const negated = !hit.comp.isPortNegated(hit.side, hit.index);
     const action = new TogglePortNegationAction(
       hit.comp.id,
       hit.side,
       hit.index,
-      !hit.comp.isPortNegated(hit.side, hit.index)
+      negated
     );
     project.actionManager.push(action);
+    if (negated) project.emitPortTap('negated');
     return action;
   }
 
@@ -310,16 +316,47 @@ export class WireTool implements BoardTool {
    * is the bubble the hover ghost draws.
    */
   private _findPortAt(project: Project, localPoint: Point): PortHit | null {
+    let best: PortHit | null = null;
+    let bestAnchorDist = Infinity;
+    for (const hit of this._portsInReach(project, localPoint)) {
+      const { comp, side, index } = hit;
+      if (
+        !acceptsPortNegation(comp.config.type) &&
+        !comp.isPortNegated(side, index)
+      ) {
+        continue;
+      }
+      const anchor = comp.negationBubbleAnchor(side, index);
+      const ax = anchor.x - localPoint.x;
+      const ay = anchor.y - localPoint.y;
+      const anchorDist = ax * ax + ay * ay;
+      if (anchorDist < bestAnchorDist) {
+        bestAnchorDist = anchorDist;
+        best = hit;
+      }
+    }
+    return best;
+  }
+
+  private _isCustomPortAt(project: Project, localPoint: Point): boolean {
+    for (const { comp } of this._portsInReach(project, localPoint)) {
+      if (comp.config.type >= CUSTOM_TYPE_ID_BASE) return true;
+    }
+    return false;
+  }
+
+  /** Every port within tap tolerance of a grid-space point. */
+  private *_portsInReach(
+    project: Project,
+    localPoint: Point
+  ): Generator<PortHit> {
     const queryRect = new Rectangle(
       localPoint.x - PORT_HIT_TOLERANCE,
       localPoint.y - PORT_HIT_TOLERANCE,
       PORT_HIT_TOLERANCE * 2,
       PORT_HIT_TOLERANCE * 2
     );
-    let best: PortHit | null = null;
-    let bestAnchorDist = Infinity;
     for (const comp of project.queryComponentsInRange(queryRect)) {
-      const negatable = acceptsPortNegation(comp.config.type);
       const points = comp.connectionPoints;
       for (let i = 0; i < points.length; i++) {
         const dx = points[i].x - localPoint.x;
@@ -328,18 +365,8 @@ export class WireTool implements BoardTool {
           continue;
         }
         const side: PortSide = i < comp.numInputs ? 'in' : 'out';
-        const index = side === 'in' ? i : i - comp.numInputs;
-        if (!negatable && !comp.isPortNegated(side, index)) continue;
-        const anchor = comp.negationBubbleAnchor(side, index);
-        const ax = anchor.x - localPoint.x;
-        const ay = anchor.y - localPoint.y;
-        const anchorDist = ax * ax + ay * ay;
-        if (anchorDist < bestAnchorDist) {
-          bestAnchorDist = anchorDist;
-          best = { comp, side, index };
-        }
+        yield { comp, side, index: side === 'in' ? i : i - comp.numInputs };
       }
     }
-    return best;
   }
 }

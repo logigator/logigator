@@ -21,12 +21,12 @@ En una ventana de 1024 px de ancho o menos, el editor cambia a una vista táctil
 
 ## Tutorial y consejos {#tutorial-and-tips}
 
-En tu primera visita, una tarjeta sobre el tablero ofrece un tutorial en el que construyes una puerta Y con dos interruptores y un LED. Dura alrededor de un minuto. «Empezar el tutorial» lo inicia, la ✕ cierra la tarjeta y «Omitir el tutorial» lo termina en cualquier paso.
+En tu primera visita, una tarjeta sobre el tablero ofrece un tutorial en el que construyes una puerta Y con dos interruptores y un LED. Dura alrededor de un minuto. «Empezar el tutorial» lo inicia, la ✕ cierra la tarjeta y «Omitir el tutorial» lo termina en cualquier paso. Ayuda → Empezar el tutorial lo inicia de nuevo más tarde, en un tablero nuevo.
 
 La primera vez que usas ciertas herramientas, como la herramienta de cable o el corte en el borde de la selección, un breve consejo las explica. Otro consejo explica el cable naranja la primera vez que aparece un [conflicto](docs:simulation#conflicting-signals) durante la simulación. Cada consejo aparece una sola vez.
 
 - «Desactivar todos los consejos», en cualquier consejo, los apaga todos. Lo mismo hace desactivar el ajuste «Mostrar consejos de introducción».
-- Ayuda → Mostrar los consejos de nuevo los vuelve a activar, muestra otra vez los que ya viste y recupera la tarjeta del tutorial.
+- Ayuda → Mostrar los consejos de nuevo los vuelve a activar y muestra otra vez los que ya viste.
 
 ## El menú Ayuda {#help-menu}
 
@@ -37,7 +37,7 @@ La primera vez que usas ciertas herramientas, como la herramienta de cable o el 
 
 ## Informar de un problema {#reporting-a-problem}
 
-El botón con forma de insecto, en la esquina inferior derecha, abre «Informar de un problema». Describe lo que hacías antes de que fallara. Tu proyecto actual, datos del navegador y la actividad reciente se adjuntan al informe. Si el editor sufre un error inesperado, el mismo formulario se abre solo, con los detalles del error.
+El botón con forma de insecto, en la esquina inferior derecha, abre «Informar de un problema». Describe qué hiciste y qué salió mal, y deja un correo electrónico si quieres una respuesta. Tu proyecto actual, datos del navegador y la actividad reciente se adjuntan al informe. Si el editor sufre un error inesperado, el mismo formulario se abre solo, con los detalles del error.
 
 ## Ver también {#see-also}
 

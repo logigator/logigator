@@ -1,14 +1,18 @@
 # Einstellungen
 
-Alle Einstellungen findest du im Benutzermenü, das du über die Schaltfläche am rechten Ende der Titelleiste öffnest. In der Touch-Ansicht ist es der Avatar oben links.
-
-![Das Benutzermenü mit Design, Sprache und Editor-Einstellungen.](./images/account-menu.webp)
-
 ## Design und Sprache {#theme-and-language}
+
+Design und Sprache findest du im Benutzermenü, das du über die Schaltfläche am rechten Ende der Titelleiste öffnest. In der Touch-Ansicht ist es der Avatar oben links.
+
+![Das Benutzermenü mit Design und Sprache.](./images/account-menu.webp)
 
 Design wechselt zwischen Hell und Dunkel. Standard ist Dunkel. Unter Sprache stehen English, Deutsch, Français und Español zur Wahl. Beides wirkt sofort und gilt auch für die Logigator-Website: Stellst du im Editor die Sprache um, ändert sie sich auch auf der Website, und umgekehrt.
 
 ## Editor-Einstellungen {#editor-settings}
+
+Editor-Einstellungen im Menü Bearbeiten öffnet die Einstellungen des Editors selbst. In der Touch-Ansicht steht der Eintrag im Projektmenü, das sich beim Tippen auf den Projektnamen öffnet. Eine Änderung wirkt sofort.
+
+![Der Dialog „Editor-Einstellungen“.](./images/editor-settings.webp)
 
 | Einstellung                         | Standard | Was sie bewirkt                                                                                                                                                                                                  |
 | ----------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { DocumentReportReason } from '@logigator/contract';
+import type {
+  DocumentReportReason,
+  DocumentVisibility
+} from '@logigator/contract';
 import { and, eq, type SQL, sql } from 'drizzle-orm';
 import { ENV, type Env } from '../config/env';
 import { DB, type Database } from '../database/database.module';
@@ -7,17 +10,17 @@ import { documentReports } from '../database/schema';
 import { type CircuitTable, tableOf } from '../documents/circuit-queries';
 import { awaitingCheck } from '../documents/text-check';
 import { MailService } from '../mail/mail.service';
+import { Metrics } from '../metrics/metrics';
 import type { CallUsage } from '../text-analysis/text-analyzer';
 import {
   announceReport,
-  type OperatorReport,
   openReportsAbout,
   type ReportedKind
 } from '../reports/document-reports.service';
 import {
   ModerationService,
   type NoticedDocument,
-  noticeColumns
+  reportedColumns
 } from './moderation.service';
 import {
   type ModerationVerdict,
@@ -62,7 +65,13 @@ export type MachineVerdictResult = 'ignored' | 'reported' | 'hidden';
 /** A report the machine opened, and the document as its mails name it. */
 interface OpenedReport {
   reportId: string;
-  document: Omit<NoticedDocument, 'kind'> & { id: string };
+  document: Omit<NoticedDocument, 'kind'> & {
+    id: string;
+    description: string;
+    visibility: DocumentVisibility;
+    previewId: string | null;
+    hiddenBy: 'moderator' | 'machine' | null;
+  };
 }
 
 /**
@@ -87,11 +96,16 @@ export class MachineModerationService {
     @Inject(DB) private readonly db: Database,
     @Inject(ENV) private readonly env: Env,
     private readonly mail: MailService,
-    private readonly moderation: ModerationService
+    private readonly moderation: ModerationService,
+    private readonly metrics: Metrics
   ) {}
 
   async apply(input: MachineVerdictInput): Promise<MachineVerdictResult> {
     const { verdict } = input;
+    this.metrics.moderationVerdicts.inc({
+      category: verdict.category,
+      certain: String(verdict.certain)
+    });
     if (verdict.category === 'none') return 'ignored';
     const category = verdict.category;
 
@@ -117,15 +131,26 @@ export class MachineModerationService {
         );
     if (!opened) return 'ignored';
 
-    const announced = this.announce(input.kind, opened, {
-      reason: category,
-      explanation,
-      hidden: hides
-    });
+    const announced = this.announce(
+      input.kind,
+      opened,
+      category,
+      verdict,
+      input.call
+    );
     if (!hides) {
       await announced;
       return 'reported';
     }
+    this.metrics.moderationAutoHides.inc();
+    this.logger.log({
+      event: 'auto_hide',
+      kind: input.kind,
+      documentId: input.documentId,
+      category,
+      reportId: opened.reportId,
+      msg: `Hid ${input.kind} ${input.documentId} for ${category}`
+    });
     // Never undoes the hide: the owner sees the notice on the page either way.
     await Promise.all([
       announced,
@@ -155,15 +180,12 @@ export class MachineModerationService {
    */
   async reportUnjudged(input: UnjudgedTextInput): Promise<boolean> {
     const table = tableOf(input.kind);
-    const explanation = describeVerdict(
-      {
-        category: 'other',
-        certain: false,
-        note: `No verdict could be obtained after ${input.attempts} attempts.`
-      },
-      input.call,
-      false
-    );
+    const verdict: ModerationVerdict = {
+      category: 'other',
+      certain: false,
+      note: `No verdict could be obtained after ${input.attempts} attempts.`
+    };
+    const explanation = describeVerdict(verdict, input.call, false);
     const opened = await this.openReport(
       input,
       'other',
@@ -176,11 +198,7 @@ export class MachineModerationService {
     );
     if (!opened) return false;
 
-    await this.announce(input.kind, opened, {
-      reason: 'other',
-      explanation,
-      hidden: false
-    });
+    await this.announce(input.kind, opened, 'other', verdict, input.call);
     return true;
   }
 
@@ -206,7 +224,7 @@ export class MachineModerationService {
           hiddenCategory: category
         })
         .where(guard)
-        .returning(noticeColumns(table));
+        .returning(reportedColumns(table));
       if (!hidden) return undefined;
 
       const [report] = await tx
@@ -242,6 +260,10 @@ export class MachineModerationService {
       id: string;
       link: string;
       name: string;
+      description: string;
+      visibility: DocumentVisibility;
+      preview_id: string | null;
+      hidden_by: 'moderator' | 'machine' | null;
       user_id: string;
       text_language_hint: string | null;
     }>(sql`
@@ -258,6 +280,10 @@ export class MachineModerationService {
         RETURNING id
       )
       SELECT opened.id, ${table.link} AS link, ${table.name} AS name,
+             ${table.description} AS description,
+             ${table.visibility} AS visibility,
+             ${table.previewId} AS preview_id,
+             ${table.hiddenBy} AS hidden_by,
              ${table.userId} AS user_id,
              ${table.textLanguageHint} AS text_language_hint
         FROM opened, ${table}
@@ -271,6 +297,10 @@ export class MachineModerationService {
           id: input.documentId,
           link: row.link,
           name: row.name,
+          description: row.description,
+          visibility: row.visibility,
+          previewId: row.preview_id,
+          hiddenBy: row.hidden_by,
           userId: row.user_id,
           textLanguageHint: row.text_language_hint
         }
@@ -282,8 +312,11 @@ export class MachineModerationService {
   private announce(
     kind: ReportedKind,
     { reportId, document }: OpenedReport,
-    verdict: Pick<OperatorReport, 'reason' | 'explanation' | 'hidden'>
+    reason: DocumentReportReason,
+    verdict: ModerationVerdict,
+    call: VerdictCall | null
   ): Promise<void> {
+    this.metrics.documentReports.inc({ source: 'machine' });
     return announceReport(
       {
         reportId,
@@ -293,11 +326,19 @@ export class MachineModerationService {
           id: document.id,
           link: document.link,
           name: document.name,
-          ownerId: document.userId
+          description: document.description,
+          visibility: document.visibility,
+          previewId: document.previewId,
+          ownerId: document.userId,
+          hiddenBy: document.hiddenBy
         },
-        contactEmail: null,
-        reporterId: null,
-        ...verdict
+        reason,
+        verdict: {
+          certain: verdict.certain,
+          note: verdict.note,
+          model: call?.model ?? null,
+          generationId: call?.generationId ?? null
+        }
       },
       this.mail,
       this.env.PUBLIC_URL,

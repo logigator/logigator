@@ -1,0 +1,29 @@
+<ng-container *appTranslate="let t">
+  <lg-dialog
+    [visible]="visible()"
+    (visibleChange)="$event ? null : close()"
+    [header]="t(option().dialogTitle)"
+    [modal]="true"
+    [dismissableMask]="false"
+    [style]="{ width: '40rem' }"
+  >
+    <textarea
+      lgTextarea
+      rows="12"
+      class="w-full"
+      cdkFocusInitial
+      [maxlength]="option().maxLength"
+      [placeholder]="option().placeholder ? t(option().placeholder!) : ''"
+      [ngModel]="draft()"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="draft.set($event)"
+    ></textarea>
+
+    <ng-template #footer>
+      <button lgButton severity="secondary" (onClick)="close()">
+        {{ t('common.cancel') }}
+      </button>
+      <button lgButton (onClick)="save()">{{ t('common.save') }}</button>
+    </ng-template>
+  </lg-dialog>
+</ng-container>

@@ -46,6 +46,7 @@ export class WorkModeRouter implements PointerToolTarget, ToolHost {
 
   private _pasteSub: Subscription | null = null;
   private _rotateSub: Subscription | null = null;
+  private _cancelRequestSub: Subscription | null = null;
   private readonly _cancelSub: Subscription;
   private readonly _selectionShortcutSubs: Subscription[];
   private readonly _shortcuts = getStaticDI(ShortcutService);
@@ -96,6 +97,7 @@ export class WorkModeRouter implements PointerToolTarget, ToolHost {
     if (this._project) this._activeTool?.deactivate?.(this._project);
     this._pasteSub?.unsubscribe();
     this._rotateSub?.unsubscribe();
+    this._cancelRequestSub?.unsubscribe();
     this._cancelSub.unsubscribe();
     for (const sub of this._selectionShortcutSubs) sub.unsubscribe();
   }
@@ -136,6 +138,8 @@ export class WorkModeRouter implements PointerToolTarget, ToolHost {
     this._pasteSub = null;
     this._rotateSub?.unsubscribe();
     this._rotateSub = null;
+    this._cancelRequestSub?.unsubscribe();
+    this._cancelRequestSub = null;
     this._cursorScreen = null;
 
     this._project = project;
@@ -146,6 +150,10 @@ export class WorkModeRouter implements PointerToolTarget, ToolHost {
     this._rotateSub = project.rotateRequest$.subscribe((steps) =>
       this._onRotate(steps)
     );
+    this._cancelRequestSub = project.cancelRequest$.subscribe(() => {
+      this.abortActiveDrag();
+      this._activeTool?.deactivate?.(project);
+    });
     project.selectionManager.clear();
     project.triggerTicker('single');
   }

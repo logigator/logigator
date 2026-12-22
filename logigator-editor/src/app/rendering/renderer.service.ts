@@ -3,7 +3,9 @@ import {
   autoDetectRenderer,
   Container,
   getCanvasTexture,
-  Renderer
+  Renderer,
+  RendererType,
+  WebGLRenderer
 } from 'pixi.js';
 import { ThemingService } from '../theming/theming.service';
 
@@ -29,6 +31,11 @@ export interface RendererLease {
  *
  * Offscreen consumers don't lease: they read {@link renderer} directly and
  * gate on {@link available}.
+ *
+ * A browser may take the WebGL context away at any time. Until it returns,
+ * nothing renders and the renderer counts as unavailable; PixiJS re-uploads
+ * its resources on the return, and every consumer repaints when
+ * {@link available} turns true again.
  */
 @Injectable({ providedIn: 'root' })
 export class RendererService {
@@ -38,12 +45,22 @@ export class RendererService {
   private _creating: Promise<Renderer> | null = null;
   private _leases = 0;
 
-  /** Whether a leased renderer is live; overlays gate their render on this. */
-  public readonly available = computed(() => this._renderer() !== null);
+  private readonly _contextLost = signal(false);
+  /** Whether the browser took the WebGL context away and has not returned it. */
+  public readonly contextLost = this._contextLost.asReadonly();
 
-  /** The live renderer for offscreen (render-to-texture) use, if any. */
+  /** Whether a leased renderer is live; overlays gate their render on this. */
+  public readonly available = computed(
+    () => this._renderer() !== null && !this._contextLost()
+  );
+
+  /**
+   * The live renderer for offscreen (render-to-texture) use, if any. `null`
+   * from the moment the context is gone, which is before its event arrives.
+   */
   public get renderer(): Renderer | null {
-    return this._renderer();
+    const renderer = this._renderer();
+    return renderer && !isContextLost(renderer) ? renderer : null;
   }
 
   /** Acquires the shared renderer, creating it on first use. */
@@ -91,14 +108,37 @@ export class RendererService {
         globalMove: false
       }
     });
-    const renderer = await this._creating;
-    this._creating = null;
+    let renderer: Renderer;
+    try {
+      renderer = await this._creating;
+    } finally {
+      // Cleared on failure too, so a later lease starts a fresh attempt.
+      this._creating = null;
+    }
     if (this._leases === 0) {
       // Every lease was released while the renderer was still booting.
       renderer.destroy();
       return;
     }
+    this._watchContext(renderer);
     this._renderer.set(renderer);
+  }
+
+  private _watchContext(renderer: Renderer): void {
+    this._contextLost.set(false);
+    if (!isWebGL(renderer)) {
+      return;
+    }
+    // Added after PixiJS's own listeners, so its systems are already restored
+    // when the consumers repaint.
+    const canvas = renderer.context.canvas as HTMLCanvasElement;
+    const follow = () => {
+      if (this._renderer() === renderer) {
+        this._contextLost.set(isContextLost(renderer));
+      }
+    };
+    canvas.addEventListener('webglcontextlost', follow);
+    canvas.addEventListener('webglcontextrestored', follow);
   }
 
   private _release(): void {
@@ -107,11 +147,12 @@ export class RendererService {
     if (this._leases === 0 && renderer) {
       renderer.destroy();
       this._renderer.set(null);
+      this._contextLost.set(false);
     }
   }
 
   private _render(container: Container, canvas: HTMLCanvasElement): void {
-    const renderer = this._renderer();
+    const renderer = this.renderer;
     if (!renderer || container.destroyed) {
       return;
     }
@@ -132,4 +173,12 @@ export class RendererService {
       clearColor: this.theming.currentTheme().background
     });
   }
+}
+
+function isWebGL(renderer: Renderer): renderer is WebGLRenderer {
+  return renderer.type === RendererType.WEBGL;
+}
+
+function isContextLost(renderer: Renderer): boolean {
+  return isWebGL(renderer) && renderer.context.isLost;
 }

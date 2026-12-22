@@ -119,8 +119,7 @@ switches the menu on.
 `ToolHudComponent` (every tool plus Parts and, in a component editor, Ports),
 `SelectionActionBarComponent` (clipboard actions, staying up in a paste-only
 form while the clipboard holds something), `MobileStatusComponent`,
-`ZoomFabComponent`, and `MobileProjectMenuComponent` — the flat editor action
-list, wrapped in `withSheetClose` so every command dismisses its sheet first and
+`ZoomFabComponent`, and `MobileProjectMenuComponent` — the flat editor action list, wrapped in `withSheetClose` so every command dismisses its sheet first and
 a dialog lands on an uncovered board.
 
 ## Shared panels
@@ -138,7 +137,12 @@ a dialog lands on an uncovered board.
   differently: the ghost writes directly (the eventual `AddComponentsAction`
   captures the final values) and sets the sticky per-type placement direction,
   a placed component routes through `ChangeOptionAction` and
-  `project.requestSelectionRotation`. Hidden during simulation.
+  `project.requestSelectionRotation`. A label's text has no row while placing.
+  Hidden during simulation. The description
+  is `ComponentDescriptionComponent`: two lines, and a Show more button only
+  where the text is longer.
+- `PlacedTextEditorComponent` — opens a label's text dialog right after it is
+  placed, in both layouts.
 - `PortsPanelComponent` — a live view of the open component editor's
   INPUT/OUTPUT plugs; drag to reorder (`ReorderPlugsAction`), edit a label
   inline (`ChangeOptionAction`), both undoable.
@@ -154,7 +158,7 @@ a dialog lands on an uncovered board.
 
 `dialogs/` holds the `DialogService` contents (About, Changelog, Close Tab,
 Documentation, Edit Component Details, Export Image, Logout, New Component,
-Open Project, Save Project, Share, Upload), each with its own doc comment. The
+Open Project, Reload, Save Project, Share, Upload), each with its own doc comment. The
 convention throughout: a dialog **collects input only** and closes with a typed
 result or `undefined`, leaving the work to the caller, and dismissing is always
 the safe default.
@@ -190,11 +194,21 @@ generic modal confirm, `<lg-confirm-popup key="inline" />` the anchored one —
 callers opt into the popup with `confirm({ key: 'inline', target })`.
 `DiscardChangesService` gates anything that replaces the main project.
 
+## New versions and missing chunks
+
+`app-version/` compares the build's version with `GET /api/meta` at startup and
+when the tab becomes visible again, and offers a reload once per server version
+and tab. The offer waits until no gesture, simulation or other dialog is in the
+way. A failed `import()` goes to `LoadFailuresService.report`: a page from before
+a deploy gets that offer, any other failure a message with a reload button. The
+dialog stays in the main bundle, since lazy chunks are what may be missing.
+
 ## `SaveCoordinatorService`
 
 `save-coordinator.service.ts` — the single entry point for **Save**, shared by
 the title bar, tool bar, mobile top bar and Ctrl+S. `requestSave(project)`
-routes three ways:
+ignores a second request for a project whose save, dialog included, is still
+running, and otherwise routes three ways:
 
 - A **never-saved draft** (`type:'project'`, `source:'browser'`, empty id)
   prompts `SaveProjectDialogComponent` for a name and destination. Local goes to
@@ -205,16 +219,23 @@ routes three ways:
   `UploadCoordinatorService` as `save-server` — a cloud document may only
   contain cloud components. An orphan (no `masterTypeId`) cannot be promoted,
   rides along as an embedded copy, and does not force the dialog.
-- Everything else already persisted goes straight to
-  `PersistenceService.saveProject`.
+- Everything else already persisted goes straight to `SaveConflictService.save`.
+
+`SaveConflictService` (`save-conflict.service.ts`) wraps
+`PersistenceService.saveProject` for every save of an open document, here and in
+the close-tab and logout flows. When the cloud refuses the save with
+`version_conflict`, it opens `SaveConflictDialogComponent`: save as a copy,
+reload, or overwrite after a second confirmation. One document has at most one
+such dialog, and an overwrite that meets yet another change asks again.
 
 Closing a dirty tab prompts Save / Discard / Cancel via
 `CloseTabDialogComponent`, whose Save branch runs the same promote-then-save.
 
-Errors are toasted centrally here (already-toasted guard rejections are
-swallowed), so call sites just `void requestSave(project)`. The service lives in
-`ui/` because it orchestrates a dialog; persistence stays UI-free. The promotion
-mechanics behind the two upload detours are
+Errors are toasted centrally here (those a guard or the cloud gateway already
+toasted, `isHandledSaveError`, are swallowed), so call sites just
+`void requestSave(project)`. The service lives in `ui/` because it orchestrates
+a dialog; persistence stays UI-free. The promotion mechanics behind the two
+upload detours are
 [`dependencies-and-promotion.md`](dependencies-and-promotion.md).
 
 ## `UploadCoordinatorService`

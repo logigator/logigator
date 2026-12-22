@@ -53,12 +53,11 @@ const es: TranslationSchema = {
     docs: 'Documentación',
     examples: 'Ejemplos',
     community: 'Comunidad',
-    myProjects: 'Mis Proyectos',
-    myComponents: 'Mis Componentes',
     login: 'Iniciar Sesión',
     register: 'Registrarse',
     account: 'Cuenta',
     logout: 'Cerrar Sesión',
+    openEditor: 'Abrir el editor',
     openNavigation: 'Abrir navegación',
     navigation: 'Navegación',
     userMenu: 'Menú de cuenta',
@@ -440,7 +439,7 @@ const es: TranslationSchema = {
     },
     my: {
       nav: {
-        label: 'Mi trabajo',
+        label: 'Mis circuitos',
         projects: 'Proyectos',
         components: 'Componentes'
       },
@@ -673,6 +672,58 @@ const es: TranslationSchema = {
       title: 'Página no encontrada',
       text: 'No se pudo encontrar la página solicitada.',
       back: 'Volver a inicio'
+    },
+    moderation: {
+      title: 'Moderación',
+      loading: 'Cargando la denuncia',
+      loadingLead: 'Un momento, por favor.',
+      loadError: 'No se pudo cargar la denuncia',
+      goneHeading: 'Esta denuncia está resuelta o no existe',
+      forbiddenHeading: 'Esta cuenta no puede moderar',
+      forbiddenLead:
+        'Solo las cuentas configuradas como moderadoras revisan denuncias.',
+      hiddenAutomatically: 'Ocultado automáticamente',
+      byReader: 'Denunciado por un lector',
+      byTextCheck: 'Marcado por la revisión de texto',
+      kind: {
+        project: 'Proyecto',
+        component: 'Componente'
+      },
+      hiddenByModerator: 'Ocultado por la moderación',
+      description: 'Descripción',
+      noDescription: 'Sin descripción.',
+      openDocument: 'Abrir documento',
+      openHiddenHint: 'Un documento oculto solo se abre para su propietario.',
+      documentDeleted: 'El documento se eliminó después de la denuncia.',
+      explanationReader: 'Lo que escribió el lector',
+      explanationMachine: 'Nota de la revisión de texto',
+      contact: 'Dirección de respuesta:',
+      actionHeading: 'Decisión',
+      actions: {
+        hide: 'Ocultar documento',
+        keepHidden: 'Mantener oculto',
+        unhide: 'Volver a mostrar',
+        dismiss: 'Descartar denuncia'
+      },
+      reasonLabel: 'Motivo para el propietario',
+      reasonHint:
+        'El propietario lo ve en el correo y en la página del documento. Escríbelo en {{language}}.',
+      noteLabel: 'Nota',
+      noteHint: 'Solo se guarda con la denuncia. El propietario no la ve.',
+      dismissNoteDefault: 'No se ha encontrado ninguna infracción.',
+      unhideHint:
+        'El documento vuelve a mostrarse según su visibilidad, y su propietario recibe un correo.',
+      conflict:
+        'La denuncia ha cambiado desde que se cargó esta página. Se muestra tal como está ahora; revísala y vuelve a decidir.',
+      done: {
+        hide: 'El documento está oculto.',
+        keptHidden: 'El documento sigue oculto.',
+        unhide: 'El documento ya no está oculto.',
+        dismiss: 'La denuncia está descartada.'
+      },
+      cancel: 'Cancelar',
+      ownerMailed: 'Su propietario ha recibido un correo.',
+      ownerNotMailed: 'Su propietario no ha recibido ningún correo.'
     }
   }
 };

@@ -19,10 +19,14 @@ import { CustomComponent } from '../components/custom/custom-component';
 import { AddComponentsAction } from '../actions/actions/add-components.action';
 import { ChangeOptionAction } from '../actions/actions/change-option.action';
 import { BrowserComponentStore } from '../persistence/browser/browser-component.store';
+import { ComponentIdMapStore } from '../persistence/browser/component-id-map.store';
+import { ToastService } from '../logging/toast.service';
+import { ApiRequestError } from '@logigator/contract';
 import { BrowserProjectStore } from '../persistence/browser/browser-project.store';
 import {
   FakeBrowserComponentStore,
-  FakeBrowserProjectStore
+  FakeBrowserProjectStore,
+  FakeComponentIdMapStore
 } from '../../testing/fake-browser-stores';
 import { makeInput } from '../../testing/factories';
 import { BuiltInComponentType } from '@logigator/core';
@@ -36,15 +40,18 @@ describe('CustomComponentService', () => {
   let registry: CustomComponentRegistry;
   let provider: ComponentProviderService;
   let persistence: PersistenceService;
+  let idMap: FakeComponentIdMapStore;
   let main: Project;
 
   beforeEach(() => {
     vi.useFakeTimers();
     const fakeComponentStore = new FakeBrowserComponentStore();
     const fakeProjectStore = new FakeBrowserProjectStore();
+    idMap = new FakeComponentIdMapStore();
     configureTestBed([
       { provide: BrowserComponentStore, useValue: fakeComponentStore },
-      { provide: BrowserProjectStore, useValue: fakeProjectStore }
+      { provide: BrowserProjectStore, useValue: fakeProjectStore },
+      { provide: ComponentIdMapStore, useValue: idMap }
     ]);
     service = TestBed.inject(CustomComponentService);
     projectService = TestBed.inject(ProjectService);
@@ -235,6 +242,65 @@ describe('CustomComponentService', () => {
 
     expect(workMode.mode()).toBe(WorkMode.PAN);
     expect(workMode.selectedComponentType()).toBeNull();
+  });
+
+  describe('a listed component whose browser record is gone', () => {
+    let masterTypeId: number;
+    let warn: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      masterTypeId = registry.createMaster(
+        { id: 'local-1', name: 'Adder', symbol: 'A' },
+        'browser'
+      );
+      warn = vi.spyOn(TestBed.inject(ToastService), 'warn');
+    });
+
+    it('opens from the cloud if another tab uploaded it', async () => {
+      idMap.records.set('local-1', 'srv-1');
+      vi.spyOn(
+        TestBed.inject(ServerPersistenceGateway),
+        'readMasterIdentity'
+      ).mockResolvedValue({ version: 7, visibility: 'unlisted' });
+      const load = vi
+        .spyOn(persistence, 'loadServerComponentForEdit')
+        .mockResolvedValue({ project: new Project(), masterTypeId });
+
+      await service.openComponentForEdit('local-1');
+
+      expect(load).toHaveBeenCalledWith('srv-1');
+      expect(registry.getDefinition(masterTypeId)).toMatchObject({
+        id: 'srv-1',
+        source: 'server',
+        version: 7
+      });
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('leaves the list if nobody uploaded it, reported once for repeated clicks', async () => {
+      const instance = placeInstance(masterTypeId, main);
+
+      await Promise.all([
+        service.openComponentForEdit('local-1'),
+        service.openComponentForEdit('local-1')
+      ]);
+
+      expect(registry.masterTypeIdForId('local-1')).toBeUndefined();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect([...main.components]).toContain(instance);
+    });
+
+    it('stays listed while its cloud copy cannot be read', async () => {
+      idMap.records.set('local-1', 'srv-1');
+      vi.spyOn(
+        TestBed.inject(ServerPersistenceGateway),
+        'readMasterIdentity'
+      ).mockRejectedValue(new ApiRequestError(401, 'unauthorized', ''));
+
+      await service.openComponentForEdit('local-1');
+
+      expect(registry.masterTypeIdForId('local-1')).toBe(masterTypeId);
+    });
   });
 
   // A no-provenance embedded orphan: no id, no version, browser origin by

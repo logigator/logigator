@@ -2,7 +2,7 @@ FROM node:26 AS workspace
 WORKDIR /app
 # Node ships no corepack since 25; the npm package installs the yarn shim,
 # which runs the version the root manifest's packageManager pins.
-RUN npm install -g corepack@0.36.0
+RUN npm install -g corepack@0.37.0
 
 # Every application is a Yarn/Angular workspace member compiling @logigator/ui,
 # @logigator/core, @logigator/contract and @logigator/docs from source via
@@ -39,6 +39,7 @@ COPY ["./logigator-contract", "./logigator-contract/"]
 COPY ["./logigator-docs", "./logigator-docs/"]
 COPY ["./CHANGELOG.md", "./"]
 COPY ["./changelog", "./changelog/"]
+COPY ["./scripts", "./scripts/"]
 
 # ======================================================================================= #
 
@@ -52,7 +53,8 @@ ARG GIT_COMMIT=""
 ARG BUILD_DATE=""
 RUN yarn ng build logigator-editor \
 	--define "GIT_COMMIT='${GIT_COMMIT}'" \
-	--define "BUILD_DATE='${BUILD_DATE}'"
+	--define "BUILD_DATE='${BUILD_DATE}'" \
+	&& node scripts/precompress.mjs dist/logigator-editor/browser
 
 # ======================================================================================= #
 
@@ -63,7 +65,8 @@ ARG GIT_COMMIT=""
 ARG BUILD_DATE=""
 RUN yarn ng build logigator-web \
 	--define "GIT_COMMIT='${GIT_COMMIT}'" \
-	--define "BUILD_DATE='${BUILD_DATE}'"
+	--define "BUILD_DATE='${BUILD_DATE}'" \
+	&& node scripts/precompress.mjs dist/logigator-web/browser
 
 # ======================================================================================= #
 
@@ -99,7 +102,7 @@ CMD ["node", "--enable-source-maps", "dist/logigator-web/server/server.mjs"]
 # dependencies alone, installed where Node resolves them from `dist/`.
 FROM node:26-slim AS api
 WORKDIR /app
-RUN npm install -g corepack@0.36.0
+RUN npm install -g corepack@0.37.0
 
 # sharp runs libvips on a single thread under glibc's allocator, which fragments
 # in a long-running multi-threaded process; under jemalloc it uses every core.

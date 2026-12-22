@@ -4,7 +4,7 @@ Mit einem Logigator-Konto liegen Projekte und benutzerdefinierte Komponenten in 
 
 ## An- und abmelden {#signing-in-and-out}
 
-Das Benutzermenü am rechten Ende der Titelleiste zeigt „Anmelden“ und „Registrieren“, solange du abgemeldet bist. Beide öffnen die Logigator-Website in einem neuen Tab, und der Editor bemerkt von selbst, wenn du dich dort angemeldet hast. Angemeldet zeigt das Menü „Konto“, das deine Kontoeinstellungen auf der Website öffnet, und „Abmelden“.
+Das Benutzermenü am rechten Ende der Titelleiste zeigt „Anmelden“ und „Registrieren“, solange du abgemeldet bist. Beide öffnen die Logigator-Website in einem neuen Tab, und der Editor bemerkt von selbst, wenn du dich dort angemeldet hast. Angemeldet zeigt das Menü „Meine Projekte“, „Meine Komponenten“ und „Konto“, die diese Seiten der Website in einem neuen Tab öffnen, und „Abmelden“.
 
 Hat ein Cloud-Projekt oder eine Cloud-Komponente beim Abmelden ungespeicherte Änderungen, fragt der Editor, ob du vorher speichern willst:
 
@@ -70,4 +70,4 @@ Im Editor trägt ein geteiltes Dokument das Kennzeichen Geteilt. Du kannst es ä
 
 - [Speichern und Dateien](docs:saving-and-files): Speichern, Dateien und Bildexport
 - [Benutzerdefinierte Komponenten](docs:custom-components): Komponenten, die mit einem Projekt mitreisen
-- [Einstellungen](docs:settings): das Benutzermenü
+- [Einstellungen](docs:settings): Design, Sprache und Editor-Einstellungen

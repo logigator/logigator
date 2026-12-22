@@ -13,6 +13,8 @@ import {
   projectTexts,
   projects
 } from '../src/database/schema';
+import { DB, type Database } from '../src/database/database.module';
+import { readTotals } from '../src/metrics/totals-queries';
 import { MachineModerationService } from '../src/moderation/machine-moderation.service';
 import { ModerationService } from '../src/moderation/moderation.service';
 import {
@@ -735,43 +737,51 @@ describe('the text analysis worker', () => {
     });
   });
 
-  it('passes an unlisted empty board by until something is drawn on it', async () => {
-    const project = await createProject(ada, {
-      visibility: 'unlisted',
+  it.each(['unlisted', 'public'] as const)(
+    'passes an empty %s board by until something is drawn on it',
+    async (visibility) => {
+      const project = await createProject(ada, {
+        visibility,
+        document: circuitDocument('Blank board', EMPTY_BODY)
+      });
+
+      await worker.tick();
+
+      expect(fake.callsFor(project.id)).toEqual([]);
+      expect((await row(project.id)).analyzedDigest).toBeNull();
+
+      const drawn = await api.inject({
+        method: 'PUT',
+        url: `/api/projects/${project.id}`,
+        headers: ada.headers(),
+        payload: {
+          version: project.version,
+          document: circuitDocument('Blank board', HALF_ADDER_BODY)
+        }
+      });
+      expect(drawn.statusCode).toBe(200);
+      await worker.tick();
+
+      expect(fake.callsFor(project.id)).toHaveLength(1);
+    }
+  );
+
+  it('counts a public board as awaiting its check only once it is drawn on', async () => {
+    const waiting = async () =>
+      (await readTotals(api.app.get<Database>(DB), true)).textsAwaitingCheck;
+    const before = await waiting();
+
+    await createProject(ada, {
       document: circuitDocument('Blank board', EMPTY_BODY)
     });
+    expect(await waiting()).toBe(before);
+
+    const drawn = await createProject(ada);
+    expect(await waiting()).toBe(before + 1);
 
     await worker.tick();
-
-    expect(fake.callsFor(project.id)).toEqual([]);
-    expect((await row(project.id)).analyzedDigest).toBeNull();
-
-    const drawn = await api.inject({
-      method: 'PUT',
-      url: `/api/projects/${project.id}`,
-      headers: ada.headers(),
-      payload: {
-        version: project.version,
-        document: circuitDocument('Blank board', HALF_ADDER_BODY)
-      }
-    });
-    expect(drawn.statusCode).toBe(200);
-    await worker.tick();
-
-    expect(fake.callsFor(project.id)).toHaveLength(1);
-  });
-
-  it('sends a public empty board, whose text anybody can read', async () => {
-    const project = await createProject(ada, {
-      name: 'Blank public',
-      document: circuitDocument('Blank public', EMPTY_BODY)
-    });
-
-    await worker.tick();
-
-    expect(fake.callsFor(project.id)).toHaveLength(1);
-    const settled = await row(project.id);
-    expect(settled.analyzedDigest).toBe(settled.textDigest);
+    expect(fake.callsFor(drawn.id)).toHaveLength(1);
+    expect(await waiting()).toBe(before);
   });
 
   it('hands moderation the verdict of a refused translation, then counts the failure', async () => {

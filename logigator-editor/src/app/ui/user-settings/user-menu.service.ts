@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
 import type { MenuItem } from '@logigator/ui';
+import { LOGIN_URL } from '../../user/login-url';
 import { UserService } from '../../user/user.service';
 import { SessionLifecycleService } from '../../user/session-lifecycle.service';
 import { TranslationService } from '../../translation/translation.service';
@@ -8,8 +9,9 @@ import { TranslationService } from '../../translation/translation.service';
  * The website's pages the account rows open. Unprefixed: the site redirects
  * to the language the shared cookie names, which is the editor's own.
  */
+const MY_PROJECTS_URL = '/my/projects';
+const MY_COMPONENTS_URL = '/my/components';
 const ACCOUNT_URL = '/my/account';
-const LOGIN_URL = '/login';
 const REGISTER_URL = '/register';
 
 /**
@@ -52,6 +54,18 @@ export class UserMenuService {
 
   private signedInRows(): MenuItem[] {
     return [
+      {
+        label: this.translation.translate('userSettings.myProjects'),
+        icon: 'ph ph-folder-open',
+        href: MY_PROJECTS_URL,
+        target: '_blank'
+      },
+      {
+        label: this.translation.translate('userSettings.myComponents'),
+        icon: 'ph ph-circuitry',
+        href: MY_COMPONENTS_URL,
+        target: '_blank'
+      },
       {
         label: this.translation.translate('userSettings.account'),
         icon: 'ph ph-user',

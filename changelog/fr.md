@@ -5,6 +5,105 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### ✨ Ajouté
+
+- Si un projet ou un composant cloud a été modifié dans un autre onglet ou sur un
+  autre appareil, l'enregistrement vous propose maintenant de garder votre version
+  comme copie, de recharger ou d'écraser.
+- Aide → Démarrer le tutoriel lance le tutoriel quand vous le souhaitez, sur téléphone
+  depuis le menu du projet. « Afficher à nouveau les conseils » ne fait plus revenir
+  que les conseils.
+- La première fois que vous ajoutez une bulle d'inversion à un port, un conseil
+  explique son effet.
+- Toucher un port d'un composant personnalisé avec l'outil fil vous indique
+  maintenant que ces ports ne peuvent pas avoir de bulle d'inversion.
+- **Restaurez les circuits non enregistrés.** Si l'onglet se ferme ou plante avant
+  l'enregistrement, l'éditeur propose votre travail à la prochaine ouverture.
+- Quand une nouvelle version de Logigator est disponible, l'éditeur vous prévient et
+  propose de recharger la page, en enregistrant d'abord votre travail.
+
+### 🔄 Modifié
+
+- Le menu du site sur téléphone est plus facile à utiliser, avec des liens plus
+  grands, un bouton qui ouvre l'éditeur et un accès direct aux projets et aux
+  composants de la communauté.
+- L'en-tête du site a maintenant un bouton qui ouvre l'éditeur. « Mes projets » et
+  « Mes composants » se trouvent dans le menu du compte, y compris dans l'éditeur.
+- Les paramètres de l'éditeur ont quitté le menu du compte pour leur propre boîte
+  de dialogue, qui explique chacun d'eux. Ouvrez-la avec Édition → Paramètres de
+  l'éditeur ou, sur téléphone, depuis le menu du projet.
+- Le formulaire de rapport de bug de l'éditeur demande maintenant ce que vous avez
+  fait et ce qui n'a pas fonctionné, et vous pouvez laisser une adresse e-mail pour
+  recevoir une réponse.
+- Les paramètres du composant affichent deux lignes des longues descriptions et un
+  bouton pour la suite. Ils couvrent ainsi moins le plan de travail sur tablette.
+- Le texte d'une étiquette s'ouvre pour être modifié dès que vous la placez. Les
+  paramètres affichés pendant le placement ne proposent plus de texte pour toutes
+  les nouvelles étiquettes.
+- Lorsqu'un projet ne peut pas être enregistré dans le navigateur, le message
+  d'erreur propose maintenant de l'exporter dans un fichier pour ne pas perdre
+  votre travail.
+- L'éditeur demande maintenant à votre navigateur de conserver les projets locaux
+  et explique ce qui a pu se passer lorsqu'il en manque un.
+
+### 🐛 Corrigé
+
+- Les projets et composants dans le cloud qui contiennent deux versions d'un même
+  composant peuvent de nouveau être enregistrés et téléversés.
+- La simulation démarre maintenant aussi sur les ordinateurs anciens dont le
+  processeur était trop vieux pour elle.
+- Après la modification du nom, du symbole ou de la description d'un composant
+  cloud, son enregistrement n'affirme plus qu'il a été modifié ailleurs.
+- Maintenir Ctrl+S ou le raccourci qui lance la simulation enfoncé ne répète plus
+  l'action, et la boîte de dialogue d'enregistrement ne s'ouvre qu'une fois.
+- Un enregistrement cloud qui échoue affiche un seul message avec la raison, au
+  lieu de deux.
+- L'éditeur ne demande plus de rapport de bug quand l'erreur vient d'une extension
+  du navigateur.
+- La fenêtre du clavier n'affiche plus d'erreur quand le navigateur ou une
+  extension remplit du texte.
+- Les iPad avec une version récente de Safari n'affichent plus que leur navigateur
+  n'est pas pris en charge.
+- Quand l'import d'un fichier échoue, l'éditeur dit pourquoi : ce n'est pas un
+  fichier Logigator, il est endommagé ou il vient d'une version plus récente.
+- Ajouter un circuit partagé à votre bibliothèque sans être connecté affiche
+  maintenant un message avec un bouton de connexion au lieu d'une erreur.
+- Rechercher un texte très long dans la communauté ou dans vos projets n'aboutit
+  plus à une page d'erreur.
+- Ouvrir un autre projet pendant que des éléments collés flottent encore ne laisse
+  plus un plan de travail qui ne répond pas.
+- Le menu Édition ne peut plus modifier un circuit pendant sa simulation, ce qui
+  pouvait la faire échouer.
+- Les conseils de l'éditeur ne masquent plus la question sur les cookies sur
+  téléphone.
+- L'enregistrement dans le navigateur n'échoue plus jusqu'au rechargement de la
+  page lorsque le navigateur a fermé son stockage en arrière-plan.
+- Un composant téléversé dans un autre onglet s'ouvre maintenant depuis le cloud,
+  et un composant supprimé disparaît de la liste.
+- L'éditeur démarre maintenant même si l'une de ses polices ne peut pas être
+  chargée.
+- La simulation n'échoue plus au démarrage après une brève coupure de connexion, et
+  un message vous prévient si le simulateur ne peut pas être chargé.
+- Le plan de travail ne reste plus figé quand le navigateur lui retire l'affichage
+  graphique, par exemple après un long moment en arrière-plan.
+
+## [2.3.1] - 2026-12-15
+
+### 🔄 Modifié
+
+- L'éditeur et le site se chargent plus vite à votre première visite et après une
+  mise à jour, avec environ un cinquième de code en moins à télécharger.
+- La connexion avec Google et l'association d'un compte Google vous laissent
+  désormais choisir le compte à utiliser à chaque fois, au lieu de prendre celui
+  auquel vous êtes connecté.
+
+### 🐛 Corrigé
+
+- Le champ « Motif » du signalement d'un circuit n'apparaît plus écrasé tant
+  qu'aucun motif n'est choisi.
+
+## [2.3.0] - 2026-11-30
+
 **Tout le site a été reconstruit** pour aller avec l'éditeur, et la
 documentation se trouve désormais directement sur le site. Dans l'éditeur, les
 fils signalent les signaux contradictoires dès qu'ils apparaissent, et une
@@ -42,6 +141,8 @@ entrées et d'afficher du texte pendant la simulation.
   par ses créations. Un projet ou un composant publié sans contenu reste hors
   des listes. Les noms et descriptions écrits dans une autre langue se
   traduisent en un clic, et chaque exemple se lit dans votre langue.
+- Un bouton Signaler sur les projets et composants partagés, pour tout contenu
+  illicite, haineux ou indésirable. Chaque signalement est lu par une personne.
 - **Des descriptions mises en forme.** Gras, listes, liens et plus encore dans
   les descriptions et les profils, modifiés directement sur place. Les
   descriptions des composants intégrés dans l'éditeur en profitent aussi.

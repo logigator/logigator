@@ -16,9 +16,9 @@ import { TutorialRunnerService } from './tutorial-runner.service';
 import { TranslateDirective } from '../translation/translate.directive';
 
 /**
- * The single launch path for the getting-started tutorial — there is no
- * auto-start. A soft, dismissible prompt shown once to a first-time user, until
- * dismissed or the tutorial starts.
+ * Offers the getting-started tutorial, which never starts by itself. A soft,
+ * dismissible prompt shown once to a first-time user, until dismissed or the
+ * tutorial starts.
  */
 @Component({
   selector: 'app-onboarding-nudge',

@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { ConnectedPosition } from '@angular/cdk/overlay';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ConnectedPosition, Overlay } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
 import {
   caretOffsetFor,
   connectedPositions,
+  createGlobalOverlay,
   positionForSide,
   sideOfPosition
 } from './overlay';
+
+@Component({ template: 'panel' })
+class Panel {}
 
 describe('connectedPositions', () => {
   it('orders preferred → opposite → perpendicular', () => {
@@ -105,5 +112,26 @@ describe('sideOfPosition', () => {
   ];
   it.each(cases)('reads the resolved side back', (position, side) => {
     expect(sideOfPosition(position)).toBe(side);
+  });
+});
+
+describe('an overlay under the banner', () => {
+  it('stays in its own layer when it is attached and re-attached', () => {
+    const ref = createGlobalOverlay(TestBed.inject(Overlay), {
+      placement: 'center',
+      underBanner: true
+    });
+    const layer = ref.hostElement.parentElement!;
+    expect(layer.closest('.cdk-overlay-container')).toBeNull();
+    expect(ref.hostElement.hasAttribute('popover')).toBe(false);
+
+    ref.detach();
+    ref.attach(new ComponentPortal(Panel));
+    ref.detach();
+    ref.attach(new ComponentPortal(Panel));
+    expect(ref.hostElement.parentElement).toBe(layer);
+
+    ref.dispose();
+    expect(layer.childElementCount).toBe(0);
   });
 });

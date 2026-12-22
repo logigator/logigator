@@ -48,6 +48,14 @@ export class CloudSessionService {
   }
 
   /**
+   * The account a cloud document belongs to, or `undefined` while neither a
+   * stamp nor a signed-in user tells.
+   */
+  ownerOf(project: Project): string | undefined {
+    return this._owners.get(project) ?? this.userService.user()?.id;
+  }
+
+  /**
    * Whether a `source:'server'` document may be saved under the current
    * sign-in. An unstamped document with a signed-in user counts as theirs, and
    * the effect stamps it on its next run.

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { InjectPayload } from 'light-my-request';
+import { CookieJar } from './cookie-jar';
 import { startE2eApp, type E2eApp } from './harness';
 
 /** The report shape the editor sends today, which must keep working verbatim. */
@@ -87,6 +88,13 @@ describe('error reports', () => {
     expect(mail.attachments[0]?.content).toContain('"name":"Board"');
   });
 
+  it('makes the address a reporter leaves the reply-to', async () => {
+    api.mail.clear();
+    await post({ ...EDITOR_REPORT, contactEmail: 'reader@logigator.test' });
+
+    expect(api.mail.last().replyTo).toBe('reader@logigator.test');
+  });
+
   it('caps a field rather than storing whatever arrives', async () => {
     const response = await post({ message: 'x'.repeat(5000) });
 
@@ -114,6 +122,71 @@ describe('error reports', () => {
 
       expect(results.filter((status) => status === 201)).toHaveLength(10);
       expect(results.at(-1)).toBe(429);
+    } finally {
+      await fresh.close();
+    }
+  });
+
+  it('budgets hand-written reports apart from crashes', async () => {
+    const fresh = await startE2eApp();
+    try {
+      const send = async (payload: InjectPayload) =>
+        (
+          await fresh.inject({
+            method: 'POST',
+            url: '/api/report-error',
+            payload
+          })
+        ).statusCode;
+
+      for (let sent = 0; sent < 20; sent += 1) {
+        expect(await send({ userMessage: `report ${sent}` })).toBe(201);
+      }
+      expect(await send({ userMessage: 'one too many' })).toBe(429);
+      expect(await send({ message: 'a crash' })).toBe(201);
+    } finally {
+      await fresh.close();
+    }
+  });
+
+  it('allows an account fewer hand-written reports than its address', async () => {
+    const fresh = await startE2eApp();
+    try {
+      const account = { email: 'ada@logigator.test', password: 'lovelace1' };
+      await fresh.inject({
+        method: 'POST',
+        url: '/api/auth/register',
+        payload: { username: 'ada', ...account }
+      });
+      await fresh.inject({
+        method: 'POST',
+        url: '/api/auth/verify-email',
+        payload: { token: fresh.mail.lastToken() }
+      });
+      const cookies = new CookieJar();
+      cookies.store(
+        await fresh.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          payload: account
+        })
+      );
+      const send = async (headers: Record<string, string>) =>
+        (
+          await fresh.inject({
+            method: 'POST',
+            url: '/api/report-error',
+            headers,
+            payload: { userMessage: 'a report' }
+          })
+        ).statusCode;
+
+      const signedIn = cookies.headers();
+      for (let sent = 0; sent < 3; sent += 1) {
+        expect(await send(signedIn)).toBe(201);
+      }
+      expect(await send(signedIn)).toBe(429);
+      expect(await send({})).toBe(201);
     } finally {
       await fresh.close();
     }

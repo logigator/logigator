@@ -64,7 +64,7 @@ Project (stage root)                            ← the render root, carries pan
 
 `Project` owns camera control (`viewport`), wire topology (`topology`) and the
 element maps — see `project.md`. Toward rendering it exposes `ticker$` /
-`triggerTicker` and `pasteRequest$` / `rotateRequest$`.
+`triggerTicker` and `pasteRequest$` / `rotateRequest$` / `cancelRequest$`.
 
 ### Ticker signals
 
@@ -253,6 +253,13 @@ render while a canvas host is alive.
   `CanvasSource` (CSS box × DPR), never via `canvas.width`, which would desync
   pixi's cached render target. Render space stays CSS pixels; the DPR only
   sharpens.
+- **A lost WebGL context comes back on its own** in most cases. `multiView` needs
+  the second half of the pixi.js patch for that: stock `GlContextSystem` listens
+  on the view's canvas, but the context lives on the master canvas. Meanwhile
+  nothing renders and `available` is false, so previews are skipped and the
+  minimap unmounts; the board and open watches repaint when it turns true.
+  `ContextLossNoticeService` offers to save and reload when it does not return
+  within a few seconds.
 - **Culling is the caller's concern.** The board culls before rendering; a
   watch calls `Project.uncull()` and a snapshot `Project.presentForSnapshot()`
   instead, since no cull pass runs for them and `culled` bits from another view
@@ -596,7 +603,7 @@ a fixed screen diameter makes it zoom-dependent and every dot is dirtied.
 
 ## Render groups
 
-**pixi.js carries a local patch** (`.yarn/patches/pixi.js-npm-8.22.0-*.patch`,
+**pixi.js carries a local patch** (`.yarn/patches/pixi.js-npm-8.24.0-*.patch`,
 applied through the `patch:` protocol in `logigator-editor/package.json`). Stock
 `RenderGroupSystem._updateRenderGroups` recurses into every child render group
 without looking at whether it will be drawn, and `_buildInstructions` starts
@@ -612,7 +619,7 @@ instructions), with its descendants. Nothing is cleared: its
 comes back applies them. The GC's per-frame tick walk is separate and still
 reaches skipped groups, so their renderables count as used and are never
 unloaded while culled. `render-group-culling.spec.ts` fails if a pixi.js upgrade
-drops the patch; a new version needs the patch regenerated (`yarn patch
+drops the patch, this half or the one for lost contexts (see `RendererService`); a new version needs the patch regenerated (`yarn patch
 pixi.js`), and `.angular/cache` cleared before `ng serve` serves it.
 
 PixiJS caches one instruction set per render group and rebuilds it **in full** on
@@ -688,7 +695,8 @@ keeps the atlas white, so a `BitmapText`'s `fill` acts as a per-instance tint.
 The FontFace is registered under the bake-only family `Roboto Mono Canvas`, not
 `Roboto Mono`: the Google Fonts stylesheet registers lazy same-named faces, and
 resolving the bake to a still-unloaded one would rasterize a fallback into the
-atlas.
+atlas. A face that still fails after PixiJS's retries is baked from the
+browser's `monospace` font, with a warning, so the board always starts.
 
 `BoardComponent.ngOnInit` awaits `init()` before acquiring the renderer lease, so
 the atlas exists before scene construction creates any `BitmapText`.

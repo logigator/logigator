@@ -6,6 +6,8 @@ import { consentEs } from '@logigator/core/consent-text/es';
 
 const es: TranslationSchema = {
   common: {
+    showMore: 'Mostrar más',
+    showLess: 'Mostrar menos',
     save: 'Guardar',
     cancel: 'Cancelar',
     untitled: 'Sin título',
@@ -57,7 +59,8 @@ const es: TranslationSchema = {
     notSignedIn: 'Sesión no iniciada',
     theme: 'Tema',
     language: 'Idioma',
-    editorSettings: 'Ajustes del editor',
+    myProjects: 'Mis proyectos',
+    myComponents: 'Mis componentes',
     account: 'Cuenta',
     logOut: 'Cerrar sesión',
     logIn: 'Iniciar sesión',
@@ -91,6 +94,7 @@ const es: TranslationSchema = {
     radixLabel: 'Base numérica'
   },
   settings: {
+    title: 'Ajustes del editor',
     options: {
       fpsCounter: 'Contador de FPS',
       showGrid: 'Mostrar cuadrícula',
@@ -112,8 +116,7 @@ const es: TranslationSchema = {
         'Durante la simulación, dibuja un cable en naranja cuando las salidas que lo controlan dan valores distintos, o cuando un biestable SR recibió un flanco de reloj con S y R a 1.',
       onboardingTips:
         'Muestra un consejo la primera vez que te encuentras con algo nuevo en el editor.'
-    },
-    info: 'Qué hace «{{setting}}»'
+    }
   },
   minimap: {
     expand: 'Mostrar minimapa',
@@ -498,6 +501,9 @@ const es: TranslationSchema = {
           open: {
             label: 'Abrir'
           },
+          restoreUnsaved: {
+            label: 'Restaurar circuitos sin guardar'
+          },
           save: {
             label: 'Guardar'
           },
@@ -691,7 +697,12 @@ const es: TranslationSchema = {
       openCloud: 'No se pudo abrir el proyecto de la nube.',
       deleteCloud: 'No se pudo eliminar el proyecto de la nube.',
       renameCloud: 'No se pudo renombrar el proyecto de la nube.',
-      importFailed: 'No se pudo importar el archivo: {{detail}}',
+      importFailed: 'No se pudo importar el archivo.',
+      importForeign:
+        'Esto no es un archivo de Logigator. Los archivos exportados desde el editor terminan en .lgix o .json.',
+      importDamaged: 'El archivo está dañado y no se puede abrir.',
+      importNewer:
+        'Este archivo se creó con una versión más reciente de Logigator. Recarga la página para obtener la última versión e inténtalo de nuevo.',
       readFailed: 'No se pudo leer el archivo seleccionado.'
     }
   },
@@ -817,6 +828,32 @@ const es: TranslationSchema = {
     draftStorageFull:
       'Tu almacenamiento en la nube está lleno, así que «{{name}}» no se guardó. Guárdalo en local o elimina proyectos o componentes que ya no necesites.'
   },
+  recoveryDialog: {
+    header: 'Restaurar circuito sin guardar',
+    message: 'El editor se cerró antes de guardar estos cambios.',
+    edited: 'Último cambio: {{relative}}',
+    restore: 'Restaurar',
+    restoreNamed: 'Restaurar «{{name}}»',
+    discard: 'Descartar',
+    discardNamed: 'Descartar «{{name}}»',
+    later: 'Decidir más tarde',
+    laterHint:
+      'Si decides más tarde, los encontrarás en Archivo → Restaurar circuitos sin guardar. Se conservan en este navegador durante 30 días.',
+    discardHeader: '¿Descartar el circuito sin guardar?',
+    discardMessage:
+      'Los cambios sin guardar de «{{name}}» se eliminarán. Esta acción no se puede deshacer.',
+    discardFailed: 'No se pudo descartar el circuito sin guardar.',
+    restored:
+      'Circuito sin guardar restaurado. Guárdalo para conservar los cambios.',
+    restoredAsNewProject:
+      'El proyecto se modificó o eliminó entretanto, así que tu circuito sin guardar se restauró como proyecto nuevo. Guárdalo para conservarlo.',
+    restoredAsNewComponent:
+      'El componente se modificó o eliminó entretanto, así que tu circuito sin guardar se restauró como componente local nuevo.',
+    restoreFailed: 'No se pudo restaurar el circuito sin guardar.',
+    gone: 'Este circuito ya se restauró o descartó en otra pestaña.',
+    componentOpen:
+      'Este componente ya está abierto con cambios sin guardar. Guárdalo o ciérralo primero.'
+  },
   closeTab: {
     header: 'Cambios sin guardar',
     message:
@@ -826,6 +863,24 @@ const es: TranslationSchema = {
     save: 'Guardar',
     discard: 'Descartar',
     cancel: 'Cancelar'
+  },
+  saveConflict: {
+    header: 'Modificado en otro sitio',
+    message:
+      '«{{name}}» se modificó en otra pestaña o en otro dispositivo después de que lo abrieras, así que tus cambios no se guardaron.',
+    copyHint:
+      'Guarda tu versión como un documento privado nuevo en tu biblioteca en la nube. Sigues trabajando en la copia.',
+    copy: 'Guardar como copia',
+    reloadHint:
+      'Abre la versión de la nube. Tus cambios sin guardar se pierden.',
+    reload: 'Recargar',
+    overwriteHint:
+      'Sustituye la versión de la nube por la tuya. Los cambios hechos allí se pierden.',
+    overwrite: 'Sobrescribir',
+    overwriteConfirm:
+      'La versión de la nube se sustituye y no se puede recuperar. ¿Sobrescribirla?',
+    copySuffix: '(copia)',
+    copySaved: 'Guardado como «{{name}}». Ahora trabajas en la copia.'
   },
   sourceIndicator: {
     cloudTitle: 'Guardado en tu biblioteca en la nube',
@@ -936,6 +991,16 @@ const es: TranslationSchema = {
       'Se ha producido un error inesperado. Cuéntanos qué estabas haciendo para que podamos localizarlo.',
     errorDetails: 'Detalles del error',
     placeholder: '¿Qué ha ocurrido?',
+    stepsLabel: '¿Qué hiciste?',
+    problemLabel: '¿Qué salió mal?',
+    minLengthHint: 'Al menos {{count}} caracteres.',
+    minLengthError: 'Escribe al menos {{count}} caracteres.',
+    emailLabel: 'Tu correo electrónico (opcional)',
+    emailHint: 'Solo se usa para responder a este informe.',
+    emailInvalid: 'Esta dirección de correo no es válida.',
+    sentAs: 'Se enviará como {{username}}',
+    limitReached:
+      'Ya has enviado varios informes. Inténtalo de nuevo más tarde.',
     dataNotice:
       'Tu proyecto actual, los detalles del navegador y la actividad reciente se adjuntan para ayudarnos a reproducir el problema.',
     send: 'Enviar informe',
@@ -952,6 +1017,7 @@ const es: TranslationSchema = {
     projectUploaded: 'Proyecto subido a tu biblioteca en la nube.',
     projectCreated: 'Proyecto creado.',
     projectExported: 'Proyecto exportado a archivo.',
+    exportAsFile: 'Exportar como archivo',
     exportFailed: 'No se pudo exportar el proyecto a un archivo.',
     localSaveFailed:
       'No se pudo guardar el proyecto en el almacenamiento local.',
@@ -962,8 +1028,6 @@ const es: TranslationSchema = {
     createFailed: 'No se pudo crear el proyecto: {{detail}}',
     saveTooLarge:
       'Este circuito es demasiado grande para guardarlo en la nube. Elimina algunos componentes e inténtalo de nuevo.',
-    versionMismatch:
-      'Este proyecto se modificó en otro sitio. Recárgalo antes de volver a guardarlo.',
     storageFull:
       'Tu almacenamiento en la nube está lleno. Elimina proyectos o componentes que ya no necesites para hacer sitio.',
     saveStorageFull:
@@ -971,10 +1035,13 @@ const es: TranslationSchema = {
     componentSaveStorageFull:
       'Tu almacenamiento en la nube está lleno, así que los cambios no se guardaron. Elimina proyectos o componentes que ya no necesites para hacer sitio.',
     loadFailed: 'No se pudo cargar el proyecto.',
+    localProjectMissing:
+      'Este proyecto ya no está guardado aquí. Los proyectos locales existen solo en el navegador en el que se guardaron, y al borrar los datos del sitio se eliminan.',
     componentLoadFailed: 'No se pudo cargar el componente.',
     shareLoadFailed: 'No se pudo cargar el circuito compartido.',
     shareAuthRequired:
       'Inicia sesión para añadir este circuito compartido a tu biblioteca en la nube.',
+    shareSignIn: 'Iniciar sesión',
     shareCloned: 'Circuito compartido clonado a tu biblioteca en la nube.',
     shareCloneFailed: 'No se pudo clonar el circuito compartido.',
     dumpElementCountChanged:
@@ -988,7 +1055,26 @@ const es: TranslationSchema = {
     unsupported:
       'Este navegador no es compatible, así que partes del editor pueden no funcionar. Si tienes problemas, prueba a actualizarlo.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'Nueva versión disponible',
+      message:
+        'Logigator se ha actualizado. Recarga la página para usar la nueva versión.'
+    },
+    graphicsLost: {
+      header: 'No se puede dibujar el tablero',
+      message:
+        'El navegador ha dejado de dibujar el tablero. Tu circuito sigue ahí. Recarga la página para volver a verlo.'
+    },
+    unsaved: 'Tienes cambios sin guardar. ¿Guardarlos antes de recargar?',
+    reload: 'Recargar',
+    save: 'Guardar y recargar',
+    discard: 'Recargar sin guardar',
+    later: 'Más tarde'
+  },
   editor: {
+    partLoadFailed:
+      'No se pudo cargar una parte del editor. Comprueba tu conexión o recarga la página.',
     rendererInitFailed:
       'No se pudo iniciar el renderizador de gráficos. Puede que tu navegador o GPU no sean compatibles.',
     fontLoadFailed:
@@ -1003,6 +1089,8 @@ const es: TranslationSchema = {
       'El worker de simulación envió un mensaje ilegible. La simulación se detuvo.',
     engineInitFailed:
       'No se pudo iniciar el motor de simulación. Puede que tu navegador no admita WebAssembly.',
+    workerLoadFailed:
+      'No se pudo cargar el simulador. Comprueba tu conexión o recarga la página.',
     workerCrashed: 'La simulación se detuvo inesperadamente.',
     unsupportedComponent:
       'El componente «{{symbol}}» no es compatible con el simulador.',
@@ -1027,6 +1115,8 @@ const es: TranslationSchema = {
     updateAll: 'Actualizar todas las instancias ({{count}})',
     createFailed: 'No se pudo crear el componente.',
     openFailed: 'No se pudo abrir el componente.',
+    goneFromLibrary:
+      'Este componente ya no está en tu biblioteca, así que se quitó de la lista. Las instancias colocadas siguen funcionando.',
     cloudLoadFailed: 'No se pudo cargar el componente desde la nube.',
     view: 'Ver por dentro',
     viewTooltip:
@@ -1154,6 +1244,7 @@ const es: TranslationSchema = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Empezar el tutorial',
       showTipsAgain: 'Mostrar los consejos de nuevo'
     },
     nudge: {
@@ -1178,6 +1269,10 @@ const es: TranslationSchema = {
         '<strong>Cortar cables</strong> corta todos los cables en el borde del recuadro de selección. Mantén <strong>Alt</strong> mientras arrastras un recuadro para activarlo.',
       scissorSelectCompact:
         '<strong>Cortar cables</strong> corta todos los cables en el borde del recuadro de selección.',
+      portNegated:
+        'La <strong>burbuja de negación</strong> invierte la señal en este puerto. Una puerta NO con una burbuja en la salida invierte dos veces, así que su salida es igual a su entrada. Toca el puerto otra vez para quitar la burbuja.',
+      customPortNegation:
+        'Los puertos de un <strong>componente personalizado</strong> no pueden tener burbujas de negación. Conecta una puerta NO al puerto o añade la burbuja dentro del componente.',
       eraser: 'Arrastra sobre cualquier cosa para eliminarla.',
       simControls:
         'La edición está bloqueada mientras la simulación está en marcha. Estos botones la pausan, la avanzan paso a paso y fijan su velocidad. Los interruptores y botones del tablero siguen respondiendo.',
@@ -1251,9 +1346,9 @@ const es: TranslationSchema = {
           complete: {
             title: 'Tu circuito funciona',
             textDesktop:
-              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Mostrar los consejos de nuevo» en el menú <strong>Ayuda</strong>. La documentación está en el mismo menú.',
+              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Empezar el tutorial» en el menú <strong>Ayuda</strong>. La documentación está en el mismo menú.',
             textCompact:
-              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Mostrar los consejos de nuevo» en el <strong>menú</strong>. La documentación está en el mismo menú.'
+              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Empezar el tutorial» en el <strong>menú</strong>. La documentación está en el mismo menú.'
           }
         }
       }

@@ -25,12 +25,22 @@ export async function whileRowLocked<T>(
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
+  let locked: (() => void) | undefined;
+  const lockTaken = new Promise<void>((resolve) => {
+    locked = resolve;
+  });
   const held = db.transaction(async (tx) => {
     await write(tx);
+    locked?.();
     await gate;
   });
 
   try {
+    // `racing` starts only once the row is locked. The transaction may still
+    // be opening a pool connection while `racing` reuses an idle one, and a
+    // `racing` that reached the row first would never wait on it. `held`
+    // settles before the gate opens only by failing, which ends the race.
+    await Promise.race([lockTaken, held]);
     const pending = racing();
     await waitForBlockedStatement(db);
     release?.();

@@ -108,7 +108,10 @@ describe('SubCircuitWatchComponent', () => {
         // No lease ever arrives, so nothing is drawn; input still runs.
         {
           provide: RendererService,
-          useValue: { acquire: () => new Promise(() => undefined) }
+          useValue: {
+            acquire: () => new Promise(() => undefined),
+            available: () => false
+          }
         }
       ],
       [SubCircuitWatchComponent]

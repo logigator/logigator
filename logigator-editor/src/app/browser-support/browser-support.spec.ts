@@ -36,6 +36,8 @@ const UA = {
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/121.0 Mobile/15E148 Safari/605.1.15',
   ipadOldStyle:
     'Mozilla/5.0 (iPad; CPU OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1',
+  ipadDesktopStyle:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1',
   ie11: 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko',
   edgeLegacy:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edge/18.19041'
@@ -148,6 +150,15 @@ describe('detectBrowserSupport', () => {
       family: 'safari',
       major: 16,
       minor: 3
+    });
+  });
+
+  it('reads the iPad user agent that claims to be a Mac', () => {
+    expect(detectBrowserSupport(UA.ipadDesktopStyle)).toMatchObject({
+      supported: true,
+      family: 'safari',
+      major: 27,
+      minor: 2
     });
   });
 

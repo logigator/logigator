@@ -7,6 +7,7 @@ import {
   StoredBrowserProject
 } from './browser-project.types';
 import { IndexedDbStore, PROJECTS_STORE } from '../../storage/indexed-db-store';
+import { requestPersistentStorage } from '../../storage/persistent-storage';
 
 /**
  * CRUD over IndexedDB circuits, keyed by project id. Owns every storage concern
@@ -47,6 +48,7 @@ export class BrowserProjectStore {
       ...record,
       content: await encodeLgix(params.content)
     });
+    void requestPersistentStorage();
     return record;
   }
 

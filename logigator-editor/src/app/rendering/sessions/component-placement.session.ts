@@ -117,6 +117,7 @@ export class ComponentPlacementSession implements DragSession {
       `committed placement: 1 component added, ${toAdd.length} wire(s) added, ${toRemove.length} wire(s) removed`,
       'ComponentPlacementSession'
     );
+    this.project.emitComponentPlaced(placed);
   }
 
   onCancel(): void {

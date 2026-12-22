@@ -9,7 +9,7 @@ import { DocumentationService } from '../documentation/documentation.service';
 import { SimulationService } from '../simulation/simulation.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { WorkMode } from '../work-mode/work-mode.enum';
-import { Project } from '../project/project';
+import { PortTapOutcome, Project } from '../project/project';
 import {
   ProjectMetadata,
   ProjectMetadataStore
@@ -20,12 +20,11 @@ import { OnboardingTargetRegistry } from './onboarding-target-registry.service';
 import { EditorSettingsService } from '../settings/editor-settings.service';
 
 function popover(): Element | null {
-  return document.querySelector('.cdk-overlay-container app-hint-popover');
+  return document.querySelector('app-hint-popover');
 }
 
 function popoverCount(): number {
-  return document.querySelectorAll('.cdk-overlay-container app-hint-popover')
-    .length;
+  return document.querySelectorAll('app-hint-popover').length;
 }
 
 function pressEscape(): void {
@@ -44,6 +43,7 @@ function makeFakeProject() {
   return {
     componentCount: 0,
     pasteRequest$: new Subject<unknown>(),
+    portTap$: new Subject<PortTapOutcome>(),
     selectionManager: {
       selectionChange$: new Subject<void>(),
       selectedComponents: new Set<unknown>(),
@@ -114,7 +114,7 @@ describe('HintService', () => {
   });
 
   afterEach(() => {
-    document.querySelector('.cdk-overlay-container')?.remove();
+    document.querySelector('.lg-under-banner-layer')?.remove();
     localStorage.clear();
   });
 
@@ -305,6 +305,41 @@ describe('HintService', () => {
     expect(onboarding.hasSeenHint('paste-placement')).toBe(true);
   });
 
+  it('explains the first negation bubble once the wire hint is out of the way', () => {
+    const project = makeFakeProject();
+    activeProject.set(project);
+    enterWireTool(); // its own hint opens first
+
+    project.portTap$.next('negated');
+    expect(onboarding.hasSeenHint('port-negated')).toBe(false);
+
+    pressEscape();
+    tick();
+    expect(popoverCount()).toBe(1);
+    expect(onboarding.hasSeenHint('port-negated')).toBe(true);
+  });
+
+  it('says once that a custom component takes no bubble, until tips are reset', () => {
+    onboarding.markHintSeen('wire-tap-actions');
+    const project = makeFakeProject();
+    activeProject.set(project);
+    enterWireTool();
+    const tapPort = () => {
+      project.portTap$.next('custom-refused');
+      tick();
+      const shown = popover() !== null;
+      pressEscape();
+      tick();
+      return shown;
+    };
+
+    expect(tapPort()).toBe(true);
+    expect(tapPort()).toBe(false);
+    onboarding.showTipsAgain();
+    expect(tapPort()).toBe(true);
+    expect(onboarding.hasSeenHint('port-negated')).toBe(false);
+  });
+
   it('floats the conflict hint the first time the board shows a conflict', () => {
     conflictShown$.next();
     tick();
@@ -409,9 +444,7 @@ describe('HintService', () => {
   it('opens the linked documentation page from the learn-more action', () => {
     enterWireTool();
     const learnMore = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(
-        '.cdk-overlay-container app-hint-popover button'
-      )
+      document.querySelectorAll<HTMLButtonElement>('app-hint-popover button')
     ).find((button) => button.textContent?.includes('Learn more'));
     expect(learnMore).toBeDefined();
 
@@ -433,9 +466,7 @@ describe('HintService', () => {
   it('turns off all tips from the hint and closes it', () => {
     enterWireTool();
     const turnOff = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(
-        '.cdk-overlay-container app-hint-popover button'
-      )
+      document.querySelectorAll<HTMLButtonElement>('app-hint-popover button')
     ).find((button) => button.textContent?.includes('Turn off all tips'));
     turnOff?.click();
     expect(onboarding.tipsEnabled()).toBe(false);

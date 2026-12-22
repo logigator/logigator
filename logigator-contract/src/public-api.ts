@@ -93,6 +93,7 @@ export {
 export {
   pageQuerySchema,
   pageSchema,
+  SEARCH_MAX_LENGTH,
   type Page,
   type PageQuery
 } from './page/page.contract';
@@ -212,3 +213,14 @@ export {
   type ReportErrorRequest,
   type ReportErrorResponse
 } from './report/report.contract';
+export {
+  MAX_MODERATION_NOTE_LENGTH,
+  moderationActionRequestSchema,
+  moderationActionResponseSchema,
+  moderationActionSchema,
+  moderationReportSchema,
+  type ModerationAction,
+  type ModerationActionRequest,
+  type ModerationActionResponse,
+  type ModerationReport
+} from './moderation/moderation.contract';

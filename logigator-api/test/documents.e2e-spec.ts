@@ -423,7 +423,6 @@ describe('stored circuits', () => {
       expect(opened.json().dependencies).toEqual([
         expect.objectContaining({
           id: master.id,
-          model: MODEL,
           name: 'Master',
           symbol: 'MST',
           version: master.version,
@@ -594,45 +593,50 @@ describe('stored circuits', () => {
       expect(opened.json().dependencies[0].id).toBe(second.id);
     });
 
-    it('refuse a document embedding one master twice', async () => {
+    it('list a master once when a document embeds two versions of it', async () => {
       const master = await createComponent({
         name: 'Twice',
         symbol: 'TWC',
         document: circuitDocument('Twice', HALF_ADDER_BODY)
       });
-
-      const response = await api.inject({
-        method: 'POST',
-        url: '/api/projects',
+      const renamed = await api.inject({
+        method: 'PATCH',
+        url: `/api/components/${master.id}`,
         headers: jar.headers(),
-        payload: {
-          name: 'Doubled',
-          document: circuitDocument(
-            'Doubled',
-            {
-              components: [gate(MODEL, 2, 2), gate(MODEL + 1, 6, 2)],
-              wires: []
-            },
-            [
-              serverSnapshot({
-                type: MODEL,
-                masterId: master.id,
-                version: master.version
-              }),
-              serverSnapshot({
-                type: MODEL + 1,
-                masterId: master.id,
-                version: master.version
-              })
-            ]
-          )
-        }
+        payload: { name: 'Twice again' }
       });
+      const document = circuitDocument(
+        'Doubled',
+        {
+          components: [gate(MODEL, 2, 2), gate(MODEL + 1, 6, 2)],
+          wires: []
+        },
+        [master.version, renamed.json().version].map((version, index) =>
+          serverSnapshot({ type: MODEL + index, masterId: master.id, version })
+        )
+      );
 
-      // The edge table is keyed by (dependent, dependency), and a document
-      // naming one master under two types disagrees with itself.
-      expect(response.statusCode).toBe(422);
-      expect(response.json().code).toBe('invalid_document');
+      const board = await createProject({ name: 'Doubled', document });
+      const saved = await api.inject({
+        method: 'PUT',
+        url: `/api/projects/${board.id}`,
+        headers: jar.headers(),
+        payload: { version: board.version, document }
+      });
+      expect(saved.statusCode).toBe(200);
+
+      const opened = await api.inject({
+        method: 'GET',
+        url: `/api/projects/${board.id}`,
+        headers: jar.headers()
+      });
+      // Both frozen versions survive; the master behind them is one entry.
+      expect(opened.json().document.definitions).toEqual(
+        document['definitions']
+      );
+      expect(opened.json().dependencies).toEqual([
+        expect.objectContaining({ id: master.id, name: 'Twice again' })
+      ]);
     });
   });
 

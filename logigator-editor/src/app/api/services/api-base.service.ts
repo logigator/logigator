@@ -51,12 +51,16 @@ export class ApiBaseService {
   get<T>(
     path: string,
     schema: z.ZodType<T>,
-    params?: QueryParams
+    params?: QueryParams,
+    cache?: RequestCache
   ): Observable<T> {
     return this._validate(
       path,
       schema,
-      this.http.get<unknown>(this.url(path), this._options(params))
+      this.http.get<unknown>(this.url(path), {
+        ...this._options(params),
+        ...(cache ? { cache } : {})
+      })
     );
   }
 

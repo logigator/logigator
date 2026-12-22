@@ -83,9 +83,22 @@ describe('OnboardingService', () => {
       expect(makeService().nudgeDismissed()).toBe(true);
     });
 
-    it('is restored by showTipsAgain', () => {
+    it('is not undone by showTipsAgain', () => {
       const service = makeService();
       service.dismissNudge();
+      service.showTipsAgain();
+      expect(service.nudgeDismissed()).toBe(true);
+    });
+
+    it('comes with turning the tips off, once they are shown again', () => {
+      const service = makeService();
+      service.disableAllTips();
+      service.showTipsAgain();
+      expect(service.nudgeDismissed()).toBe(true);
+    });
+
+    it('is left to the user while the tips are on', () => {
+      const service = makeService();
       service.showTipsAgain();
       expect(service.nudgeDismissed()).toBe(false);
     });

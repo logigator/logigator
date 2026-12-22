@@ -143,8 +143,10 @@ gateway adopts the version the response returns; the editor never invents one.
 A counter rather than a hash of the stored bytes, precisely because a format
 bump rewrites every stored document and must not read as a conflict. Metadata
 edits bump it too: a rename (and a component's symbol or description) is content
-the server stamps, so those `PATCH`es answer with a version to adopt. Visibility
-and a regenerated share link do not bump it.
+the server stamps, so those `PATCH`es answer with a version to adopt, which an
+open editor does only when it is exactly one above the version it holds: a
+larger step means somebody else saved in between. Visibility and a regenerated
+share link do not bump it.
 
 ### What the server owns, not the client
 
@@ -194,15 +196,16 @@ pixel and a cloned master may never be opened.
 Failures come back as `{ code, message, details? }`, which `ApiBaseService`
 turns into an `ApiRequestError`. The save path branches on `code`:
 `unauthorized` flips the editor to signed-out (the session expired under a
-still-true auth cookie), `version_conflict` asks the user to reload, anything
-else surfaces the server's own message. Responses are validated against their
+still-true auth cookie), `version_conflict` is left to `SaveConflictService`
+(see [`ui.md`](ui.md)), which asks the user, and anything else surfaces the
+server's own message. Responses are validated against their
 `@logigator/contract` schema on the way in, so a shape mismatch is a named
 boundary failure, not an `undefined` deep inside the decode.
 
 `GET /api/components` is paged and capped, so `preloadServerMasters` walks until
 it has the whole library. None of those requests carries a circuit: a master's
 body is fetched lazily on first placement or edit-open and cached per session
-(`_masterCircuitCache`, invalidated by a save). The cache holds the clean
+(`_masterCircuitCache`, invalidated by a save or a details edit). The cache holds the clean
 persisted body, never the live working copy, so discarded edits are not
 resurrected on reopen.
 
@@ -333,7 +336,9 @@ offset 6   gzip(utf8(json))      …         the CircuitFileService JSON string
   hides Export to File for read-only `source:'share'` documents and
   `exportProjectToFile` throws for them as defense in depth.
 - **Import accepts both `.lgix` and plain `.json`**, branching on the magic, so
-  the permanent legacy `.json` import keeps working.
+  the permanent legacy `.json` import keeps working. A file it cannot read
+  throws an `ImportError` saying whether it is no circuit at all, damaged, or of
+  a newer version; the dialog has a message for each.
 
 Only the file boundary uses the container: gzip is a transport concern. The
 IndexedDB store holds the plain `toJson` string, and the API stores the same
@@ -384,8 +389,50 @@ id map written on component promotion.
 - The **store is the discriminator** — no `type` field. Each store owns id
   generation, timestamps and `createdOn` preservation, so callers deal only in
   `{ name/…, content }`.
+- The first save of a session asks the browser to keep the site's storage
+  (`storage/persistent-storage.ts`); without that it may clear it when space runs
+  low, and Safari does so after a week without a visit.
 - Ids are RFC-4122 v4 from the `uuid` package, not `crypto.randomUUID`, which is
   restricted to secure contexts and unavailable on plain-http dev hosts.
+
+---
+
+## Recovery copies (`persistence/recovery/`)
+
+Every document with unsaved changes (drafts, local and cloud documents, component
+editors) has a copy in IndexedDB, so a tab that crashes or is discarded by the
+system loses at most the last seconds. `RecoveryService` writes the copies,
+`RecoveryCoordinatorService` (`ui/recovery/`) offers and restores them.
+
+- **When.** About two seconds after an edit, at the latest after 15 while edits
+  keep coming, and at once when the page is hidden. The delay grows with the last
+  serialization's duration. A drag session postpones the write (its elements are
+  off the board), and an unchanged state is never written twice.
+- **What.** The native document as in any other store, plus the
+  `ProjectMetadata` and, for a component, its symbol and description. Written on
+  the way out it is bare JSON, since there is no time to compress.
+- **Until when.** Saving, closing or replacing the document in the editor, and
+  undoing to the saved state, delete the copy. Leaving the page through the
+  browser's prompt does not: that prompt doesn't say what was meant to happen to
+  the work. Copies of closed tabs are purged after 30 days.
+- **Which tab.** A copy names the tab that writes it. `TabPresenceService` holds a
+  Web Lock per tab with unsaved work (a `BroadcastChannel` question where there
+  are no Web Locks), so a copy is on offer only once its tab is gone. Every write,
+  take-over and deletion checks that name inside its own transaction; two tabs
+  cannot both restore one copy.
+- **Whose.** A cloud document's copy records the account and is listed for that
+  account only. Local work is visible to everyone using the browser, like local
+  projects.
+- **Onto what.** A cloud document comes back with the `version` it was based on, so
+  a save conflicts if it has moved on. A browser record has no such check, so
+  `ProjectMetadata.storedAt` remembers the `lastEdited` this tab knew: a record
+  changed or deleted since, or a cloud document deleted since, gets the circuit
+  back as a new draft or a new local component instead.
+- **Failures** are logged once per session and never shown.
+
+The copies have **a database of their own** (`logigator-editor-recovery`). In the
+projects' database a new object store would need a version bump, which an open tab
+with an older editor blocks and a rolled-back release could not open.
 
 ---
 
@@ -404,9 +451,12 @@ Behavior beyond what the method names say:
 
 - **`saveProject`** is a no-op unless dirty, and always for `share` (read-only).
   Dispatch: `comp`+`browser` → `browser.saveComponent`; `server` → the server
-  gateway (PUT against the metadata `version`; a `version_conflict` toasts and
-  stays dirty); `browser` → `browser.saveProject`, promoting a fresh draft to
-  `/local/:id`. Every path runs under `withDirtyGuard`.
+  gateway (PUT against the metadata `version`; a `version_conflict` rejects and
+  stays dirty, and `overwrite` presents the server's current version instead);
+  `browser` → `browser.saveProject`, promoting a fresh draft to `/local/:id`.
+  Every path runs under `withDirtyGuard`. A failed browser write toasts with an
+  "Export as file" action and throws `LocalSaveError`, which
+  `isHandledSaveError` recognizes.
 - **`saveDraftAsLocal`** bypasses the dirty guard so a pristine board can still
   be named and persisted.
 - **`createAndSetEmptyProject`** makes a blank `source:'browser'` project with
@@ -453,6 +503,13 @@ dialog. All uploads are **silent primitives** — `UploadCoordinatorService` own
 the outcome toasts. See
 [`dependencies-and-promotion.md`](dependencies-and-promotion.md).
 
+**`ConflictResolutionService`** is what a refused cloud save can turn into:
+`saveAsCopy` creates a private document of the same kind and re-points the live
+editor at it, history included. A component copy is a new master, so its editor
+is re-bound and the original's definition is read back from the server, the old
+binding having written the edits into it. `reload` replaces the board, in the
+main slot or in its tab.
+
 **`ProjectDumpService`** builds debug dumps: the native document plus element
 ids and the serialized undo history.
 
@@ -484,7 +541,7 @@ tab) touches nothing but the library.
 **File:** `persistence/project-metadata.store.ts`
 
 Holds what a bare `Project` lacks: `{ id, name, type, source, version?,
-visibility, link?, attribution? }`. `id` is the identifier **within the
+storedAt?, visibility, link?, attribution? }`. `id` is the identifier **within the
 project's store**: the server uuid for `'server'`/`'share'`, the IndexedDB id
 for `'browser'`, or `''` for a browser project not yet written to storage.
 `version` is server-only — a browser record is the sole writer of its own blob
@@ -496,6 +553,8 @@ export → import → upload.
 - `register(project, metadata, trackDirty = true)` subscribes to
   `project.actionManager.actionChange$` to auto-mark dirty; shares register with
   `trackDirty: false`.
+- `changes$` — every registration, edit, save, metadata update and removal, fired
+  synchronously.
 - `dirtyVersion` — a monotonic counter bumped on every `markDirty`, even when
   already dirty.
 - `withDirtyGuard(project, fn)` — runs an async save step (which must include

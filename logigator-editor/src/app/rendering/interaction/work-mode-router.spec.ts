@@ -29,6 +29,8 @@ import { andComponentConfig } from '../../components/component-types/and/and.con
 import { notComponentConfig } from '../../components/component-types/not/not.config';
 import { tunnelComponentConfig } from '../../components/component-types/tunnel/tunnel.config';
 import { inputComponentConfig } from '../../components/component-types/input/input.config';
+import { ComponentProviderService } from '../../components/component-provider.service';
+import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
 import { CustomComponentService } from '../../custom-component/custom-component.service';
 import { WorkModeService } from '../../work-mode/work-mode.service';
 import { EditorSettingsService } from '../../settings/editor-settings.service';
@@ -1271,6 +1273,52 @@ describe('WorkModeRouter wire-tool taps (WIRE_TOOL mode)', () => {
     expect(project.actionManager.undoAvailable).toBe(false);
   });
 
+  it('reports a bubble a tap adds, not one it removes', () => {
+    const taps: string[] = [];
+    project.portTap$.subscribe((outcome) => taps.push(outcome));
+    const comp = makeAnd(2, undefined, 2, 2);
+    project.addComponent(comp);
+    const port = comp.connectionPoints[0];
+
+    tap(router, port.x, port.y);
+    expect(taps).toEqual(['negated']);
+    tap(router, port.x, port.y);
+    expect(comp.isPortNegated('in', 0)).toBe(false);
+    expect(taps).toEqual(['negated']);
+  });
+
+  it('reports a tap on a port of a custom component, which takes no bubble', () => {
+    const taps: string[] = [];
+    project.portTap$.subscribe((outcome) => taps.push(outcome));
+    const type = TestBed.inject(CustomComponentRegistry).registerSnapshot({
+      kind: 'snapshot',
+      source: 'browser',
+      name: 'Custom',
+      symbol: 'C',
+      description: '',
+      numInputs: 1,
+      numOutputs: 0,
+      labels: ['A'],
+      circuit: { components: [], wires: [] }
+    });
+    const custom = Component.deserialize(
+      { pos: [2, 2], options: {} },
+      TestBed.inject(ComponentProviderService).getComponent(type)!
+    );
+    project.addComponent(custom);
+    const port = custom.connectionPoints[0];
+
+    tap(router, port.x, port.y);
+    expect(custom.isPortNegated('in', 0)).toBe(false);
+    expect(taps).toEqual(['custom-refused']);
+
+    // Its body and the empty board are no ports.
+    tap(router, port.x + 1.5, port.y);
+    tap(router, 40, 40);
+    withAdditiveKey(() => tap(router, port.x, port.y));
+    expect(taps).toEqual(['custom-refused']);
+  });
+
   it('negates the tapped port instead of selecting it', () => {
     const and = makeAnd(2, undefined, 2, 2);
     project.addComponent(and);
@@ -1944,6 +1992,86 @@ describe('WorkModeRouter paste placement', () => {
 
     router.setProject(null);
     other.destroy({ children: true });
+  });
+});
+
+describe('WorkModeRouter when the open project is destroyed', () => {
+  let project: Project;
+  let next: Project;
+  let router: WorkModeRouter;
+
+  beforeEach(() => {
+    configureTestBed();
+    project = new Project();
+    next = new Project();
+    router = new WorkModeRouter();
+    router.setProject(project);
+  });
+
+  afterEach(() => {
+    router.destroy();
+    next.destroy({ children: true });
+  });
+
+  /** The new board takes input: a paste opens a session and commits. */
+  function expectNextBoardWorks(): void {
+    router.setProject(next);
+    expect(router.project).toBe(next);
+    next.startPasteSession([makeAnd()], []);
+    expect(router.hasActiveSession).toBe(true);
+    router.cancel();
+  }
+
+  it('drops a floating paste', () => {
+    project.startPasteSession(
+      [makeAnd()],
+      [makeWire(5, 3, WireDirection.HORIZONTAL)]
+    );
+    expect(router.hasActiveSession).toBe(true);
+
+    project.destroy();
+
+    expect(router.hasActiveSession).toBe(false);
+    expectNextBoardWorks();
+  });
+
+  it('drops a selection being moved', () => {
+    const and = makeAnd(2, undefined, 2, 2);
+    project.addComponent(and);
+    router.setMode(WorkMode.SELECT);
+    project.selectionManager.select([and], []);
+    router.down(makeInput(3, 3));
+    router.move(makeInput(8, 8));
+    expect(router.hasActiveSession).toBe(true);
+
+    project.destroy();
+
+    expect(router.hasActiveSession).toBe(false);
+    expectNextBoardWorks();
+  });
+
+  it('drops an erase sweep', () => {
+    project.addComponent(makeAnd(2, undefined, 2, 2));
+    router.setMode(WorkMode.ERASE);
+    router.down(makeInput(3, 3));
+    expect(project.componentCount).toBe(0);
+
+    project.destroy();
+
+    expect(router.hasActiveSession).toBe(false);
+    expectNextBoardWorks();
+  });
+
+  it('drops the hover ghost of an armed placement', () => {
+    router.setMode(WorkMode.COMPONENT_PLACEMENT);
+    router.componentToPlace = andComponentConfig;
+    router.hover(makeInput(3, 3));
+
+    project.destroy();
+    router.setProject(next);
+    router.hover(makeInput(4, 4));
+
+    expect(next.floatingLayer.dragLayer.children).toHaveLength(1);
   });
 });
 

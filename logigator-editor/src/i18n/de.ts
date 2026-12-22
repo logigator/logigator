@@ -6,6 +6,8 @@ import { consentDe } from '@logigator/core/consent-text/de';
 
 const de: TranslationSchema = {
   common: {
+    showMore: 'Mehr anzeigen',
+    showLess: 'Weniger anzeigen',
     save: 'Speichern',
     cancel: 'Abbrechen',
     untitled: 'Unbenannt',
@@ -58,7 +60,8 @@ const de: TranslationSchema = {
     notSignedIn: 'Nicht angemeldet',
     theme: 'Design',
     language: 'Sprache',
-    editorSettings: 'Editor-Einstellungen',
+    myProjects: 'Meine Projekte',
+    myComponents: 'Meine Komponenten',
     account: 'Konto',
     logOut: 'Abmelden',
     logIn: 'Anmelden',
@@ -92,6 +95,7 @@ const de: TranslationSchema = {
     radixLabel: 'Zahlensystem'
   },
   settings: {
+    title: 'Editor-Einstellungen',
     options: {
       fpsCounter: 'FPS-Anzeige',
       showGrid: 'Raster anzeigen',
@@ -112,8 +116,7 @@ const de: TranslationSchema = {
         'Zeichnet in der Simulation eine Leitung orange, wenn die Ausgänge an ihr verschiedene Werte ausgeben oder ein SR-Flip-Flop mit S und R gleichzeitig auf 1 getaktet wurde.',
       onboardingTips:
         'Zeigt einen Tipp, wenn dir im Editor zum ersten Mal etwas Neues begegnet.'
-    },
-    info: 'Was „{{setting}}“ bewirkt'
+    }
   },
   minimap: {
     expand: 'Minimap anzeigen',
@@ -504,6 +507,9 @@ const de: TranslationSchema = {
           open: {
             label: 'Öffnen'
           },
+          restoreUnsaved: {
+            label: 'Ungespeicherte Schaltungen wiederherstellen'
+          },
           save: {
             label: 'Speichern'
           },
@@ -697,7 +703,12 @@ const de: TranslationSchema = {
       openCloud: 'Das Cloud-Projekt konnte nicht geöffnet werden.',
       deleteCloud: 'Das Cloud-Projekt konnte nicht gelöscht werden.',
       renameCloud: 'Das Cloud-Projekt konnte nicht umbenannt werden.',
-      importFailed: 'Die Datei konnte nicht importiert werden: {{detail}}',
+      importFailed: 'Die Datei konnte nicht importiert werden.',
+      importForeign:
+        'Das ist keine Logigator-Datei. Aus dem Editor exportierte Dateien enden auf .lgix oder .json.',
+      importDamaged: 'Die Datei ist beschädigt und lässt sich nicht öffnen.',
+      importNewer:
+        'Diese Datei wurde mit einer neueren Version von Logigator erstellt. Lade die Seite neu, um die aktuelle Version zu bekommen, und versuche es noch einmal.',
       readFailed: 'Die ausgewählte Datei konnte nicht gelesen werden.'
     }
   },
@@ -824,6 +835,35 @@ const de: TranslationSchema = {
     draftStorageFull:
       'Dein Cloud-Speicher ist voll, deshalb wurde „{{name}}“ nicht gespeichert. Speichere es stattdessen lokal oder lösche Projekte oder Komponenten, die du nicht mehr brauchst.'
   },
+  recoveryDialog: {
+    header: 'Ungespeicherte Schaltung wiederherstellen',
+    message:
+      'Der Editor wurde geschlossen, bevor diese Änderungen gespeichert waren.',
+    edited: 'Zuletzt geändert {{relative}}',
+    restore: 'Wiederherstellen',
+    restoreNamed: '„{{name}}“ wiederherstellen',
+    discard: 'Verwerfen',
+    discardNamed: '„{{name}}“ verwerfen',
+    later: 'Später entscheiden',
+    laterHint:
+      'Wenn du später entscheidest, findest du sie unter Datei → Ungespeicherte Schaltungen wiederherstellen. Sie bleiben 30 Tage in diesem Browser.',
+    discardHeader: 'Ungespeicherte Schaltung verwerfen?',
+    discardMessage:
+      'Die ungespeicherten Änderungen an „{{name}}“ werden gelöscht. Das lässt sich nicht rückgängig machen.',
+    discardFailed:
+      'Die ungespeicherte Schaltung konnte nicht verworfen werden.',
+    restored:
+      'Ungespeicherte Schaltung wiederhergestellt. Speichere sie, um die Änderungen zu behalten.',
+    restoredAsNewProject:
+      'Das Projekt wurde inzwischen geändert oder gelöscht, daher wurde deine ungespeicherte Schaltung als neues Projekt wiederhergestellt. Speichere es, um es zu behalten.',
+    restoredAsNewComponent:
+      'Die Komponente wurde inzwischen geändert oder gelöscht, daher wurde deine ungespeicherte Schaltung als neue lokale Komponente wiederhergestellt.',
+    restoreFailed:
+      'Die ungespeicherte Schaltung konnte nicht wiederhergestellt werden.',
+    gone: 'Diese Schaltung wurde bereits in einem anderen Tab wiederhergestellt oder verworfen.',
+    componentOpen:
+      'Diese Komponente ist bereits mit ungespeicherten Änderungen geöffnet. Speichere oder schließe sie zuerst.'
+  },
   closeTab: {
     header: 'Ungespeicherte Änderungen',
     message:
@@ -833,6 +873,24 @@ const de: TranslationSchema = {
     save: 'Speichern',
     discard: 'Verwerfen',
     cancel: 'Abbrechen'
+  },
+  saveConflict: {
+    header: 'An anderer Stelle geändert',
+    message:
+      '„{{name}}“ wurde nach dem Öffnen in einem anderen Tab oder auf einem anderen Gerät geändert. Deine Änderungen wurden deshalb nicht gespeichert.',
+    copyHint:
+      'Speichert deine Version als neues privates Dokument in deiner Cloud-Bibliothek. Du arbeitest in der Kopie weiter.',
+    copy: 'Als Kopie speichern',
+    reloadHint:
+      'Öffnet die Version aus der Cloud. Deine ungespeicherten Änderungen gehen verloren.',
+    reload: 'Neu laden',
+    overwriteHint:
+      'Ersetzt die Version in der Cloud durch deine. Die dort gemachten Änderungen gehen verloren.',
+    overwrite: 'Überschreiben',
+    overwriteConfirm:
+      'Die Version in der Cloud wird ersetzt und lässt sich nicht wiederherstellen. Trotzdem überschreiben?',
+    copySuffix: '(Kopie)',
+    copySaved: 'Als „{{name}}“ gespeichert. Du arbeitest jetzt in der Kopie.'
   },
   sourceIndicator: {
     cloudTitle: 'In deiner Cloud-Bibliothek gespeichert',
@@ -947,6 +1005,16 @@ const de: TranslationSchema = {
       'Ein unerwarteter Fehler ist aufgetreten. Sag uns, was du getan hast, damit wir ihn eingrenzen können.',
     errorDetails: 'Fehlerdetails',
     placeholder: 'Was ist passiert?',
+    stepsLabel: 'Was hast du getan?',
+    problemLabel: 'Was ist schiefgelaufen?',
+    minLengthHint: 'Mindestens {{count}} Zeichen.',
+    minLengthError: 'Bitte schreibe mindestens {{count}} Zeichen.',
+    emailLabel: 'Deine E-Mail-Adresse (optional)',
+    emailHint: 'Nur für eine Antwort auf diesen Bericht.',
+    emailInvalid: 'Das ist keine gültige E-Mail-Adresse.',
+    sentAs: 'Wird als {{username}} gesendet',
+    limitReached:
+      'Du hast schon mehrere Berichte gesendet. Bitte versuche es später noch einmal.',
     dataNotice:
       'Dein aktuelles Projekt, Browser-Details und die jüngste Aktivität werden angehängt, damit wir das Problem nachvollziehen können.',
     send: 'Bericht senden',
@@ -964,6 +1032,7 @@ const de: TranslationSchema = {
     projectUploaded: 'Projekt in deine Cloud-Bibliothek hochgeladen.',
     projectCreated: 'Projekt erstellt.',
     projectExported: 'Projekt als Datei exportiert.',
+    exportAsFile: 'Als Datei exportieren',
     exportFailed: 'Das Projekt konnte nicht als Datei exportiert werden.',
     localSaveFailed:
       'Das Projekt konnte nicht im lokalen Speicher gespeichert werden.',
@@ -974,8 +1043,6 @@ const de: TranslationSchema = {
     createFailed: 'Das Projekt konnte nicht erstellt werden: {{detail}}',
     saveTooLarge:
       'Diese Schaltung ist zu groß, um in der Cloud gespeichert zu werden. Entferne einige Komponenten und versuche es erneut.',
-    versionMismatch:
-      'Dieses Projekt wurde an anderer Stelle geändert. Lade es neu, bevor du erneut speicherst.',
     storageFull:
       'Dein Cloud-Speicher ist voll. Lösche Projekte oder Komponenten, die du nicht mehr brauchst, um Platz zu schaffen.',
     saveStorageFull:
@@ -983,10 +1050,13 @@ const de: TranslationSchema = {
     componentSaveStorageFull:
       'Dein Cloud-Speicher ist voll, deshalb wurden die Änderungen nicht gespeichert. Lösche Projekte oder Komponenten, die du nicht mehr brauchst, um Platz zu schaffen.',
     loadFailed: 'Das Projekt konnte nicht geladen werden.',
+    localProjectMissing:
+      'Dieses Projekt ist hier nicht mehr gespeichert. Lokale Projekte gibt es nur in dem Browser, in dem sie gespeichert wurden. Werden dessen Websitedaten gelöscht, gehen sie verloren.',
     componentLoadFailed: 'Die Komponente konnte nicht geladen werden.',
     shareLoadFailed: 'Die geteilte Schaltung konnte nicht geladen werden.',
     shareAuthRequired:
       'Melde dich an, um diese geteilte Schaltung zu deiner Cloud-Bibliothek hinzuzufügen.',
+    shareSignIn: 'Anmelden',
     shareCloned: 'Geteilte Schaltung in deine Cloud-Bibliothek geklont.',
     shareCloneFailed: 'Die geteilte Schaltung konnte nicht geklont werden.',
     dumpElementCountChanged:
@@ -1000,7 +1070,26 @@ const de: TranslationSchema = {
     unsupported:
       'Dieser Browser wird nicht unterstützt, daher funktionieren Teile des Editors möglicherweise nicht. Versuche bei Problemen, ihn zu aktualisieren.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'Neue Version verfügbar',
+      message:
+        'Logigator wurde aktualisiert. Lade die Seite neu, um die neue Version zu verwenden.'
+    },
+    graphicsLost: {
+      header: 'Die Arbeitsfläche kann nicht gezeichnet werden',
+      message:
+        'Der Browser zeichnet die Arbeitsfläche nicht mehr. Deine Schaltung ist noch da. Lade die Seite neu, um sie wieder zu sehen.'
+    },
+    unsaved: 'Du hast ungespeicherte Änderungen. Vor dem Neuladen speichern?',
+    reload: 'Neu laden',
+    save: 'Speichern & neu laden',
+    discard: 'Ohne Speichern neu laden',
+    later: 'Später'
+  },
   editor: {
+    partLoadFailed:
+      'Ein Teil des Editors konnte nicht geladen werden. Prüfe deine Verbindung oder lade die Seite neu.',
     rendererInitFailed:
       'Der Grafik-Renderer konnte nicht gestartet werden. Dein Browser oder deine GPU wird möglicherweise nicht unterstützt.',
     fontLoadFailed:
@@ -1015,6 +1104,8 @@ const de: TranslationSchema = {
       'Der Simulations-Worker hat eine unlesbare Nachricht gesendet. Simulation gestoppt.',
     engineInitFailed:
       'Die Simulations-Engine konnte nicht gestartet werden. Dein Browser unterstützt möglicherweise kein WebAssembly.',
+    workerLoadFailed:
+      'Der Simulator konnte nicht geladen werden. Prüfe deine Verbindung oder lade die Seite neu.',
     workerCrashed: 'Die Simulation wurde unerwartet beendet.',
     unsupportedComponent:
       'Die Komponente „{{symbol}}“ wird vom Simulator nicht unterstützt.',
@@ -1039,6 +1130,8 @@ const de: TranslationSchema = {
     updateAll: 'Alle Instanzen aktualisieren ({{count}})',
     createFailed: 'Die Komponente konnte nicht erstellt werden.',
     openFailed: 'Die Komponente konnte nicht geöffnet werden.',
+    goneFromLibrary:
+      'Diese Komponente ist nicht mehr in deiner Bibliothek und wurde aus der Liste entfernt. Platzierte Instanzen funktionieren weiter.',
     cloudLoadFailed:
       'Die Komponente konnte nicht aus der Cloud geladen werden.',
     view: 'Hineinsehen',
@@ -1168,6 +1261,7 @@ const de: TranslationSchema = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Tutorial starten',
       showTipsAgain: 'Tipps erneut anzeigen'
     },
     nudge: {
@@ -1192,6 +1286,10 @@ const de: TranslationSchema = {
         '<strong>Leitungen schneiden</strong> schneidet jede Leitung an der Kante des Auswahlrahmens. Halte <strong>Alt</strong>, während du einen Rahmen ziehst, um es einzuschalten.',
       scissorSelectCompact:
         '<strong>Leitungen schneiden</strong> schneidet jede Leitung an der Kante des Auswahlrahmens.',
+      portNegated:
+        'Die <strong>Negationsblase</strong> invertiert das Signal an diesem Anschluss. Ein NICHT-Gatter mit einer Blase am Ausgang invertiert zweimal, sein Ausgang gleicht also dem Eingang. Tippe erneut auf den Anschluss, um die Blase zu entfernen.',
+      customPortNegation:
+        'Die Anschlüsse einer <strong>benutzerdefinierten Komponente</strong> können keine Negationsblasen haben. Schließe stattdessen ein NICHT-Gatter an den Anschluss an, oder füge die Blase innerhalb der Komponente hinzu.',
       eraser: 'Ziehe über etwas, um es zu löschen.',
       simControls:
         'Während die Simulation läuft, ist die Bearbeitung gesperrt. Diese Schaltflächen pausieren sie, führen einen Schritt aus und stellen die Geschwindigkeit ein. Schalter und Taster auf der Arbeitsfläche reagieren weiterhin.',
@@ -1265,9 +1363,9 @@ const de: TranslationSchema = {
           complete: {
             title: 'Deine Schaltung funktioniert',
             textDesktop:
-              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tipps erneut anzeigen“ im Menü <strong>Hilfe</strong>. Dort findest du auch die Dokumentation.',
+              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tutorial starten“ im Menü <strong>Hilfe</strong>. Dort findest du auch die Dokumentation.',
             textCompact:
-              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tipps erneut anzeigen“ im <strong>Menü</strong>. Dort findest du auch die Dokumentation.'
+              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tutorial starten“ im <strong>Menü</strong>. Dort findest du auch die Dokumentation.'
           }
         }
       }

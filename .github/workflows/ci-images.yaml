@@ -26,22 +26,22 @@ jobs:
       # Two checks rather than one `paths_filter`, which the action's own
       # documentation advises against relying on.
       - id: build
-        uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
+        uses: fkirc/skip-duplicate-actions@68d9818f695f5790eaca026a4c1531c4985ccc4b # v5.3.3
         with:
           concurrent_skipping: 'never'
           cancel_others: 'true'
           skip_after_successful_duplicate: 'true'
-          paths: '["Dockerfile", ".dockerignore", "Caddyfile", "docker-compose.production.yaml", "package.json", "logigator-*/package.json", "yarn.lock", ".yarnrc.yml", ".yarn/patches/**", "logigator-editor/packages/router-stub/**", "angular.json", "tsconfig.json", ".github/workflows/ci-images.yaml", ".github/scripts/smoke-test.sh"]'
+          paths: '["Dockerfile", ".dockerignore", "Caddyfile", "scripts/**", "docker-compose.production.yaml", "package.json", "logigator-*/package.json", "yarn.lock", ".yarnrc.yml", ".yarn/patches/**", "logigator-editor/packages/router-stub/**", "angular.json", "tsconfig.json", ".github/workflows/ci-images.yaml", ".github/scripts/smoke-test.sh", ".github/scripts/inline-scripts.mjs"]'
 
       # Starting the stack catches what a build cannot — the forwarding
-      # headers, the migration step, the editor's routes — and only these
-      # files decide those.
+      # headers, the migration step, the editor's routes, the inline scripts a
+      # dependency adds to the pages — and only these files decide those.
       - id: stack
-        uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
+        uses: fkirc/skip-duplicate-actions@68d9818f695f5790eaca026a4c1531c4985ccc4b # v5.3.3
         with:
           concurrent_skipping: 'never'
           skip_after_successful_duplicate: 'true'
-          paths: '["Dockerfile", "Caddyfile", "docker-compose.production.yaml", ".github/workflows/ci-images.yaml", ".github/scripts/smoke-test.sh"]'
+          paths: '["Dockerfile", "Caddyfile", "scripts/**", "docker-compose.production.yaml", "yarn.lock", ".github/workflows/ci-images.yaml", ".github/scripts/smoke-test.sh", ".github/scripts/inline-scripts.mjs"]'
 
   ci:
     name: 'CI images'
@@ -50,11 +50,18 @@ jobs:
     runs-on: 'ubuntu-latest'
     env:
       COMPOSE_FILE: docker-compose.production.yaml
-      COMPOSE_PROFILES: local
-      SESSION_SECRET: ci-session-secret-of-at-least-32-characters
     steps:
       - name: 'Checkout'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The API reads the whole `.env`, as on the server.
+      - name: 'Environment'
+        shell: bash
+        run: |
+          printf '%s\n' \
+            COMPOSE_PROFILES=local \
+            SESSION_SECRET=ci-session-secret-of-at-least-32-characters \
+            > .env
 
       - name: 'Build'
         shell: bash

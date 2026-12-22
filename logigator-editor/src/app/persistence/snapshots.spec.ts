@@ -3,7 +3,11 @@ import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { setStaticDIInjector } from '../utils/get-di';
 import { CustomComponentRegistry } from '../components/custom/custom-component-registry.service';
-import { BuiltInComponentType, SerializedCircuitBody } from '@logigator/core';
+import {
+  BuiltInComponentType,
+  CUSTOM_TYPE_ID_BASE,
+  SerializedCircuitBody
+} from '@logigator/core';
 import { Project } from '../project/project';
 import { collectSnapshots } from './snapshots';
 
@@ -200,6 +204,118 @@ describe('snapshots codec', () => {
       expect(definitions.length).toBe(2);
       expect(definitions.find((d) => d.numInputs === 1)).toBeTruthy();
       expect(definitions.find((d) => d.numInputs === 2)).toBeTruthy();
+    });
+
+    describe('identical snapshots under different session types', () => {
+      const gates: SerializedCircuitBody['components'] = [
+        {
+          type: BuiltInComponentType.NOT,
+          pos: [2, 0],
+          options: {}
+        },
+        {
+          type: BuiltInComponentType.AND,
+          pos: [6, 0],
+          options: { numInputs: 2 }
+        }
+      ];
+
+      it('are stored once when placed again after a reload, whatever the element order', () => {
+        const master = registry.createMaster(
+          { id: 'id-m', symbol: 'M', version: 3 },
+          'server'
+        );
+        registry.setMasterCircuit(master, { components: gates, wires: [] });
+        const saved = collectSnapshots(
+          fakeProject([registry.snapshot(master).typeId]),
+          registry
+        );
+        const reloaded = registry
+          .ingestSnapshots(saved.definitions)
+          .get(CUSTOM_TYPE_ID_BASE)!;
+        registry.setMasterCircuit(master, {
+          components: [...gates].reverse(),
+          wires: []
+        });
+        const placed = registry.snapshot(master).typeId;
+        expect(placed).not.toBe(reloaded);
+
+        const { definitions, sessionToLocal } = collectSnapshots(
+          fakeProject([reloaded, placed]),
+          registry
+        );
+
+        expect(definitions).toHaveLength(1);
+        expect(sessionToLocal.get(placed)).toBe(CUSTOM_TYPE_ID_BASE);
+        expect(sessionToLocal.get(reloaded)).toBe(CUSTOM_TYPE_ID_BASE);
+      });
+
+      it('are stored once for a component placed beside one that embeds it', () => {
+        const { snapA, snapB } = buildNestedSnapshots();
+        const remap = registry.ingestSnapshots(
+          collectSnapshots(fakeProject([snapA]), registry).definitions
+        );
+        const loadedA = remap.get(CUSTOM_TYPE_ID_BASE)!;
+
+        // snapB comes first, so the parent has to be re-pointed at it.
+        const { definitions, sessionToLocal } = collectSnapshots(
+          fakeProject([snapB, loadedA, snapA]),
+          registry
+        );
+
+        expect(definitions.map((d) => d.symbol)).toEqual(['B', 'A']);
+        expect(definitions[1].components.map((c) => c.type)).toEqual([
+          definitions[0].type
+        ]);
+        expect(sessionToLocal.get(loadedA)).toBe(sessionToLocal.get(snapA));
+      });
+
+      it('stay apart when only the circuit or only the version differs', () => {
+        const master = registry.createMaster(
+          { id: 'id-m', symbol: 'M' },
+          'server'
+        );
+        const empty = registry.snapshot(master).typeId;
+        registry.setMasterCircuit(master, { components: gates, wires: [] });
+        const edited = registry.snapshot(master).typeId;
+        registry.setMasterVersion(master, 2);
+        const saved = registry.snapshot(master).typeId;
+
+        const { definitions } = collectSnapshots(
+          fakeProject([empty, edited, saved]),
+          registry
+        );
+
+        expect(definitions.map((d) => d.source?.version)).toEqual([1, 1, 2]);
+      });
+
+      it('keep parents apart when the versions they embed differ', () => {
+        const child = registry.createMaster({ id: 'id-c' }, 'server');
+        const parent = registry.createMaster({ id: 'id-p' }, 'server');
+        const placeParent = (): number => {
+          registry.setMasterCircuit(parent, {
+            components: [
+              {
+                type: registry.snapshot(child).typeId,
+                pos: [0, 0],
+                options: {}
+              }
+            ],
+            wires: []
+          });
+          return registry.snapshot(parent).typeId;
+        };
+        const before = placeParent();
+        registry.setMasterVersion(child, 2);
+        const after = placeParent();
+
+        const { definitions } = collectSnapshots(
+          fakeProject([before, after]),
+          registry
+        );
+
+        expect(definitions).toHaveLength(4);
+      });
     });
 
     it('walks nested customs and rewrites the parent body to file-local ids', () => {

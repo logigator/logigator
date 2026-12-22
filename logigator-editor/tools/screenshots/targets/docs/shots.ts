@@ -1131,25 +1131,24 @@ export const SHOTS: Shot[] = [
       return { locator: ed.dialog() };
     }
   },
+  {
+    name: 'editor-settings',
+    // This shot is *of* the preferences, so it shows their shipped defaults
+    // rather than the values the capture run pins for determinism.
+    context: { localStorage: { 'logigator.settings': '{}' } },
+    async run(ed) {
+      await ed.menu('titleBar.menuBar.edit.label', 'settings.title');
+      await ed.parkPointer();
+      return { locator: ed.dialog() };
+    }
+  },
   // -- Cloud ----------------------------------------------------------------
   //
   // `context: { cloud: true }` runs the shot against `lib/cloud-api.ts`, not a
   // real backend.
   {
     name: 'account-menu',
-    // This shot is *of* the preferences, so it shows their shipped defaults
-    // rather than the values the capture run pins for determinism.
-    context: {
-      cloud: true,
-      localStorage: {
-        'logigator.settings': JSON.stringify({
-          fpsCounter: true,
-          showGrid: true,
-          autoStartSimulation: true,
-          onboardingTips: true
-        })
-      }
-    },
+    context: { cloud: true },
     async run(ed) {
       // The shared account control: a trigger in the title bar and the panel it
       // opens into an overlay.

@@ -39,6 +39,18 @@ import { ToastService } from '../logging/toast.service';
 import { LoggingService } from '../logging/logging.service';
 import { isApplePlatform } from '../utils/platform';
 
+/** The actions a held key repeats; every other one fires once per press. */
+const REPEATABLE_ACTIONS: ReadonlySet<ShortcutActionEnum> = new Set([
+  ShortcutActionEnum.UNDO,
+  ShortcutActionEnum.REDO,
+  ShortcutActionEnum.ZOOM_IN,
+  ShortcutActionEnum.ZOOM_OUT,
+  ShortcutActionEnum.MOVE_SELECTION_UP,
+  ShortcutActionEnum.MOVE_SELECTION_DOWN,
+  ShortcutActionEnum.MOVE_SELECTION_LEFT,
+  ShortcutActionEnum.MOVE_SELECTION_RIGHT
+]);
+
 @Injectable({
   providedIn: 'root'
 })
@@ -120,7 +132,10 @@ export class ShortcutService implements OnDestroy {
       .subscribe((e) => {
         for (const [action, binding] of this._bindings.entries()) {
           if (binding && this._matchesBinding(binding, e)) {
+            // A swallowed repeat still belongs to the editor: letting it through
+            // would open the browser's own save dialog on a held Ctrl+S.
             e.preventDefault();
+            if (e.repeat && !REPEATABLE_ACTIONS.has(action)) return;
             this.loggingService.debug(
               'Shortcut action fired: ' + action,
               'ShortcutService'
@@ -268,7 +283,7 @@ export class ShortcutService implements OnDestroy {
    * gate, since `WorkModeService.setMode` ignores them itself.
    */
   private _editingLocked(): boolean {
-    return this.workModeService.mode() === WorkMode.SIMULATION;
+    return this.workModeService.editingLocked();
   }
 
   private _setupActionHandlers(): void {

@@ -1,5 +1,8 @@
 import * as z from 'zod';
 
+/** Longest listing search, in code points, which is how zod measures. */
+export const SEARCH_MAX_LENGTH = 100;
+
 /**
  * The query every listing endpoint accepts. Coerced because query parameters
  * arrive as strings, and defaulted so a bare `GET` is a valid first page.
@@ -9,8 +12,16 @@ import * as z from 'zod';
 export const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(0).default(0),
   size: z.coerce.number().int().min(1).max(100).default(20),
-  /** Case-insensitive substring of the name. */
-  search: z.string().trim().max(100).optional()
+  /**
+   * Case-insensitive substring of the name. Postgres text holds no NUL, and
+   * refuses a query that carries one.
+   */
+  search: z
+    .string()
+    .trim()
+    .max(SEARCH_MAX_LENGTH)
+    .refine((search) => !search.includes('\0'), 'Must not contain NUL')
+    .optional()
 });
 
 export type PageQuery = z.infer<typeof pageQuerySchema>;

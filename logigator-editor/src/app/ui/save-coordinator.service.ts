@@ -9,6 +9,7 @@ import { isHandledSaveError } from '../persistence/persistence-errors';
 import { ProjectMetadataStore } from '../persistence/project-metadata.store';
 import { ToastService } from '../logging/toast.service';
 import { Project } from '../project/project';
+import { SaveConflictService } from './save-conflict.service';
 import { UploadCoordinatorService } from './upload/upload-coordinator.service';
 import {
   SaveProjectDialogComponent,
@@ -19,7 +20,7 @@ import {
  * Single entry point for the "Save" action. A never-saved draft — a browser
  * project with no id, i.e. a blank board — is prompted once for a name and
  * destination before its first write; everything already persisted goes
- * straight to {@link PersistenceService.saveProject}.
+ * straight to {@link SaveConflictService.save}.
  */
 @Injectable({ providedIn: 'root' })
 export class SaveCoordinatorService {
@@ -30,8 +31,23 @@ export class SaveCoordinatorService {
   private readonly translation = inject(TranslationService);
   private readonly toast = inject(ToastService);
   private readonly uploadCoordinator = inject(UploadCoordinatorService);
+  private readonly saveConflict = inject(SaveConflictService);
 
+  // Everything from the first dialog to the last write, not just the request.
+  private readonly _pending = new WeakSet<Project>();
+
+  /** Does nothing while an earlier request for the same project is running. */
   async requestSave(project: Project): Promise<void> {
+    if (this._pending.has(project)) return;
+    this._pending.add(project);
+    try {
+      await this._save(project);
+    } finally {
+      this._pending.delete(project);
+    }
+  }
+
+  private async _save(project: Project): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project);
     if (!metadata) return;
 
@@ -58,7 +74,7 @@ export class SaveCoordinatorService {
           });
           return;
         }
-        await this.persistence.saveProject(project);
+        await this.saveConflict.save(project);
         return;
       }
 
@@ -79,8 +95,8 @@ export class SaveCoordinatorService {
         await this.persistence.saveDraftAsLocal(project, result.name);
       }
     } catch (err) {
-      // A signed-out or foreign-account rejection already toasted its specific
-      // reason at the guard; a generic failure on top would obscure it.
+      // The guard or the gateway already toasted the specific reason; a generic
+      // failure on top would obscure it.
       if (isHandledSaveError(err)) return;
       this.toast.error(
         this.translation.translate('persistence.saveFailedGeneric'),

@@ -71,6 +71,22 @@ describe('requestRedirect', () => {
     expect(answer('/robots.txt/')).toMatchObject({ location: '/robots.txt' });
   });
 
+  it('never redirects to another host', () => {
+    for (const url of [
+      '//evil.com/x.png',
+      '/\\evil.com',
+      '/\\evil.com/',
+      '/\\/evil.com/x.png/',
+      '//\\evil.com/x.png',
+      '/\\evil.com/en'
+    ]) {
+      const { location } = answer(url) as RequestRedirect;
+      expect(new URL(location, 'https://site.test').origin, url).toBe(
+        'https://site.test'
+      );
+    }
+  });
+
   it('negotiates a non-canonical path without a language in the same hop', () => {
     expect(answer('/community//projects/')).toEqual({
       status: 302,

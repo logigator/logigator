@@ -111,11 +111,13 @@ themselves stay put until the session settles them
 
 ### Reactive outputs
 
-`ticker$` (render-loop signals for the hosting canvas), `pasteRequest$` and
-`rotateRequest$` (UI surfaces emit, the `WorkModeRouter` executes), `userInput$`
-(simulation-mode operations of a user input, as `{ component, phase }` — a
+`ticker$` (render-loop signals for the hosting canvas), `pasteRequest$`,
+`rotateRequest$` and `cancelRequest$` (emitted by the project's own methods, the
+`WorkModeRouter` executes; `destroy()` emits the last one, so an open session
+unwinds while its elements are still alive), `userInput$` (simulation-mode operations of a user input, as `{ component, phase }` — a
 `tap`, or a button's `press` and `release`) and `inspectRequest$`
-(simulation-mode taps). A theme effect re-derives every
+(simulation-mode taps), and `componentPlaced$` and `portTap$` (what a hand
+placement or a wire-tool tap just did, for the UI that follows up on it). A theme effect re-derives every
 theme-dependent color in place via `applyTheme()`, so a background tab the stage
 swap never redraws self-heals too. It acts only on a switch after the project
 was constructed: everything added is drawn in the theme current at the time, so

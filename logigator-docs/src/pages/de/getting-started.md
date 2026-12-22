@@ -21,12 +21,12 @@ In einem Fenster mit 1024 px Breite oder weniger wechselt der Editor zu einer To
 
 ## Tutorial und Tipps {#tutorial-and-tips}
 
-Beim ersten Besuch bietet eine Karte über der Arbeitsfläche ein Tutorial an, in dem du ein UND-Gatter mit zwei Schaltern und einer LED baust. Es dauert etwa eine Minute. „Tutorial starten“ beginnt es, das ✕ schließt die Karte, und „Tutorial überspringen“ beendet das Tutorial bei jedem Schritt.
+Beim ersten Besuch bietet eine Karte über der Arbeitsfläche ein Tutorial an, in dem du ein UND-Gatter mit zwei Schaltern und einer LED baust. Es dauert etwa eine Minute. „Tutorial starten“ beginnt es, das ✕ schließt die Karte, und „Tutorial überspringen“ beendet das Tutorial bei jedem Schritt. Hilfe → Tutorial starten startet es später erneut, auf einer neuen Arbeitsfläche.
 
 Wenn du bestimmte Werkzeuge zum ersten Mal benutzt, etwa das Leitungswerkzeug oder das Schneiden an der Auswahlkante, erklärt ein kurzer Tipp sie. Ein weiterer Tipp erklärt die orangefarbene Leitung, wenn in der Simulation zum ersten Mal ein [Konflikt](docs:simulation#conflicting-signals) auftritt. Jeder Tipp erscheint einmal.
 
 - „Alle Tipps deaktivieren“ in einem Tipp schaltet sie alle ab. Ebenso das Abschalten der Einstellung „Einführungstipps anzeigen“.
-- Hilfe → Tipps erneut anzeigen schaltet sie wieder ein, zeigt auch die schon gesehenen noch einmal und bringt die Tutorial-Karte zurück.
+- Hilfe → Tipps erneut anzeigen schaltet sie wieder ein und zeigt auch die schon gesehenen noch einmal.
 
 ## Das Hilfe-Menü {#help-menu}
 
@@ -37,7 +37,7 @@ Wenn du bestimmte Werkzeuge zum ersten Mal benutzt, etwa das Leitungswerkzeug od
 
 ## Ein Problem melden {#reporting-a-problem}
 
-Die Käfer-Schaltfläche in der rechten unteren Ecke öffnet „Problem melden“. Beschreibe, was du getan hast, bevor der Fehler auftrat. Dein aktuelles Projekt, Browserdetails und die letzten Aktivitäten werden dem Bericht angehängt. Tritt im Editor ein unerwarteter Fehler auf, öffnet sich dasselbe Formular von selbst, mit den Fehlerdetails.
+Die Käfer-Schaltfläche in der rechten unteren Ecke öffnet „Problem melden“. Beschreibe, was du getan hast und was schiefgelaufen ist, und gib eine E-Mail-Adresse an, wenn du eine Antwort möchtest. Dein aktuelles Projekt, Browserdetails und die letzten Aktivitäten werden dem Bericht angehängt. Tritt im Editor ein unerwarteter Fehler auf, öffnet sich dasselbe Formular von selbst, mit den Fehlerdetails.
 
 ## Siehe auch {#see-also}
 

@@ -1,0 +1,220 @@
+<ng-container *webTranslate="let t">
+  @if (outcome(); as done) {
+  <section class="mx-auto w-full max-w-md px-4 py-10 sm:py-16" role="status">
+    <lg-message severity="success">
+      @if (doneKey(); as key) { {{ t(key) }} } @if (done.action !== 'dismiss') {
+      {{ done.ownerMailed ? t('pages.moderation.ownerMailed') :
+      t('pages.moderation.ownerNotMailed') }} }
+    </lg-message>
+  </section>
+  } @else if (ended() === 'gone') {
+  <section class="mx-auto w-full max-w-md px-4 py-10 sm:py-16" role="alert">
+    <h1 class="text-2xl font-bold text-text-hover">
+      {{ t('pages.moderation.goneHeading') }}
+    </h1>
+  </section>
+  } @else if (ended() === 'forbidden') {
+  <section class="mx-auto w-full max-w-md px-4 py-10 sm:py-16" role="alert">
+    <h1 class="text-2xl font-bold text-text-hover">
+      {{ t('pages.moderation.forbiddenHeading') }}
+    </h1>
+    <p class="mt-2 text-muted">{{ t('pages.moderation.forbiddenLead') }}</p>
+  </section>
+  } @else if (report(); as r) {
+  <div class="page-wrap max-w-4xl py-9 md:py-12">
+    <header>
+      <h1 class="text-2xl font-bold text-text-hover md:text-3xl">
+        {{ t(heading()) }}
+      </h1>
+      <p class="mt-2 text-sm text-muted">
+        <span class="font-medium text-text">{{ reasonLabel() }}</span>
+        <span aria-hidden="true"> · </span>
+        <time [attr.datetime]="r.createdAt">{{ reportedAt() }}</time>
+      </p>
+    </header>
+
+    <!-- The document as it stands now, which its author may have edited since
+         the report. Every word of it is under review, so it is quoted as plain
+         text, never rendered. -->
+    <section class="mt-7 border-t border-border pt-7">
+      @if (document(); as doc) {
+      <div
+        class="grid gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-8"
+      >
+        <web-circuit-preview
+          [preview]="doc.preview"
+          [name]="doc.name"
+          [sizes]="PREVIEW_SIZES"
+          loading="eager"
+        />
+        <div class="flex min-w-0 flex-col items-start">
+          <div class="flex flex-wrap items-center gap-2">
+            <lg-tag
+              severity="secondary"
+              [value]="r.kind === 'project' ? t('pages.moderation.kind.project') : t('pages.moderation.kind.component')"
+            />
+            <web-visibility-tag [visibility]="doc.visibility" />
+            @if (doc.hiddenBy) {
+            <lg-tag
+              severity="warn"
+              [value]="doc.hiddenBy === 'machine' ? t('pages.moderation.hiddenAutomatically') : t('pages.moderation.hiddenByModerator')"
+            />
+            }
+          </div>
+          <h2 class="mt-3 text-xl font-semibold break-words text-text-hover">
+            {{ doc.name }}
+          </h2>
+
+          <h3 class="mt-5 text-sm font-medium text-muted">
+            {{ t('pages.moderation.description') }}
+          </h3>
+          @if (doc.description) {
+          <p
+            class="mt-1.5 w-full border-l-2 border-border pl-4 text-sm break-words whitespace-pre-wrap text-text"
+            [textContent]="doc.description"
+          ></p>
+          } @else {
+          <p class="mt-1.5 text-sm text-muted">
+            {{ t('pages.moderation.noDescription') }}
+          </p>
+          }
+
+          <!-- A new tab, so the decision stays open beside it. -->
+          <a
+            class="mt-5 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+            target="_blank"
+            rel="noopener"
+            [href]="documentHref()"
+          >
+            <i class="ph ph-arrow-square-out" aria-hidden="true"></i>
+            {{ t('pages.moderation.openDocument') }}
+          </a>
+          @if (doc.hiddenBy) {
+          <p class="mt-1 text-xs text-muted">
+            {{ t('pages.moderation.openHiddenHint') }}
+          </p>
+          }
+        </div>
+      </div>
+      } @else {
+      <lg-message severity="info">
+        {{ t('pages.moderation.documentDeleted') }}
+      </lg-message>
+      }
+    </section>
+
+    <section class="mt-7 border-t border-border pt-7">
+      <h2 class="text-base font-semibold text-text-hover">
+        {{ r.source === 'reader' ? t('pages.moderation.explanationReader') :
+        t('pages.moderation.explanationMachine') }}
+      </h2>
+      <p
+        class="mt-2 border-l-2 border-border pl-4 text-sm break-words whitespace-pre-wrap text-text"
+        [textContent]="r.explanation"
+      ></p>
+      @if (r.contactEmail) {
+      <p class="mt-3 text-sm text-muted">
+        {{ t('pages.moderation.contact') }}
+        <span class="break-all text-text select-all">{{ r.contactEmail }}</span>
+      </p>
+      }
+    </section>
+
+    <section class="mt-7 border-t border-border pt-7">
+      <h2 class="text-base font-semibold text-text-hover">
+        {{ t('pages.moderation.actionHeading') }}
+      </h2>
+
+      @if (notice(); as message) {
+      <lg-message class="mt-3" severity="warn" role="alert">
+        {{ t(message) }}
+      </lg-message>
+      } @if (pending(); as action) {
+      <div class="mt-4 flex max-w-2xl flex-col items-start gap-4">
+        @if (field(); as f) {
+        <lg-form-field
+          #formField="lgFormField"
+          class="w-full"
+          required
+          [inputId]="f.id"
+          [label]="t(f.label)"
+          [hint]="f.hint"
+          [error]="draftMissing() ? t('forms.errors.required') : undefined"
+        >
+          <textarea
+            lgTextarea
+            class="w-full"
+            [id]="f.id"
+            [rows]="f.rows"
+            [attr.maxlength]="MAX_NOTE_LENGTH"
+            [invalid]="draftMissing()"
+            [attr.aria-describedby]="formField.describedBy()"
+            [ngModel]="f.value()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="f.value.set($event)"
+          ></textarea>
+        </lg-form-field>
+        } @else {
+        <p class="text-sm text-muted">{{ t('pages.moderation.unhideHint') }}</p>
+        }
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            lgButton
+            type="button"
+            data-moderation-confirm
+            [severity]="action === 'hide' ? 'danger' : undefined"
+            [loading]="submitting()"
+            (click)="confirm()"
+          >
+            {{ t(actionLabel(action)) }}
+          </button>
+          <button
+            lgButton
+            outlined
+            severity="secondary"
+            type="button"
+            [disabled]="submitting()"
+            (click)="cancel()"
+          >
+            {{ t('pages.moderation.cancel') }}
+          </button>
+        </div>
+      </div>
+      } @else {
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        @for (action of r.actions; track action) {
+        <button
+          lgButton
+          type="button"
+          [attr.data-moderation-action]="action"
+          [outlined]="action !== 'hide'"
+          [severity]="action === 'hide' ? 'danger' : 'secondary'"
+          (click)="choose(action)"
+        >
+          {{ t(actionLabel(action)) }}
+        </button>
+        }
+      </div>
+      }
+    </section>
+  </div>
+  } @else if (failure(); as message) {
+  <div class="page-wrap py-12">
+    <web-section-error
+      [heading]="t('pages.moderation.loadError')"
+      [message]="t(message)"
+      [retryLabel]="t('errors.retry')"
+      [retrying]="retrying()"
+      (retry)="retry()"
+    />
+  </div>
+  } @else {
+  <!-- The server's render, and the browser's until the report is read. -->
+  <section class="mx-auto w-full max-w-md px-4 py-10 sm:py-16">
+    <h1 class="text-2xl font-bold text-text-hover">
+      {{ t('pages.moderation.loading') }}
+    </h1>
+    <p class="mt-2 text-muted">{{ t('pages.moderation.loadingLead') }}</p>
+  </section>
+  }
+</ng-container>

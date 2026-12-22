@@ -74,6 +74,13 @@ export class MailCapture {
     return match[1];
   }
 
+  /** The report a report mail's button opens, from the link's path. */
+  reportIdIn(mail: CapturedMail = this.last()): string {
+    const match = /\/moderation\/([0-9a-f-]{36})/.exec(mail.text);
+    if (!match) throw new Error(`No moderation link in mail: ${mail.text}`);
+    return match[1];
+  }
+
   clear(): void {
     this.sent.length = 0;
   }

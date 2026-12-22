@@ -5,6 +5,7 @@ import { Rectangle } from 'pixi.js';
 
 import { ComponentSettingsComponent } from './component-settings.component';
 import { configureTestBed } from '../../../testing/configure-test-bed';
+import { Component } from '../../components/component';
 import { WorkModeService } from '../../work-mode/work-mode.service';
 import { BuiltInComponentType, Direction } from '@logigator/core';
 import { ProjectService } from '../../project/project.service';
@@ -13,6 +14,8 @@ import { Project } from '../../project/project';
 import { NumberOptionInputComponent } from '../../components/component-options/number/number-option-input.component';
 import { LgSelectButton } from '@logigator/ui';
 import { WorkMode } from '../../work-mode/work-mode.enum';
+import { textComponentConfig } from '../../components/component-types/text/text.config';
+import { TextAreaOptionInputComponent } from '../../components/component-options/text-area/text-area-option-input.component';
 import { makeAnd, makeGamepad } from '../../../testing/factories';
 import { NameMapOptionInputComponent } from '../../components/component-options/name-map/name-map-option-input.component';
 import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
@@ -62,6 +65,33 @@ describe('ComponentSettingsComponent', () => {
     expect(host.querySelector('app-text-input-option-input')).not.toBeNull();
     expect(host.querySelector('lg-select-button')).not.toBeNull();
     expect(host.querySelector('app-number-option-input')).toBeNull();
+  });
+
+  it('offers the text of a placed label, but not of one being placed', () => {
+    const textRow = () =>
+      fixture.debugElement.query(By.directive(TextAreaOptionInputComponent));
+    const workMode = TestBed.inject(WorkModeService);
+
+    workMode.setSelectedComponentType(BuiltInComponentType.TEXT);
+    fixture.detectChanges();
+    expect(
+      fixture.debugElement.query(By.directive(NumberOptionInputComponent))
+    ).not.toBeNull();
+    expect(textRow()).toBeNull();
+
+    const project = new Project();
+    const label = Component.deserialize(
+      { pos: [0, 0], options: { fontSize: 12, text: 'Carry' } },
+      textComponentConfig
+    );
+    project.addComponent(label);
+    TestBed.inject(ProjectService).setMainProject(project);
+    workMode.setMode(WorkMode.SELECT);
+    project.selectionManager.commit(new Rectangle(0, 0, 1, 1), WorkMode.SELECT);
+    fixture.detectChanges();
+    expect(textRow()).not.toBeNull();
+
+    project.destroy({ children: true });
   });
 
   it('commits a placed component option edit as an undoable, dirtying action', () => {

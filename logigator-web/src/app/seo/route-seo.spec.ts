@@ -133,9 +133,9 @@ describe('every page route', () => {
 
   it('names no trail on a page that cannot be one', () => {
     // The 404 is not a step towards anything, a token page would publish its
-    // token, and nothing under `my/` is reachable without a session. A
-    // document's own page is not on the list: it hangs under its listing in
-    // every state, which is where its reader came from.
+    // token, and nothing under `my/` or `moderation/` is reachable without a
+    // session. A document's own page is not on the list: it hangs under its
+    // listing in every state, which is where its reader came from.
     const noBreadcrumb = rendered
       .filter((page) => page.seo?.breadcrumb === false)
       .map((page) => page.path);
@@ -146,6 +146,7 @@ describe('every page route', () => {
         '/:lang/my/components',
         '/:lang/my/account',
         '/:lang/verify-email/:token',
+        '/:lang/moderation/:reportId',
         '/:lang/**'
       ])
     );

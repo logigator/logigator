@@ -88,7 +88,9 @@ runner the E2E harness and a release use), `db:renormalize` (re-normalize older-
 `--all` re-extracts every derived row), `db:seed-examples` (writes `logigator-api/examples/` into
 the seed account, idempotent; `--previews` re-uploads previews), `db:moderate` (lists open document
 reports, readers' and the text analysis worker's, `hide`/`unhide <kind> <link>`, `resolve
-<report-id>`; the only moderation surface, no admin role; hiding and unhiding mail the owner).
+<report-id>`; hiding and unhiding mail the owner). The other moderation surface is the site's
+`/:lang/moderation/:reportId`, which every report mail links to, for the accounts
+`MODERATOR_USER_IDS` names; both act through `ModerationService`.
 
 `@logigator/ui` has no build script; its ng-packagr target in `angular.json` must stay, because the
 unit-test builder reads its build options from it.
@@ -131,8 +133,8 @@ Angular 22, standalone + zoneless, PixiJS 8 canvas. Each `src/app/` layer has a 
 - `setStaticDIInjector()` lets model classes (`Component`, `Wire`) call `inject()`.
 - Circuit objects use **grid units as native `position`** (`Project._gridSpace` scale = gridSize);
   visual children in `Component._visualSpace` keep pixel geometry.
-- **pixi.js is patched** (`.yarn/patches/`) to skip culled render groups; `render-group-culling.spec.ts`
-  fails if an upgrade drops it. A bump means regenerating the patch and clearing `.angular/cache`.
+- **pixi.js is patched** (`.yarn/patches/`) to skip culled render groups and to recover a lost WebGL
+  context; `render-group-culling.spec.ts` fails if an upgrade drops it. A bump means regenerating the patch and clearing `.angular/cache`.
 - **One serialization everywhere** (API, browser storage, files): core's native versioned format.
   Older versions migrate on load; only the newest is saved. v0 (legacy `ProjectElement[]`) is
   read-only. `SerializedComponent`/`SerializedWire` are the undo/clipboard snapshot, not a format.
@@ -245,11 +247,15 @@ liveness probe; `GET /api/health/ready` checks Postgres and Redis. `src/` layers
 `community/`, `reports/` (error reports and document reports), `moderation/` (verdicts,
 `MachineModerationService`, the `db:moderate` service), `translation/` (detection and translation
 rules, machine texts), `text-analysis/` (the one OpenRouter call that detects, translates and
-moderates: client, prompt, worker), `common/`, plus `app.setup.ts` (shared by `main.ts`
-and the E2E harness).
+moderates: client, prompt, worker), `metrics/` (the one `Metrics` registry, the request counter
+hook, the database's totals, `/metrics` on `METRICS_PORT`), `logging/` (Nest's `Logger` through
+Fastify's pino), `common/`, plus `app.setup.ts` (shared by `main.ts` and the E2E harness).
 
 **Invariants:**
 
+- **Product activity is `logigator_http_requests_total` by route**: a feature gets no counter of
+  its own where its route already says it. Metric labels (API and site) are code-owned names only,
+  never ids, links, addresses, raw paths or client-supplied strings: series are kept forever.
 - **Every document write goes through `CircuitDocumentService.ingest`** (core's parser, strict).
   Counts, dependency edges and component ports are derived there, never taken from a client.
 - **A write that can grow an account's storage runs inside `StorageQuotaService.guard`**: it
@@ -265,7 +271,8 @@ and the E2E harness).
 - **A hidden document (`hidden_at`) is owner-only whatever its visibility**: `linkResolvesFor` and
   every listing predicate exclude it, its stars stop counting, the text analysis worker skips it, and
   dependents and clones keep its snapshot but not its master. The hidden state reaches its owner
-  alone (owned summaries, and `hidden` on their own detail read). `db:moderate` sets it, and so
+  alone (owned summaries, and `hidden` on their own detail read). `db:moderate` or a moderator on the
+  site sets it, and so
   does `MachineModerationService` for a severe verdict the model is certain of, only with
   `MODERATION_AUTO_HIDE` on; every machine hide has an open report and is mailed to
   `REPORT_MAIL_TO` and the owner. A text a moderator cleared (`moderated_digest`) gets no machine
@@ -292,6 +299,8 @@ and the E2E harness).
   only that dump. The API image's `postgresql-client-<major>` must match the compose `postgres`
   image's major.
 - `AuthGuard` is per-route, never global.
+- **`/api/moderation/*` is `AuthGuard` + `ModeratorGuard`**: an account `MODERATOR_USER_IDS`
+  names, signed in. It is the only role there is.
 - **Every anonymous route that mails an unproven address or the operator** (`register`,
   `password-reset`, document reports) calls `TurnstileService.verify` with its form's action
   before it writes, mails or spends a budget. Unset `TURNSTILE_SECRET_KEY` turns it off.

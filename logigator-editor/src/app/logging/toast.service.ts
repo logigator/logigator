@@ -46,9 +46,10 @@ export class ToastService {
   public errorWithAction(
     message: string,
     context: string,
-    action: ToastAction
+    action: ToastAction,
+    cause?: unknown
   ): void {
-    this.reportError(message, context);
+    this.reportError(message, context, cause);
     this.messageService.add({
       severity: 'danger',
       summary: this.translation.translate('logging.error'),
@@ -104,6 +105,22 @@ export class ToastService {
       summary: this.translation.translate('logging.info'),
       detail: message,
       life: 5000
+    });
+  }
+
+  /** A hint offering a one-click follow-up; it stays, as every offer does. */
+  public infoWithAction(
+    message: string,
+    context: string,
+    action: ToastAction
+  ): void {
+    this.logging.info(message, context);
+    this.messageService.add({
+      severity: 'info',
+      summary: this.translation.translate('logging.info'),
+      detail: message,
+      life: 0,
+      action
     });
   }
 

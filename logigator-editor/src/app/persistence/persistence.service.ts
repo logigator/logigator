@@ -4,12 +4,17 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { TranslationService } from '../translation/translation.service';
 import { TranslationKey } from '../translation/translation-key.model';
 import { CircuitFileService } from './file/circuit-file.service';
+import { fileKind } from './file/file-kind';
+import { ImportError, toImportError } from './file/import-error';
 import { BrowserProjectStore } from './browser/browser-project.store';
 import {
   BrowserComponentSummary,
   BrowserProjectSummary
 } from './browser/browser-project.types';
-import { ProjectMetadataStore } from './project-metadata.store';
+import {
+  type ProjectMetadata,
+  ProjectMetadataStore
+} from './project-metadata.store';
 import { ProjectService } from '../project/project.service';
 import { ToastService } from '../logging/toast.service';
 import { LoggingService } from '../logging/logging.service';
@@ -20,13 +25,14 @@ import {
   type ProjectPage
 } from '@logigator/contract';
 import type { LgDocumentKind } from '@logigator/ui';
-import { CustomComponentRegistry } from '../components/custom/custom-component-registry.service';
-import { DefinitionBinding } from '../custom-component/definition-binding';
+import { DefinitionBindingService } from '../custom-component/definition-binding.service';
 import { buildProject } from './circuit-builder';
 import {
   AuthRequiredError,
   ForeignDocumentError,
-  formatHttpError
+  formatHttpError,
+  LocalSaveError,
+  MissingRecordError
 } from './persistence-errors';
 import { CloudSessionService } from '../user/cloud-session.service';
 import { ServerPersistenceGateway } from './server/server-persistence.gateway';
@@ -69,11 +75,13 @@ export interface LoadAttemptOptions {
   deferNotFound?: boolean;
 }
 
+type DecodedCircuit = ReturnType<CircuitFileService['fromJson']>;
+
 @Injectable({ providedIn: 'root' })
 export class PersistenceService {
   private readonly circuitFile = inject(CircuitFileService);
   private readonly browserStore = inject(BrowserProjectStore);
-  private readonly registry = inject(CustomComponentRegistry);
+  private readonly bindings = inject(DefinitionBindingService);
   private readonly metadataStore = inject(ProjectMetadataStore);
   private readonly projectService = inject(ProjectService);
   private readonly toast = inject(ToastService);
@@ -88,12 +96,6 @@ export class PersistenceService {
 
   private _mainLoadToken = 0;
   private readonly _saveInFlight = new WeakMap<Project, Promise<void>>();
-  // Bindings for component editors opened as main; tab-opened editors track
-  // their own in CustomComponentService. Disposed with the main slot.
-  private readonly _componentBindings = new WeakMap<
-    Project,
-    DefinitionBinding
-  >();
 
   // -- Public API ----------------------------------------------------------
 
@@ -106,8 +108,14 @@ export class PersistenceService {
    * never a save target, only an export. A fresh `'browser'` project with no id
    * is promoted into storage here (id generated, URL becomes `/local/:id`).
    * No-op for non-dirty projects and for read-only shares.
+   *
+   * `overwrite` saves a cloud document on top of whatever version the server
+   * holds by now instead of the one this editor read.
    */
-  async saveProject(project: Project): Promise<void> {
+  async saveProject(
+    project: Project,
+    opts?: { overwrite?: boolean }
+  ): Promise<void> {
     const existing = this._saveInFlight.get(project);
     if (existing) return existing;
 
@@ -117,20 +125,20 @@ export class PersistenceService {
     if (!metadata) return;
 
     if (metadata.source === 'server') {
-      this._assertCloudSavable(project, metadata.name);
+      this.assertCloudSavable(project, metadata.name);
     }
 
     let work: Promise<void> | undefined;
     if (metadata.type === 'comp') {
       if (metadata.source === 'server') {
-        work = this.server.saveComponent(project);
+        work = this.server.saveComponent(project, opts);
       } else if (metadata.source === 'browser') {
-        work = this.browser.saveComponent(project);
+        work = this._saveLocally(project, 'comp');
       }
     } else if (metadata.source === 'server') {
-      work = this.server.saveProject(project);
+      work = this.server.saveProject(project, opts);
     } else if (metadata.source === 'browser') {
-      work = this.browser.saveProject(project);
+      work = this._saveLocally(project, 'project');
     }
     // Shares (and any unknown source) are read-only: nothing to save.
     if (!work) return;
@@ -246,7 +254,7 @@ export class PersistenceService {
    */
   async saveDraftAsLocal(project: Project, name: string): Promise<void> {
     this.metadataStore.update(project, { name });
-    await this.browser.saveProject(project);
+    await this._saveLocally(project, 'project');
     this.analytics.capture(AnalyticsEvent.ProjectSaved, {
       source: 'browser',
       type: this.metadataStore.getMetadata(project)?.type ?? 'project'
@@ -332,10 +340,19 @@ export class PersistenceService {
   async importProjectFromFile(data: ArrayBuffer): Promise<Project> {
     const bytes = new Uint8Array(data);
     const isLgix = hasLgixMagic(bytes);
-    const json = isLgix
-      ? await decodeLgix(bytes)
-      : new TextDecoder().decode(bytes);
-    const project = await this.importProjectFromJson(json);
+    const text = isLgix ? null : new TextDecoder().decode(bytes);
+    let circuit: DecodedCircuit;
+    try {
+      circuit = this.circuitFile.fromJson(text ?? (await decodeLgix(bytes)));
+    } catch (err) {
+      const error = toImportError(err, text);
+      this.analytics.capture(AnalyticsEvent.ProjectImportFailed, {
+        reason: error instanceof ImportError ? error.failure : 'unexpected',
+        fileKind: fileKind(bytes)
+      });
+      throw error;
+    }
+    const project = await this.importCircuit(circuit);
     this.analytics.capture(AnalyticsEvent.ProjectImported, {
       format: isLgix ? 'lgix' : 'json'
     });
@@ -349,8 +366,16 @@ export class PersistenceService {
    * types are dropped with a warning.
    */
   async importProjectFromJson(content: string): Promise<Project> {
-    const { name, attribution, components, wires, skippedCustom } =
-      this.circuitFile.fromJson(content);
+    return this.importCircuit(this.circuitFile.fromJson(content));
+  }
+
+  private async importCircuit({
+    name,
+    attribution,
+    components,
+    wires,
+    skippedCustom
+  }: DecodedCircuit): Promise<Project> {
     warnSkippedCustoms(
       this.toast,
       this.translation,
@@ -394,7 +419,10 @@ export class PersistenceService {
       name,
       content: this.circuitFile.toJson(project, name, attribution)
     });
-    this.metadataStore.updateId(project, record.id);
+    this.metadataStore.update(project, {
+      id: record.id,
+      storedAt: record.lastEdited
+    });
 
     this._replaceMainProject(project);
     this.location.go(`/local/${record.id}`);
@@ -454,7 +482,11 @@ export class PersistenceService {
         return { loaded: false, error: e };
       }
       this.toast.error(
-        this.translation.translate(opts.failureMessageKey),
+        this.translation.translate(
+          e instanceof MissingRecordError
+            ? 'persistence.localProjectMissing'
+            : opts.failureMessageKey
+        ),
         'PersistenceService',
         `${opts.failureDetail}: ${formatHttpError(e)}`
       );
@@ -589,10 +621,7 @@ export class PersistenceService {
       projectOf: ({ project }) => project,
       onLoaded: ({ project, masterTypeId }) => {
         this._replaceMainProject(project);
-        this._componentBindings.set(
-          project,
-          new DefinitionBinding(project, masterTypeId, this.registry)
-        );
+        this.bindings.bind(project, masterTypeId);
         this.logging.info(
           `Loaded component ${uuid} (server)`,
           'PersistenceService'
@@ -629,14 +658,87 @@ export class PersistenceService {
     });
   }
 
+  /**
+   * Puts a project restored from a recovery copy into the main slot, with
+   * unsaved changes. A component editor brings its master's type id.
+   */
+  openRestoredAsMain(
+    project: Project,
+    metadata: ProjectMetadata,
+    masterTypeId?: number
+  ): void {
+    // A document still loading would replace this one when it arrives.
+    this._mainLoadToken++;
+    this.metadataStore.register(project, metadata);
+    this.metadataStore.markDirty(project);
+    this._replaceMainProject(project);
+    if (masterTypeId !== undefined) this.bindings.bind(project, masterTypeId);
+    const path = !metadata.id
+      ? '/'
+      : metadata.type === 'comp'
+        ? `/component/${metadata.id}`
+        : metadata.source === 'server'
+          ? `/project/${metadata.id}`
+          : `/local/${metadata.id}`;
+    if (!this.location.isCurrentPathEqualTo(path)) this.location.go(path);
+    this.wireRepair.offerRepairOnLoad(project);
+  }
+
   // -- Private helpers -----------------------------------------------------
+
+  /**
+   * Writes to the browser store. A failure offers the circuit as a file, since
+   * the store may stay broken, and throws a marker the save flows read as
+   * already surfaced.
+   */
+  private async _saveLocally(
+    project: Project,
+    type: ProjectMetadata['type']
+  ): Promise<void> {
+    try {
+      await (type === 'comp'
+        ? this.browser.saveComponent(project)
+        : this.browser.saveProject(project));
+    } catch (err) {
+      this.toast.errorWithAction(
+        this.translation.translate(
+          type === 'comp'
+            ? 'persistence.localComponentSaveFailed'
+            : 'persistence.localSaveFailed'
+        ),
+        'PersistenceService',
+        {
+          label: this.translation.translate('persistence.exportAsFile'),
+          handler: () => void this._exportAfterFailedSave(project)
+        },
+        err
+      );
+      throw new LocalSaveError(err);
+    }
+  }
+
+  private async _exportAfterFailedSave(project: Project): Promise<void> {
+    try {
+      // The toast outlives a project the user closes in the meantime.
+      if (!this.metadataStore.getMetadata(project)) {
+        throw new Error('The project is no longer open');
+      }
+      await this.exportProjectToFile(project);
+    } catch (err) {
+      this.toast.error(
+        this.translation.translate('persistence.exportFailed'),
+        'PersistenceService',
+        err
+      );
+    }
+  }
 
   /**
    * Rejects a cloud save that cannot land in the right account: signed out, or
    * a document loaded under a different user. The single choke point, so it
    * toasts and throws a marker error the save flows read as already surfaced.
    */
-  private _assertCloudSavable(project: Project, name: string): void {
+  assertCloudSavable(project: Project, name: string): void {
     const verdict = this.cloudSession.verdict(project);
     if (verdict === 'ok') return;
     if (verdict === 'logged-out') {
@@ -675,8 +777,7 @@ export class PersistenceService {
   }
 
   private _disposeProject(project: Project): void {
-    this._componentBindings.get(project)?.dispose();
-    this._componentBindings.delete(project);
+    this.bindings.release(project);
     this.metadataStore.remove(project);
     project.destroy();
   }

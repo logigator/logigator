@@ -1,5 +1,6 @@
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import type { CommunityOrder } from '../../api/services/community-api.service';
+import { pageIndex, searchText } from '../../listings/listing-params';
 
 /** How many rows a browse page draws. Divisible by 2, 3 and 4, so the grid
  * fills whole rows at every breakpoint. */
@@ -43,7 +44,7 @@ export function listingQuery(route: ActivatedRouteSnapshot): ListingQuery {
 
   return {
     page: pageIndex(params.get('page')),
-    search: (params.get('search') ?? '').trim(),
+    search: searchText(params.get('search')),
     orderBy: isCommunityOrder(orderBy) ? orderBy : DEFAULT_ORDER
   };
 }
@@ -54,7 +55,7 @@ export function listingQuery(route: ActivatedRouteSnapshot): ListingQuery {
  * everywhere else, and a search folds the whole result into the plain listing.
  */
 export function listingCanonicalQuery(query: URLSearchParams): string {
-  if (query.get('search')?.trim()) {
+  if (searchText(query.get('search'))) {
     return '';
   }
   const { page } = listingParams({ page: pageIndex(query.get('page')) });
@@ -92,15 +93,6 @@ export function lastPageUrl(
   tree.queryParams = { ...tree.queryParams, page };
   if (!page) delete tree.queryParams['page'];
   return tree;
-}
-
-/**
- * One-based in the URL, zero-based in the API: a first page called `0` is not
- * something to explain to whoever reads the address bar.
- */
-function pageIndex(value: string | null): number {
-  const page = Number.parseInt(value ?? '', 10);
-  return Number.isFinite(page) && page > 1 ? page - 1 : 0;
 }
 
 /**

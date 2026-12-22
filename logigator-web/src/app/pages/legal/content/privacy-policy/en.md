@@ -1,4 +1,4 @@
-Last updated: 1 November 2026
+Last updated: 21 December 2026
 
 This policy describes which personal data Logigator processes, for what purpose, on which legal basis and for how long. It applies to the website and the editor at logigator.com. The German version is binding; the English, French and Spanish versions are translations.
 
@@ -106,7 +106,7 @@ The legal basis is your consent (Art. 6(1)(a) GDPR, § 165(3) of the Austrian Te
 
 ## Bug reports
 
-You can report a bug from the editor. A report is only sent when you click "Send report". It contains your description, the error message with technical details, information about your browser, operating system, graphics and screen, the address you were on, the editor's recent log lines, the open project and, if you are signed in, the ID of your account.
+You can report a bug from the editor. A report is only sent when you click "Send report". It contains your description, your email address if you enter one so that we can answer you, the error message with technical details, information about your browser, operating system, graphics and screen, the address you were on, the editor's recent log lines, the open project and, if you are signed in, the ID of your account.
 
 The report is delivered to us by email and noted in the server log. We delete it once the bug is fixed, and after six months at the latest.
 

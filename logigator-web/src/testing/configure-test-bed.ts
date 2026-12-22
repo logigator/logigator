@@ -36,6 +36,10 @@ class AnonymousSessionService {
   public signedIn(user: UserResponse): void {
     this._user.set(user);
   }
+
+  public signedOut(): void {
+    this._user.set(null);
+  }
 }
 
 /**

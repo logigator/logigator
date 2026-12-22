@@ -163,9 +163,10 @@ Projects plus an active one, and the [tab bar](ui.md) switches between them.
 
 ### `DefinitionBinding` — keep a master's summary current
 
-One binding per open component editor. Every plug change — add, remove, label,
-reorder — flows through `ActionManager`, so one coalesced `actionChange$`
-listener covers them all. Each change re-derives the summary
+One binding per open component editor, held by `DefinitionBindingService`. Every
+plug change — add, remove, label, reorder — flows through `ActionManager`, so
+one coalesced `actionChange$` listener covers them all. Each change re-derives
+the summary
 (`updateDefinition`), materialises the master's circuit (`setMasterCircuit`, so
 snapshots capture current contents) and recomputes its direct library
 dependencies from its placed snapshots' `source.id`.

@@ -6,13 +6,14 @@ import { WorkModeService } from '../../work-mode/work-mode.service';
 import { WorkMode } from '../../work-mode/work-mode.enum';
 import { SelectionInspectorService } from '../../project/selection-inspector.service';
 import { ProjectService } from '../../project/project.service';
-import { LgCard, LgMarkdown } from '@logigator/ui';
+import { LgCard } from '@logigator/ui';
 import {
   LocalizableText,
   resolveLocalizableText
 } from '../../components/component-config.model';
 import { TranslationService } from '../../translation/translation.service';
 import { ChangeOptionAction } from '../../actions/actions/change-option.action';
+import { textComponentConfig } from '../../components/component-types/text/text.config';
 import { CUSTOM_TYPE_ID_BASE, Direction } from '@logigator/core';
 import { normalizeRotationSteps } from '../../utils/rotation';
 import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
@@ -20,6 +21,7 @@ import {
   SourceIndicatorComponent,
   SourceIndicatorState
 } from '../source-indicator/source-indicator.component';
+import { ComponentDescriptionComponent } from './component-description.component';
 import { DocumentationService } from '../../documentation/documentation.service';
 import { componentDocs } from '../../documentation/component-docs';
 import { DocsTarget } from '../../documentation/docs-target';
@@ -40,10 +42,10 @@ let nextDirectionInputId = 0;
     NgComponentOutlet,
     FormsModule,
     LgCard,
-    LgMarkdown,
     LgSelectButton,
     LgTooltip,
-    SourceIndicatorComponent
+    SourceIndicatorComponent,
+    ComponentDescriptionComponent
   ],
   templateUrl: './component-settings.component.html',
   // Clamped so a long unbreakable description word can't inflate the card's
@@ -130,7 +132,10 @@ export class ComponentSettingsComponent {
   });
 
   // Inspector-hidden options (a plug's system-managed `index`, say) still
-  // round-trip through the wire format but never reach the form. Each row's
+  // round-trip through the wire format but never reach the form. Neither does
+  // the text of a label being placed: the config's own option is the default of
+  // every later label, and `PlacedTextEditorComponent` asks for each label's
+  // text. A placed label holds a clone, which stays editable. Each row's
   // `commit` is bound to the option's key, so a renderer reports an edit
   // without knowing how it applies.
   protected readonly options = computed(() => {
@@ -138,7 +143,10 @@ export class ComponentSettingsComponent {
     if (!settings) return [];
 
     return Object.entries(settings.options)
-      .filter(([, option]) => !option.inspectorHidden)
+      .filter(
+        ([, option]) =>
+          !option.inspectorHidden && option !== textComponentConfig.options.text
+      )
       .map(([key, option]) => ({
         key,
         option,

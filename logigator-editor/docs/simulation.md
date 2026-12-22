@@ -407,7 +407,9 @@ worker's `ok` and rejects on the correlated `error`, while `_post()` is
 fire-and-forget. An `error` under a `submitInput`'s id is a refused input (see
 Input frames), logged and reported and nothing more. Any other uncorrelated
 `error`, an unreadable message or a `worker.onerror` is fatal — `_fail()`
-rejects everything pending and calls the session's `onError` hook.
+rejects everything pending and calls the session's `onError` hook. An error
+event without a message before `ready` means the worker's script did not load;
+the worker is spawned once more before that counts as fatal.
 
 Fire-and-forget messages are **dropped until the session is ready** — the window
 between spawning the worker and its `init` ack, in which the worker holds no
@@ -522,7 +524,8 @@ inactive ──enter()──► starting ──worker ready──► ready ⇄ r
 ```
 
 `enter()` switches to the main project (simulation never runs a
-custom-component tab), compiles it, then builds the applier, subscribes to
+custom-component tab), drops any open gesture and the selection with its
+provisional scissor cut, compiles the board, then builds the applier, subscribes to
 `project.userInput$`, flips the work mode to `SIMULATION` and boots the worker
 session. It resolves with the diagnostics that blocked entry — empty on success,
 toasted by `enter()` itself, read by the automation API. A worker that fails to

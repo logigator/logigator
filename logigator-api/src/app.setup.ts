@@ -1,9 +1,10 @@
 import fastifyCompress from '@fastify/compress';
 import fastifyMultipart from '@fastify/multipart';
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import type { FastifyServerOptions } from 'fastify';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { Env } from './config/env';
+import { registerHttpMetrics } from './metrics/http-metrics';
 import { registerCspReportRoute } from './reports/csp-report.route';
 import { registerSessionPlugins } from './session/session.plugin';
 
@@ -17,14 +18,33 @@ import { registerSessionPlugins } from './session/session.plugin';
  *
  * Every log line of a request carries its `reqId`: Cloudflare's `Cf-Ray` for
  * the request when the edge sent one, which names the same request in
- * Cloudflare's own logs, and a random UUID otherwise. Fastify's default is a
- * counter that starts over with every process.
+ * Cloudflare's own logs, and 12 random characters otherwise. Fastify's default
+ * is a counter that starts over with every process.
  */
 export function apiServerOptions(env: Env): FastifyServerOptions {
   return {
-    logger: { level: env.LOG_LEVEL },
+    logger: {
+      level: env.LOG_LEVEL,
+      // The level's name rather than pino's number, as every other service
+      // in the log store writes it.
+      formatters: {
+        level: (label) => ({ level: label }),
+        // Fastify's request lines time to the nanosecond; a hundredth of a
+        // millisecond is plenty.
+        log: (fields) =>
+          typeof fields['responseTime'] === 'number'
+            ? {
+                ...fields,
+                responseTime: Math.round(fields['responseTime'] * 100) / 100
+              }
+            : fields
+      },
+      // No `pid` or `hostname`: always 1 and the container's id, which the log
+      // store already names every line by.
+      base: undefined
+    },
     requestIdHeader: 'cf-ray',
-    genReqId: () => randomUUID(),
+    genReqId: () => randomBytes(9).toString('base64url'),
     trustProxy: env.TRUST_PROXY,
     bodyLimit: env.REQUEST_MAX_BYTES
   };
@@ -38,6 +58,8 @@ export async function configureApiApp(
   app: NestFastifyApplication,
   env: Env
 ): Promise<void> {
+  // First, so the hooks reach every route registered after them.
+  registerHttpMetrics(app);
   await app.register(fastifyMultipart, {
     // Two files per request: a preview upload carries the light and the dark
     // render together.

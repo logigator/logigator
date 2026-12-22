@@ -11,6 +11,7 @@ import { LoggingService } from '../../logging/logging.service';
 import { Project } from '../../project/project';
 import {
   isApiError,
+  type ComponentResponse,
   type DocumentVisibility,
   type ProjectPage,
   type ProjectSummary
@@ -25,12 +26,17 @@ import { CustomComponentRegistry } from '../../components/custom/custom-componen
 import { ComponentProviderService } from '../../components/component-provider.service';
 import { buildProject, instantiateBody } from '../circuit-builder';
 import { warnSkippedCustoms } from '../load-warnings';
-import { AuthRequiredError, formatHttpError } from '../persistence-errors';
+import {
+  AuthRequiredError,
+  formatHttpError,
+  markSaveErrorReported
+} from '../persistence-errors';
 import {
   BoardSnapshotService,
   PREVIEW_SIZE
 } from '../../rendering/board-snapshot.service';
 import { WebpSupportService } from '../../rendering/webp-support.service';
+import { LOGIN_URL } from '../../user/login-url';
 import { UserService } from '../../user/user.service';
 import { whenIdle } from '../../utils/scheduling';
 
@@ -152,6 +158,23 @@ export class ServerPersistenceGateway {
     this._healPreview('project', uuid, project);
 
     return project;
+  }
+
+  /**
+   * Whether the server has definitely no such document. Any other failure,
+   * being offline above all, says nothing about it and answers `false`.
+   */
+  async isDeleted(kind: 'project' | 'comp', uuid: string): Promise<boolean> {
+    try {
+      await firstValueFrom<unknown>(
+        kind === 'project'
+          ? this.projectApi.open(uuid)
+          : this.componentApi.open(uuid)
+      );
+      return false;
+    } catch (err) {
+      return isApiError(err, 'not_found');
+    }
   }
 
   /**
@@ -280,13 +303,19 @@ export class ServerPersistenceGateway {
   /**
    * Name, symbol and description travel in placed snapshots, so the server
    * bumps `version` and re-stamps the edit time; both are emitted for the
-   * registry to mirror, which is what offers older instances an update.
+   * registry to mirror, which is what offers older instances an update. The
+   * cached circuit goes, as an editor opened from it would present the version
+   * it was fetched at.
    */
   updateComponentDetails(
     uuid: string,
     details: CustomComponentDetails
   ): Observable<{ version?: number; lastEdited?: number }> {
     return this.componentApi.update(uuid, details).pipe(
+      tap((summary) => {
+        this._masterCircuitCache.delete(uuid);
+        this._syncOpenDetails(uuid, details.name, summary.version);
+      }),
       map((summary) => ({
         version: summary.version,
         lastEdited: isoToEpoch(summary.lastEditedAt)
@@ -294,26 +323,28 @@ export class ServerPersistenceGateway {
     );
   }
 
-  /**
-   * A rename is content the server stamps, so it bumps `version`; an open
-   * project's metadata is synced so the next save presents the new one.
-   */
+  /** A rename is content the server stamps, so it bumps `version`. */
   renameProject(uuid: string, name: string): Observable<void> {
     return this.projectApi.update(uuid, { name }).pipe(
-      tap((summary) => {
-        const handle = this.metadataStore.getHandleById(uuid);
-        if (
-          handle?.metadata.source === 'server' &&
-          handle.metadata.type === 'project'
-        ) {
-          this.metadataStore.update(handle.project, {
-            name,
-            version: summary.version
-          });
-        }
-      }),
+      tap((summary) => this._syncOpenDetails(uuid, name, summary.version)),
       map(() => undefined)
     );
+  }
+
+  /**
+   * Mirrors a details edit into the open editors of the document, so their next
+   * save presents the version it produced. Only the bump of this one edit is
+   * adopted: a larger step means somebody else saved in between, and taking it
+   * over would let the next save overwrite their circuit unnoticed.
+   */
+  private _syncOpenDetails(uuid: string, name: string, version: number): void {
+    for (const { project, metadata } of this.metadataStore.getAllHandles()) {
+      if (metadata.source !== 'server' || metadata.id !== uuid) continue;
+      this.metadataStore.update(
+        project,
+        version === (metadata.version ?? 0) + 1 ? { name, version } : { name }
+      );
+    }
   }
 
   /**
@@ -372,10 +403,13 @@ export class ServerPersistenceGateway {
       // Cloning writes into an account, so it is the one half of sharing that
       // needs a session.
       if (isApiError(err, 'unauthorized')) {
-        this.toast.error(
+        this.toast.infoWithAction(
           this.translation.translate('persistence.shareAuthRequired'),
           'ServerPersistenceGateway',
-          `Cannot clone share ${linkId}: user not authenticated`
+          {
+            label: this.translation.translate('persistence.shareSignIn'),
+            handler: () => window.open(LOGIN_URL, '_blank', 'noopener')
+          }
         );
         throw new AuthRequiredError();
       }
@@ -487,8 +521,10 @@ export class ServerPersistenceGateway {
     );
     const project = buildProject(components, wires);
 
+    const knownTypeId = this.registry.masterTypeIdForId(uuid);
+    if (knownTypeId !== undefined) this._syncMaster(knownTypeId, detail);
     const masterTypeId =
-      this.registry.masterTypeIdForId(uuid) ??
+      knownTypeId ??
       this.registry.createMaster(
         {
           id: uuid,
@@ -518,6 +554,38 @@ export class ServerPersistenceGateway {
     this._healPreview('comp', uuid, project);
 
     return { project, masterTypeId };
+  }
+
+  /** Brings a registered master, circuit included, up to the server's state. */
+  async refreshMaster(uuid: string): Promise<void> {
+    const masterTypeId = this.registry.masterTypeIdForId(uuid);
+    if (masterTypeId === undefined) return;
+    const detail = await firstValueFrom(this.componentApi.open(uuid));
+    this._syncMaster(masterTypeId, detail);
+    const { body } = this._cacheMasterCircuit(detail);
+    this.registry.setMasterCircuit(masterTypeId, body);
+  }
+
+  /** Everything a read says about a master except its circuit. */
+  private _syncMaster(masterTypeId: number, detail: ComponentResponse): void {
+    this._masterCircuitCache.delete(detail.id);
+    this.registry.updateDefinition(masterTypeId, {
+      name: detail.name,
+      symbol: detail.symbol,
+      description: detail.description,
+      numInputs: detail.numInputs,
+      numOutputs: detail.numOutputs,
+      labels: detail.labels
+    });
+    this.registry.setMasterShareInfo(masterTypeId, {
+      link: detail.link,
+      visibility: detail.visibility
+    });
+    this.registry.setMasterVersion(masterTypeId, detail.version);
+    this.registry.setMasterLastEdited(
+      masterTypeId,
+      isoToEpoch(detail.lastEditedAt)
+    );
   }
 
   /**
@@ -598,13 +666,39 @@ export class ServerPersistenceGateway {
   ): Promise<{ body: SerializedCircuitBody; version: number }> {
     const cached = this._masterCircuitCache.get(uuid);
     if (cached) return cached;
-    const detail = await firstValueFrom(this.componentApi.open(uuid));
+    return this._cacheMasterCircuit(
+      await firstValueFrom(this.componentApi.open(uuid))
+    );
+  }
+
+  private _cacheMasterCircuit(detail: ComponentResponse): {
+    body: SerializedCircuitBody;
+    version: number;
+  } {
     const entry = {
       body: this.circuitFile.decodeToBodyFromData(detail.document),
       version: detail.version
     };
-    this._masterCircuitCache.set(uuid, entry);
+    this._masterCircuitCache.set(detail.id, entry);
     return entry;
+  }
+
+  /**
+   * What a master uploaded by another tab needs to become a server master
+   * here. Its circuit stays cached for the edit-open that follows.
+   */
+  async readMasterIdentity(uuid: string): Promise<{
+    version: number;
+    link?: string;
+    visibility: DocumentVisibility;
+  }> {
+    const detail = await firstValueFrom(this.componentApi.open(uuid));
+    this._cacheMasterCircuit(detail);
+    return {
+      version: detail.version,
+      link: detail.link,
+      visibility: detail.visibility
+    };
   }
 
   /**
@@ -651,21 +745,28 @@ export class ServerPersistenceGateway {
     this._masterCircuitCache.clear();
   }
 
-  async saveProject(project: Project): Promise<void> {
+  /**
+   * `overwrite` presents the version the server holds now. The write is guarded
+   * all the same, so a save landing in between is a conflict again.
+   */
+  async saveProject(
+    project: Project,
+    opts?: { overwrite?: boolean }
+  ): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project)!;
     await this.metadataStore.withDirtyGuard(project, async () => {
       const { file } = this.circuitFile.toDocument(project, metadata.name);
 
       try {
+        const version = opts?.overwrite
+          ? (await firstValueFrom(this.projectApi.open(metadata.id))).version
+          : (metadata.version ?? 1);
         const summary = await firstValueFrom(
-          this.projectApi.save(metadata.id, {
-            document: file,
-            version: metadata.version ?? 1
-          })
+          this.projectApi.save(metadata.id, { document: file, version })
         );
         this.metadataStore.updateVersion(project, summary.version);
       } catch (err) {
-        this._reportSaveError(err, 'project');
+        this.reportSaveError(err, 'project');
         throw err;
       }
     });
@@ -683,8 +784,12 @@ export class ServerPersistenceGateway {
    * component's ports *are*, so a client asserting them could only disagree
    * with the circuit it sent. Placed instances are frozen snapshots and do not
    * change; this affects future placements and explicit per-instance updates.
+   * `overwrite` is {@link saveProject}'s.
    */
-  async saveComponent(project: Project): Promise<void> {
+  async saveComponent(
+    project: Project,
+    opts?: { overwrite?: boolean }
+  ): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project)!;
     const masterTypeId = this.registry.masterTypeIdForId(metadata.id);
 
@@ -692,11 +797,11 @@ export class ServerPersistenceGateway {
       const { file } = this.circuitFile.toDocument(project, metadata.name);
 
       try {
+        const version = opts?.overwrite
+          ? (await firstValueFrom(this.componentApi.open(metadata.id))).version
+          : (metadata.version ?? 1);
         const summary = await firstValueFrom(
-          this.componentApi.save(metadata.id, {
-            document: file,
-            version: metadata.version ?? 1
-          })
+          this.componentApi.save(metadata.id, { document: file, version })
         );
 
         // The next placement or edit-open must re-fetch the saved circuit
@@ -713,7 +818,7 @@ export class ServerPersistenceGateway {
           );
         }
       } catch (err) {
-        this._reportSaveError(err, 'comp');
+        this.reportSaveError(err, 'comp');
         throw err;
       }
     });
@@ -738,18 +843,17 @@ export class ServerPersistenceGateway {
    *
    * `storage_full` is a save that would take the account past its quota. A
    * project can still be kept as a file, so its message points there.
+   *
+   * `version_conflict` is a question for the user rather than a failure to
+   * report, and is left to whoever asked for the save.
    */
-  private _reportSaveError(err: unknown, kind: 'project' | 'comp'): void {
+  reportSaveError(err: unknown, kind: 'project' | 'comp'): void {
+    if (isApiError(err, 'version_conflict')) return;
+    markSaveErrorReported(err);
     if (isApiError(err, 'unauthorized')) {
       this.userService.sessionExpired();
       this.toast.error(
         this.translation.translate('session.saveLoggedOut'),
-        'ServerPersistenceGateway',
-        err
-      );
-    } else if (isApiError(err, 'version_conflict')) {
-      this.toast.error(
-        this.translation.translate('persistence.versionMismatch'),
         'ServerPersistenceGateway',
         err
       );

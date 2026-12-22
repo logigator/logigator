@@ -6,8 +6,8 @@ When the window is 1024 px wide or narrower, the editor switches to a touch layo
 
 ## Where things are {#where-things-are}
 
-- At the top left, your avatar opens the Account drawer with theme, language, the editor settings, and signing in or out.
-- Tapping the project name opens the project menu: New Project, New Component, Open, Upload to cloud or Share, Export to file, Generate image, Repair Wires and the Help entries.
+- At the top left, your avatar opens the Account drawer with theme, language, and signing in or out.
+- Tapping the project name opens the project menu: New Project, New Component, Open, Upload to cloud or Share, Export to file, Generate image, Repair Wires, Editor Settings and the Help entries.
 - Undo, redo, save and start simulation are buttons at the top right.
 - A pill in the top-right corner shows the hint for the active tool and the grid position.
 - The bar at the bottom holds the five tools and a + button that opens the Components sheet. While you edit a custom component, a Ports button is added.

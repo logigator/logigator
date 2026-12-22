@@ -1,4 +1,5 @@
 import { ActivatedRouteSnapshot } from '@angular/router';
+import { pageIndex, searchText } from '../../listings/listing-params';
 
 /** How many rows a shelf draws. Divisible by 2, 3 and 4, so the grid fills
  * whole rows at every breakpoint — the browse listings' own size. */
@@ -20,13 +21,10 @@ export interface MyListingQuery {
  * typed by whoever pasted it. */
 export function myListingQuery(route: ActivatedRouteSnapshot): MyListingQuery {
   const params = route.queryParamMap;
-  const page = Number.parseInt(params.get('page') ?? '', 10);
 
   return {
-    // One-based in the URL, zero-based in the API: a first page called `0` is
-    // not something to explain to whoever reads the address bar.
-    page: Number.isFinite(page) && page > 1 ? page - 1 : 0,
-    search: (params.get('search') ?? '').trim()
+    page: pageIndex(params.get('page')),
+    search: searchText(params.get('search'))
   };
 }
 

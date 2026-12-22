@@ -5,6 +5,103 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+### ✨ Hinzugefügt
+
+- Wurde ein Cloud-Projekt oder eine Cloud-Komponente in einem anderen Tab oder auf
+  einem anderen Gerät geändert, kannst du beim Speichern jetzt deine Version als
+  Kopie behalten, neu laden oder überschreiben.
+- Hilfe → Tutorial starten startet das Tutorial, wann immer du möchtest, auf dem
+  Handy im Projektmenü. „Tipps erneut anzeigen“ holt jetzt nur noch die Tipps zurück.
+- Wenn du zum ersten Mal eine Negationsblase an einen Anschluss setzt, erklärt ein
+  Tipp, was sie bewirkt.
+- Tippst du mit dem Leitungswerkzeug auf einen Anschluss einer benutzerdefinierten
+  Komponente, erfährst du jetzt, dass er keine Negationsblase haben kann.
+- **Ungespeicherte Schaltungen wiederherstellen.** Schließt sich der Tab vor dem
+  Speichern oder stürzt ab, bietet dir der Editor deine Arbeit danach wieder an.
+- Gibt es eine neue Version von Logigator, sagt dir der Editor Bescheid und bietet
+  dir an, neu zu laden und vorher deine Arbeit zu speichern.
+
+### 🔄 Geändert
+
+- Das Menü der Website ist auf dem Handy leichter zu bedienen, mit größeren Links,
+  einem Button zum Editor und direkten Wegen zu den Projekten und Komponenten der
+  Community.
+- In der Kopfzeile der Website gibt es jetzt einen Button zum Editor. „Meine
+  Projekte“ und „Meine Komponenten“ findest du im Benutzermenü, auch in dem des
+  Editors.
+- Die Einstellungen des Editors sind vom Benutzermenü in einen eigenen Dialog
+  umgezogen, der jede davon erklärt. Du öffnest ihn über Bearbeiten →
+  Editor-Einstellungen, auf dem Handy über das Projektmenü.
+- Das Formular für Fehlerberichte im Editor fragt jetzt, was du getan hast und was
+  schiefgelaufen ist. Wenn du eine Antwort möchtest, kannst du eine E-Mail-Adresse
+  angeben.
+- Die Komponenteneinstellungen zeigen von langen Beschreibungen zwei Zeilen und
+  einen Button für den Rest. So verdecken sie auf Tablets weniger Arbeitsfläche.
+- Der Text einer Beschriftung öffnet sich zum Bearbeiten, sobald du sie platzierst.
+  Die Einstellungen beim Platzieren bieten keinen Text für alle neuen
+  Beschriftungen mehr an.
+- Lässt sich ein Projekt nicht im Browser speichern, bietet die Fehlermeldung
+  jetzt an, es als Datei zu exportieren, damit deine Arbeit nicht verloren geht.
+- Der Editor bittet deinen Browser jetzt, lokal gespeicherte Projekte zu behalten,
+  und erklärt, was passiert sein kann, wenn eines fehlt.
+
+### 🐛 Behoben
+
+- Cloud-Projekte und -Komponenten, in denen zwei Versionen derselben Komponente
+  stecken, lassen sich wieder speichern und hochladen.
+- Die Simulation startet jetzt auch auf älteren Computern, deren Prozessor dafür
+  bisher zu alt war.
+- Wenn du Name, Symbol oder Beschreibung einer Cloud-Komponente bearbeitet hast,
+  heißt es beim Speichern nicht mehr, sie sei an anderer Stelle geändert worden.
+- Wenn du Ctrl+S oder die Taste zum Starten der Simulation gedrückt hältst, wird
+  das nicht mehr wiederholt, und der Speichern-Dialog öffnet sich nur einmal.
+- Schlägt das Speichern in der Cloud fehl, erscheint nur noch eine Meldung mit dem
+  Grund statt zwei.
+- Der Editor bittet nicht mehr um einen Fehlerbericht, wenn eine
+  Browser-Erweiterung den Fehler verursacht.
+- Das Fenster der Tastatur zeigt keinen Fehler mehr, wenn der Browser oder eine
+  Erweiterung Text einfügt.
+- iPads mit einer aktuellen Version von Safari bekommen nicht mehr gemeldet, dass
+  ihr Browser nicht unterstützt wird.
+- Lässt sich eine Datei nicht importieren, erfährst du jetzt, warum: Es ist keine
+  Logigator-Datei, sie ist beschädigt oder stammt aus einer neueren Version.
+- Wenn du abgemeldet eine geteilte Schaltung in deine Bibliothek übernimmst,
+  erscheint jetzt ein Hinweis mit einem Button zum Anmelden statt eines Fehlers.
+- Wer in der Community oder in den eigenen Projekten nach einem sehr langen Text
+  sucht, landet nicht mehr auf einer Fehlerseite.
+- Wenn du ein anderes Projekt öffnest, während eingefügte Teile noch schweben,
+  reagiert die Arbeitsfläche danach wieder normal.
+- Das Menü „Bearbeiten“ kann eine Schaltung nicht mehr verändern, während sie
+  simuliert wird. Bisher konnte die Simulation daran scheitern.
+- Tipps im Editor verdecken auf dem Handy nicht mehr die Cookie-Frage.
+- Das Speichern im Browser schlägt nicht mehr bis zum Neuladen der Seite fehl,
+  wenn der Browser seinen Speicher im Hintergrund geschlossen hat.
+- Eine Komponente, die du in einem anderen Tab hochgeladen hast, öffnet sich jetzt
+  aus der Cloud, und eine gelöschte verschwindet aus der Liste.
+- Der Editor startet jetzt auch dann, wenn eine seiner Schriftarten nicht geladen
+  werden kann.
+- Die Simulation scheitert beim Start nicht mehr an kurzen Verbindungsproblemen.
+  Kann der Simulator nicht geladen werden, sagt dir das eine Meldung.
+- Die Arbeitsfläche friert nicht mehr dauerhaft ein, wenn der Browser ihr die
+  Grafik entzieht, etwa nach langer Zeit im Hintergrund.
+
+## [2.3.1] - 2026-12-15
+
+### 🔄 Geändert
+
+- Der Editor und die Website laden beim ersten Besuch und nach einem Update
+  schneller, weil rund ein Fünftel weniger Code heruntergeladen wird.
+- Beim Anmelden mit Google oder Verknüpfen eines Google-Kontos wählst du jetzt
+  jedes Mal aus, welches Konto du verwendest, statt dass einfach das angemeldete
+  genommen wird.
+
+### 🐛 Behoben
+
+- Das Feld „Grund“ beim Melden einer Schaltung sieht nicht mehr gestaucht aus,
+  solange noch kein Grund gewählt ist.
+
+## [2.3.0] - 2026-11-30
+
 Die **ganze Website ist neu gebaut**, passend zum Editor, und die Dokumentation
 steht jetzt direkt auf der Website. Im Editor zeigen Leitungen widersprüchliche
 Signale sofort an, und mit Gamepad, Tastatur und Terminal nehmen deine
@@ -39,6 +136,8 @@ Schaltungen während der Simulation Eingaben an und geben Text aus.
   bleibt aus den Listen heraus. Namen und Beschreibungen in einer anderen
   Sprache übersetzt du mit einem Klick, und alle Beispiele gibt es in deiner
   Sprache.
+- Ein Melden-Button an geteilten Projekten und Komponenten, für rechtswidrige
+  Inhalte, Hetze oder Spam. Jede Meldung liest ein Mensch.
 - **Beschreibungen mit Formatierung.** Fett, Listen, Links und mehr in
   Beschreibungen und Profilen, direkt an Ort und Stelle bearbeitet. Auch die
   Beschreibungen der eingebauten Komponenten im Editor nutzen sie.

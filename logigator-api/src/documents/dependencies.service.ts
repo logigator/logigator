@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import type { CircuitDependencyEdge } from '@logigator/core';
 import type { DocumentDependency } from '@logigator/contract';
 import { DB, type Database, type Queryable } from '../database/database.module';
 import {
@@ -10,7 +9,7 @@ import {
 } from '../database/schema';
 
 /**
- * Either edge table. Same three columns; two tables only so both foreign keys
+ * Either edge table. Same two columns; two tables only so both foreign keys
  * can be real, a dependent being a project or a component and a dependency
  * always a component. Queries are written once and handed the table.
  */
@@ -30,9 +29,9 @@ export class DependenciesService {
   constructor(@Inject(DB) private readonly db: Database) {}
 
   /**
-   * Points a document's edges at exactly `edges`. Runs inside the caller's
-   * transaction: an edge set not matching the document beside it must never be
-   * observable.
+   * Points a document's edges at exactly `masterIds`, which are distinct. Runs
+   * inside the caller's transaction: an edge set not matching the document
+   * beside it must never be observable.
    *
    * An edge naming a deleted component is skipped, not fatal. The document
    * embeds a frozen snapshot, and the cascade makes "snapshot, no edge" the
@@ -43,22 +42,15 @@ export class DependenciesService {
     tx: Queryable,
     table: EdgeTable,
     dependentId: string,
-    edges: readonly CircuitDependencyEdge[]
+    masterIds: readonly string[]
   ): Promise<void> {
     await tx.delete(table).where(eq(table.dependentId, dependentId));
-    if (edges.length === 0) return;
+    if (masterIds.length === 0) return;
 
-    const resolvable = await this.existing(
-      tx,
-      edges.map((edge) => edge.id)
-    );
-    const rows = edges
-      .filter((edge) => resolvable.has(edge.id))
-      .map((edge) => ({
-        dependentId,
-        dependencyId: edge.id,
-        modelId: edge.model
-      }));
+    const resolvable = await this.existing(tx, masterIds);
+    const rows = masterIds
+      .filter((id) => resolvable.has(id))
+      .map((dependencyId) => ({ dependentId, dependencyId }));
 
     if (rows.length > 0) await tx.insert(table).values(rows);
   }
@@ -79,7 +71,6 @@ export class DependenciesService {
   ): Promise<DocumentDependency[]> {
     return this.db
       .select({
-        model: table.modelId,
         id: components.id,
         version: components.version,
         name: components.name,

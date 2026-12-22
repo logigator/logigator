@@ -69,6 +69,52 @@ describe('SimulationWorkerService', () => {
     expect(inits[0].descriptor).toEqual(DESCRIPTOR);
   });
 
+  describe('when the worker script does not load', () => {
+    beforeEach(() => {
+      autoRespond = false;
+    });
+
+    it('starts the session on a second worker', async () => {
+      const session = service.startSession(DESCRIPTOR, hooks);
+      const first = fakeWorker;
+      first.emitError('');
+
+      expect(first.terminated).toBe(true);
+      expect(fakeWorker).not.toBe(first);
+      fakeWorker.emit({ kind: 'ready' });
+      await vi.waitFor(() =>
+        expect(fakeWorker.postedOfKind('init')).toHaveLength(1)
+      );
+      fakeWorker.emit({
+        kind: 'ok',
+        reqId: fakeWorker.postedOfKind('init')[0].reqId
+      });
+
+      await expect(session).resolves.toBeUndefined();
+      expect(hooks.onError).not.toHaveBeenCalled();
+    });
+
+    it('fails once the second worker does not load either', async () => {
+      const session = service.startSession(DESCRIPTOR, hooks);
+      fakeWorker.emitError('');
+      const second = fakeWorker;
+      second.emitError('');
+
+      await expect(session).rejects.toThrow();
+      expect(fakeWorker).toBe(second);
+      expect(hooks.onError).toHaveBeenCalledOnce();
+    });
+
+    it('does not retry an exception thrown while the worker starts', async () => {
+      const session = service.startSession(DESCRIPTOR, hooks);
+      const first = fakeWorker;
+      first.emitError('Uncaught SyntaxError');
+
+      await expect(session).rejects.toThrow('Uncaught SyntaxError');
+      expect(fakeWorker).toBe(first);
+    });
+  });
+
   it('rejects a request when the worker reports a correlated error', async () => {
     autoRespond = false;
     const session = service.startSession(DESCRIPTOR, hooks);

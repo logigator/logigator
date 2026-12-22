@@ -10,6 +10,14 @@ import { BugReportService } from '../bug-report/bug-report.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { configureTestBed } from '../../testing/configure-test-bed';
 
+/** An error thrown by one of the editor's scripts, which a spec's stack isn't. */
+function ownError(message: string): Error {
+  const error = new Error(message);
+  const script = new URL('main.js', document.baseURI).href;
+  error.stack = `Error: ${message}\n    at run (${script}:1:1)`;
+  return error;
+}
+
 describe('GlobalErrorHandler', () => {
   let handler: GlobalErrorHandler;
   let logging: LoggingService;
@@ -45,7 +53,7 @@ describe('GlobalErrorHandler', () => {
   });
 
   it('logs every error with full detail', () => {
-    const err = new Error('boom');
+    const err = ownError('boom');
     handler.handleError(err);
     now += 10;
     handler.handleError(err);
@@ -54,11 +62,11 @@ describe('GlobalErrorHandler', () => {
   });
 
   it('throttles repeated toasts within the cooldown window', () => {
-    handler.handleError(new Error('a'));
+    handler.handleError(ownError('a'));
     now += 100;
-    handler.handleError(new Error('b'));
+    handler.handleError(ownError('b'));
     now += 100;
-    handler.handleError(new Error('c'));
+    handler.handleError(ownError('c'));
     expect(toast.error).toHaveBeenCalledTimes(1);
     expect(toast.error).toHaveBeenCalledWith(
       'logging.unexpectedError',
@@ -67,9 +75,9 @@ describe('GlobalErrorHandler', () => {
   });
 
   it('toasts again once the cooldown has elapsed', () => {
-    handler.handleError(new Error('a'));
+    handler.handleError(ownError('a'));
     now += 6000;
-    handler.handleError(new Error('b'));
+    handler.handleError(ownError('b'));
     expect(toast.error).toHaveBeenCalledTimes(2);
   });
 
@@ -101,7 +109,7 @@ describe('GlobalErrorHandler', () => {
     });
 
     it('opens the report dialog for the error instead of toasting', () => {
-      const err = new Error('boom');
+      const err = ownError('boom');
       handlerWithReport.handleError(err);
       expect(bugReport.handleUncaughtError).toHaveBeenCalledWith(
         err,
@@ -111,7 +119,7 @@ describe('GlobalErrorHandler', () => {
     });
 
     it('hands the same correlation id to analytics and the bug report', () => {
-      const err = new Error('boom');
+      const err = ownError('boom');
       handlerWithReport.handleError(err);
       const [, analyticsId] = analytics.captureError.mock.calls[0];
       const [, reportId] = bugReport.handleUncaughtError.mock.calls[0];
@@ -119,7 +127,7 @@ describe('GlobalErrorHandler', () => {
 
       // A second error gets a fresh id: ids correlate one error's sinks, not
       // the session.
-      handlerWithReport.handleError(new Error('again'));
+      handlerWithReport.handleError(ownError('again'));
       const [, secondId] = bugReport.handleUncaughtError.mock.calls[1];
       expect(secondId).not.toBe(reportId);
     });
@@ -137,18 +145,24 @@ describe('GlobalErrorHandler', () => {
  */
 describe('the window listeners appConfig installs', () => {
   let bugReport: { handleUncaughtError: Mock };
+  let toast: { error: Mock };
+  let captureError: Mock;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
     bugReport = { handleUncaughtError: vi.fn() };
+    toast = { error: vi.fn() };
+    captureError = vi.fn();
     configureTestBed([
       { provide: BugReportService, useValue: bugReport },
+      { provide: ToastService, useValue: toast },
+      { provide: AnalyticsService, useValue: { init: vi.fn(), captureError } },
       { provide: LoggingService, useValue: { error: vi.fn() } }
     ]);
   });
 
   it('reports an exception thrown outside Angular', () => {
-    const error = new RangeError('Maximum call stack size exceeded');
+    const error = ownError('Maximum call stack size exceeded');
 
     window.dispatchEvent(
       // Cancelable, as the browser's own is: the listener calls
@@ -167,8 +181,24 @@ describe('the window listeners appConfig installs', () => {
     );
   });
 
+  it('only logs an error whose details the browser hides', () => {
+    window.dispatchEvent(
+      new ErrorEvent('error', { message: 'Script error.', cancelable: true })
+    );
+
+    expect(TestBed.inject(LoggingService).error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('Script error.')
+      }),
+      'GlobalErrorHandler'
+    );
+    expect(captureError).not.toHaveBeenCalled();
+    expect(bugReport.handleUncaughtError).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it('reports the reason of a rejection nothing handled', () => {
-    const reason = new Error('the floated promise rejected');
+    const reason = ownError('the floated promise rejected');
     const event = new Event('unhandledrejection', { cancelable: true });
     // jsdom has no `PromiseRejectionEvent`; the listener reads `reason` off
     // whatever the event is.

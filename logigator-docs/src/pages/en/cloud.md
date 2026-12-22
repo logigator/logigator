@@ -4,7 +4,7 @@ With a Logigator account, projects and custom components are stored in the cloud
 
 ## Signing in and out {#signing-in-and-out}
 
-The account menu at the right end of the title bar shows Log In and Sign Up while you are signed out. Both open the Logigator website in a new tab, and the editor notices by itself once you have signed in there. Signed in, the menu shows Account, which opens your account page on the website, and Log Out.
+The account menu at the right end of the title bar shows Log In and Sign Up while you are signed out. Both open the Logigator website in a new tab, and the editor notices by itself once you have signed in there. Signed in, the menu shows My Projects, My Components and Account, which open those pages on the website in a new tab, and Log Out.
 
 If a cloud project or component has unsaved changes when you log out, the editor asks whether to save first:
 
@@ -70,4 +70,4 @@ In the editor, a shared document carries the Shared chip. You can change it and 
 
 - [Saving and files](docs:saving-and-files): saving, files and image export
 - [Custom components](docs:custom-components): components that travel with a project
-- [Settings](docs:settings): the account menu
+- [Settings](docs:settings): theme, language and the editor settings

@@ -166,6 +166,14 @@ export class HintService {
       .pipe(switchMap((project) => project?.pasteRequest$ ?? EMPTY))
       .subscribe(() => this.fire(hintForTrigger({ kind: 'paste' })));
 
+    // First negation bubble, which reads as a mark unless someone says it
+    // inverts, and first tap on a port that takes none.
+    this.activeProject$
+      .pipe(switchMap((project) => project?.portTap$ ?? EMPTY))
+      .subscribe((outcome) =>
+        this.fire(hintForTrigger({ kind: 'portTap', outcome }))
+      );
+
     // First conflict the board shows — explains the color, which nothing
     // else on screen does.
     this.simulation.conflictShown$.subscribe(() =>
@@ -270,6 +278,8 @@ export class HintService {
       }
       case 'select':
         return this.selectionSize() >= 2;
+      case 'portTap':
+        return this.workMode.mode() === WorkMode.WIRE_TOOL;
       case 'paste':
         return false;
     }
@@ -335,6 +345,7 @@ export class HintService {
       const side = session.hint.side?.[platform];
       session.overlayRef = this.overlayService.connected({
         origin: target,
+        underBanner: true,
         // The popover sizes itself; a CDK-measured flexible box goes stale once
         // the anchor has scrolled out of view and back.
         flexibleDimensions: false,
@@ -350,6 +361,7 @@ export class HintService {
       // higher on compact where the tool/sim bars occupy that edge.
       session.overlayRef = this.overlayService.global({
         placement: 'bottom-center',
+        underBanner: true,
         hasBackdrop: false,
         panelClass: ['mb-24', 'lg:mb-16']
       });
@@ -390,9 +402,9 @@ export class HintService {
       cmp.setInput('hasDocsLink', true);
       session.subscriptions.add(
         cmp.instance.learnMore.subscribe(() => {
-          // Overlays stack in open order, so a waiting hint served now would
-          // land on top of the documentation just asked for. It goes unseen
-          // instead and fires again on its next trigger.
+          // A waiting hint served now would come up beneath the documentation
+          // just asked for. It goes unseen instead and fires again on its next
+          // trigger.
           this.queue = [];
           this.dismiss();
           this.documentation.open(docs.page, docs.anchor);

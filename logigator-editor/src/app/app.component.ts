@@ -27,8 +27,11 @@ import { ProjectService } from './project/project.service';
 import { PersistenceService } from './persistence/persistence.service';
 import { ComponentLibraryService } from './custom-component/component-library.service';
 import { EditorSettingsService } from './settings/editor-settings.service';
+import { ContextLossNoticeService } from './rendering/context-loss-notice.service';
 import { RendererService } from './rendering/renderer.service';
 import { UnsavedChangesGuard } from './persistence/unsaved-changes.guard';
+import { RecoveryService } from './persistence/recovery/recovery.service';
+import { RecoveryCoordinatorService } from './ui/recovery/recovery-coordinator.service';
 import {
   LgConfirmDialog,
   LgConfirmPopup,
@@ -62,9 +65,11 @@ import { LoggingService } from './logging/logging.service';
 import { ToastService } from './logging/toast.service';
 import { SessionLifecycleService } from './user/session-lifecycle.service';
 import { ChangelogService } from './changelog/changelog.service';
+import { AppVersionService } from './app-version/app-version.service';
 import { BrowserSupportService } from './browser-support/browser-support.service';
 import { TutorialRunnerService } from './onboarding/tutorial-runner.service';
 import { HintService } from './onboarding/hint.service';
+import { PlacedTextEditorComponent } from './ui/placed-text-editor/placed-text-editor.component';
 import { OnboardingNudgeComponent } from './onboarding/onboarding-nudge.component';
 import { OnboardTargetDirective } from './onboarding/onboard-target.directive';
 import { AutomationApiService } from './automation/automation-api.service';
@@ -103,6 +108,7 @@ import { TranslateDirective } from './translation/translate.directive';
     MobileProjectMenuComponent,
     UserSettingsPanelComponent,
     OnboardingNudgeComponent,
+    PlacedTextEditorComponent,
     OnboardTargetDirective,
     CdkScrollable
   ],
@@ -116,6 +122,8 @@ export class AppComponent {
   private readonly componentLibrary = inject(ComponentLibraryService);
   protected readonly projectService = inject(ProjectService);
   private readonly unsavedChangesGuard = inject(UnsavedChangesGuard);
+  private readonly recoveryService = inject(RecoveryService);
+  private readonly recoveryCoordinator = inject(RecoveryCoordinatorService);
   // Injected for its side effects: follows the signed-in user from the first
   // cookie read on.
   private readonly sessionLifecycleService = inject(SessionLifecycleService);
@@ -137,6 +145,8 @@ export class AppComponent {
   private readonly translation = inject(TranslationService);
   private readonly changelogService = inject(ChangelogService);
   private readonly browserSupport = inject(BrowserSupportService);
+  private readonly appVersion = inject(AppVersionService);
+  private readonly contextLossNotice = inject(ContextLossNoticeService);
   // Injected for its side effects: the runner reacts to the active-tutorial
   // signal, so it must live from startup to drive a nudge-launched run.
   private readonly tutorialRunner = inject(TutorialRunnerService);
@@ -222,7 +232,7 @@ export class AppComponent {
     // and snapshots embedded before a promotion resolve through the alias.
     // Cloud masters follow the signed-in user, so the session lifecycle owns
     // their preload and teardown.
-    void (async () => {
+    const libraryLoaded = (async () => {
       try {
         await this.componentLibrary.preloadComponentIdAliases();
         await this.componentLibrary.preloadBrowserMasters();
@@ -242,14 +252,22 @@ export class AppComponent {
       this.persistenceService.createAndSetEmptyProject();
     }
 
-    void this.routerService.processCurrentRoute();
+    const documentLoaded = this.routerService.processCurrentRoute();
 
     this.unsavedChangesGuard.attach();
+    this.recoveryService.attach();
+    // Restoring needs the library, and compares with the open document.
+    void Promise.allSettled([libraryLoaded, documentLoaded]).then(() =>
+      this.recoveryCoordinator.start()
+    );
 
     // The tutorial never auto-starts; its only entry is the first-run nudge.
     this.changelogService.maybeAutoOpen();
 
     this.browserSupport.warnIfUnsupported();
+
+    this.appVersion.start();
+    this.contextLossNotice.start();
   }
 
   /** A Drawer reporting itself hidden clears the active sheet. */

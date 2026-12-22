@@ -5,6 +5,98 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+### ✨ Añadido
+
+- Si un proyecto o componente en la nube se modificó en otra pestaña o en otro
+  dispositivo, al guardar ahora puedes conservar tu versión como copia, recargar o
+  sobrescribir.
+- Ayuda → Empezar el tutorial inicia el tutorial cuando quieras, en el móvil desde el
+  menú del proyecto. «Mostrar los consejos de nuevo» ahora solo recupera los consejos.
+- La primera vez que añades una burbuja de negación a un puerto, un consejo explica
+  qué hace.
+- Al tocar un puerto de un componente personalizado con la herramienta de cable, un
+  consejo te dice que esos puertos no admiten burbujas de negación.
+- **Restaura circuitos sin guardar.** Si la pestaña se cierra o falla antes de
+  guardar, el editor te ofrece tu trabajo la próxima vez que lo abras.
+- Cuando hay una nueva versión de Logigator, el editor te avisa y te ofrece
+  recargar la página, guardando antes tu trabajo si quieres.
+
+### 🔄 Cambiado
+
+- El menú de la web en el móvil es más fácil de usar, con enlaces más grandes, un
+  botón que abre el editor y acceso directo a los proyectos y componentes de la
+  comunidad.
+- La cabecera de la web tiene ahora un botón que abre el editor. «Mis proyectos» y
+  «Mis componentes» están en el menú de la cuenta, también en el del editor.
+- Los ajustes del editor han pasado del menú de la cuenta a un diálogo propio que
+  explica cada uno. Ábrelo con Editar → Ajustes del editor o, en el móvil, desde el
+  menú del proyecto.
+- El formulario para informar de errores en el editor pregunta ahora qué hiciste y
+  qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
+- Los ajustes del componente muestran dos líneas de las descripciones largas y un
+  botón para ver el resto, y así tapan menos el tablero en las tabletas.
+- El texto de una etiqueta se abre para editarlo en cuanto la colocas. Los ajustes
+  que se muestran al colocar ya no ofrecen un texto para todas las etiquetas nuevas.
+- Cuando un proyecto no se puede guardar en el navegador, el mensaje de error
+  ahora ofrece exportarlo como archivo para que no pierdas tu trabajo.
+- El editor ahora pide a tu navegador que conserve los proyectos guardados en él y
+  explica qué pudo pasar cuando falta uno.
+
+### 🐛 Arreglado
+
+- Los proyectos y componentes en la nube que contienen dos versiones del mismo
+  componente se pueden volver a guardar y subir.
+- La simulación ahora también se inicia en ordenadores antiguos cuyo procesador
+  era demasiado viejo para ella.
+- Tras editar el nombre, el símbolo o la descripción de un componente en la nube,
+  al guardarlo ya no se dice que se modificó en otro sitio.
+- Mantener pulsado Ctrl+S o el atajo que inicia la simulación ya no repite la
+  acción, y el diálogo de guardar se abre una sola vez.
+- Cuando falla el guardado en la nube, aparece un solo mensaje con el motivo en
+  lugar de dos.
+- El editor ya no pide un informe de error cuando el fallo lo causa una extensión
+  del navegador.
+- La ventana del teclado ya no muestra un error cuando el navegador o una
+  extensión rellena texto.
+- Los iPad con una versión actual de Safari ya no reciben el aviso de que su
+  navegador no es compatible.
+- Si un archivo no se puede importar, ahora se te dice por qué: no es un archivo
+  de Logigator, está dañado o se creó con una versión más reciente.
+- Al añadir un circuito compartido a tu biblioteca sin haber iniciado sesión,
+  ahora aparece un aviso con un botón para iniciarla en lugar de un error.
+- Buscar un texto muy largo en la comunidad o en tus proyectos ya no lleva a una
+  página de error.
+- Abrir otro proyecto mientras los elementos pegados aún flotan ya no deja el
+  tablero sin responder.
+- El menú Editar ya no puede cambiar un circuito mientras se simula, algo que podía
+  hacer fallar la simulación.
+- Los consejos del editor ya no tapan la pregunta sobre las cookies en el móvil.
+- Guardar en el navegador ya no falla hasta recargar la página cuando el navegador
+  ha cerrado su almacenamiento en segundo plano.
+- Un componente que subiste en otra pestaña ahora se abre desde la nube, y uno que
+  ya no existe desaparece de la lista.
+- El editor ahora se inicia aunque no se pueda cargar una de sus fuentes.
+- La simulación ya no falla al iniciarse por un breve problema de conexión, y un
+  mensaje te avisa si no se puede cargar el simulador.
+- El tablero ya no se queda congelado cuando el navegador le retira los gráficos,
+  por ejemplo tras mucho tiempo en segundo plano.
+
+## [2.3.1] - 2026-12-15
+
+### 🔄 Cambiado
+
+- El editor y la web cargan más rápido en tu primera visita y después de una
+  actualización, con cerca de una quinta parte menos de código que descargar.
+- Al iniciar sesión con Google o vincular una cuenta de Google, ahora eliges cada
+  vez qué cuenta usar, en lugar de que se tome la que tienes abierta.
+
+### 🐛 Arreglado
+
+- El campo «Motivo» al denunciar un circuito ya no se ve aplastado antes de
+  elegir un motivo.
+
+## [2.3.0] - 2026-11-30
+
 **Toda la web se ha reconstruido** a juego con el editor, y la documentación
 está ahora directamente en la web. En el editor, los cables muestran las señales
 en conflicto en cuanto aparecen, y con un mando, un teclado y un terminal tus
@@ -39,6 +131,8 @@ circuitos reciben entradas y muestran texto mientras se simulan.
   sus trabajos. Un proyecto o componente publicado sin contenido queda fuera de
   las listas. Los nombres y descripciones en otro idioma se traducen con un
   clic, y cada ejemplo se lee en tu idioma.
+- Un botón Denunciar en los proyectos y componentes compartidos, para cualquier
+  contenido ilegal, de odio o spam. Cada denuncia la lee una persona.
 - **Descripciones con formato.** Negrita, listas, enlaces y más en las
   descripciones y los perfiles, editados directamente en su sitio. Las
   descripciones de los componentes integrados del editor también lo usan.

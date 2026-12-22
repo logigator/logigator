@@ -14,6 +14,7 @@ import {
   COMPONENTS_STORE,
   IndexedDbStore
 } from '../../storage/indexed-db-store';
+import { requestPersistentStorage } from '../../storage/persistent-storage';
 
 /**
  * CRUD over IndexedDB library masters, keyed by master id. Owns id generation,
@@ -65,6 +66,7 @@ export class BrowserComponentStore {
       ...record,
       content: await encodeLgix(params.content)
     });
+    void requestPersistentStorage();
     return record;
   }
 

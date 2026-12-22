@@ -1,0 +1,29 @@
+<div *appTranslate="let t" class="flex flex-col gap-4">
+  @if (reason === 'graphicsLost') {
+    <p>{{ t('reloadDialog.graphicsLost.message') }}</p>
+  } @else {
+    <p>{{ t('reloadDialog.newVersion.message') }}</p>
+  }
+
+  @if (unsaved()) {
+    <p>{{ t('reloadDialog.unsaved') }}</p>
+  }
+
+  <div class="flex flex-wrap justify-end gap-2">
+    @if (unsaved()) {
+      <button lgButton severity="danger" [outlined]="true" (onClick)="reload()">
+        {{ t('reloadDialog.discard') }}
+      </button>
+    }
+    <button lgButton severity="secondary" [outlined]="true" (onClick)="later()">
+      {{ t('reloadDialog.later') }}
+    </button>
+    @if (unsaved()) {
+      <button lgButton (onClick)="save()">{{ t('reloadDialog.save') }}</button>
+    } @else {
+      <button lgButton (onClick)="reload()">
+        {{ t('reloadDialog.reload') }}
+      </button>
+    }
+  </div>
+</div>

@@ -168,15 +168,14 @@ export const forkAttributionSchema = z
 export type ForkAttribution = z.infer<typeof forkAttributionSchema>;
 
 /**
- * A library component a document embeds, as the master stands now. A client
+ * A library component a document embeds, as the master stands now, listed once
+ * however many snapshots of it the document holds. A client
  * renders from the document's own frozen snapshot; this exists so `version`
  * against the snapshot's can signal that an update is available. A deleted
  * master is absent from the list and its embedded snapshot keeps working.
  */
 export const documentDependencySchema = z
   .object({
-    /** The document-local type id this document's instances reference. */
-    model: z.number().int(),
     id: z.string().uuid(),
     version: z.number().int(),
     name: z.string(),

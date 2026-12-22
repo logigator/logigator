@@ -1,4 +1,4 @@
-Dernière mise à jour : 1er novembre 2026
+Dernière mise à jour : 21 décembre 2026
 
 Cette politique décrit quelles données personnelles Logigator traite, dans quel but, sur quelle base juridique et pendant combien de temps. Elle s’applique au site web et à l’éditeur sur logigator.com. La version allemande fait foi ; les versions anglaise, française et espagnole sont des traductions.
 
@@ -106,7 +106,7 @@ La base juridique est votre consentement (art. 6, par. 1, point a du RGPD, § 16
 
 ## Rapports de bug
 
-Vous pouvez signaler un bug depuis l’éditeur. Un rapport n’est envoyé que lorsque vous cliquez sur « Envoyer le rapport ». Il contient votre description, le message d’erreur avec ses détails techniques, des informations sur votre navigateur, votre système d’exploitation, votre carte graphique et votre écran, l’adresse où vous vous trouviez, les dernières lignes du journal de l’éditeur, le projet ouvert et, si vous êtes connecté, l’identifiant de votre compte.
+Vous pouvez signaler un bug depuis l’éditeur. Un rapport n’est envoyé que lorsque vous cliquez sur « Envoyer le rapport ». Il contient votre description, votre adresse e-mail si vous l’indiquez pour recevoir une réponse, le message d’erreur avec ses détails techniques, des informations sur votre navigateur, votre système d’exploitation, votre carte graphique et votre écran, l’adresse où vous vous trouviez, les dernières lignes du journal de l’éditeur, le projet ouvert et, si vous êtes connecté, l’identifiant de votre compte.
 
 Le rapport nous parvient par e-mail et est noté dans le journal du serveur. Nous le supprimons dès que le bug est corrigé, et au plus tard au bout de six mois.
 

@@ -150,6 +150,31 @@ export class ComponentLibraryService {
   }
 
   /**
+   * Follows a browser master that another tab has uploaded: turns it into the
+   * server master it now is and resolves its new id. `null` if no tab uploaded
+   * it. Rejects, changing nothing, if the cloud record cannot be read.
+   */
+  async followPromotion(masterTypeId: number): Promise<string | null> {
+    const oldId = this.registry.idForTypeId(masterTypeId);
+    const mapping = (await this.componentIdMapStore.list()).find(
+      ({ id }) => id === oldId
+    );
+    if (!oldId || !mapping) return null;
+    const { newId } = mapping;
+
+    if (this.registry.masterTypeIdForId(newId) !== undefined) {
+      // The cloud library was loaded after the upload and has it already.
+      this.registry.removeMaster(masterTypeId);
+      this.registry.registerIdAlias(oldId, newId);
+      return newId;
+    }
+    const { version, ...shareInfo } =
+      await this.server.readMasterIdentity(newId);
+    this.registry.promoteMaster(masterTypeId, newId, version, shareInfo);
+    return newId;
+  }
+
+  /**
    * Builds and registers a browser-library master from a snapshot's frozen
    * circuit. The store mints a fresh id at version 1 unless `options` reuses a
    * specific id — so placed instances re-link by themselves — and adopts the
@@ -222,10 +247,18 @@ export class ComponentLibraryService {
         this.server.updateComponentDetails(def.id, details)
       );
     }
+    const before = await this.browserComponentStore.get(def.id);
     const record = await this.browserComponentStore.updateDetails(
       def.id,
       details
     );
+    const editor = this.metadataStore.getHandleById(def.id);
+    // An editor behind the record stays behind it.
+    if (editor && editor.metadata.storedAt === before?.lastEdited) {
+      this.metadataStore.update(editor.project, {
+        storedAt: record.lastEdited
+      });
+    }
     return { version: record.version, lastEdited: record.lastEdited };
   }
 

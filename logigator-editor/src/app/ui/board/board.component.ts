@@ -21,6 +21,7 @@ import { EditorSettingsService } from '../../settings/editor-settings.service';
 import { FpsCounterComponent } from './fps-counter/fps-counter.component';
 import { LoggingService } from '../../logging/logging.service';
 import { ToastService } from '../../logging/toast.service';
+import { LoadFailuresService } from '../../app-version/load-failures.service';
 import { TranslationService } from '../../translation/translation.service';
 import { PointerController } from '../../rendering/interaction/pointer-controller';
 import { WorkModeRouter } from '../../rendering/interaction/work-mode-router';
@@ -45,6 +46,7 @@ export class BoardComponent implements OnInit, OnDestroy {
   private readonly boardSurface = inject(BoardSurfaceService);
   private readonly loggingService = inject(LoggingService);
   private readonly toastService = inject(ToastService);
+  private readonly loadFailures = inject(LoadFailuresService);
   private readonly translation = inject(TranslationService);
   protected readonly editorSettings = inject(EditorSettingsService);
 
@@ -129,10 +131,11 @@ export class BoardComponent implements OnInit, OnDestroy {
     });
 
     // The clear color is read per render, so a theme switch only needs a
-    // repaint. Per-element colors are each Project's own theme effect.
+    // repaint. Per-element colors are each Project's own theme effect. A
+    // graphics context that returns has lost what was drawn.
     effect(() => {
       this.themingService.currentTheme();
-      if (!this.loaded()) {
+      if (!this.loaded() || !this.rendererService.available()) {
         return;
       }
       this.project()?.triggerTicker('single');
@@ -185,6 +188,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     } catch (err) {
       // `loaded` stays false so the board hides rather than showing a dead
       // surface, which would otherwise fail silently.
+      if (this.loadFailures.report(err, 'BoardComponent')) return;
       this.toastService.error(
         this.translation.translate('editor.rendererInitFailed'),
         'BoardComponent',

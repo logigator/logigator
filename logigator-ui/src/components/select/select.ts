@@ -100,7 +100,7 @@ let nextId = 0;
       (keyup.space)="$event.preventDefault()"
       (blur)="onTouched()"
     >
-      <span class="flex flex-1 items-center gap-2 text-left">
+      <span class="flex min-h-lh flex-1 items-center gap-2 text-left">
         @if (selectedItemTemplate(); as tpl) {
           @if (selectedOption(); as opt) {
             <ng-container

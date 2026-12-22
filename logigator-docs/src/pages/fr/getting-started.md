@@ -21,12 +21,12 @@ Dans une fenêtre de 1024 px de large ou moins, l'éditeur passe à une disposit
 
 ## Tutoriel et conseils {#tutorial-and-tips}
 
-Lors de votre première visite, une carte au-dessus du plan de travail propose un tutoriel qui construit une porte ET avec deux interrupteurs et une LED. Il prend environ une minute. « Démarrer le tutoriel » le lance, le ✕ ferme la carte, et « Ignorer le tutoriel » l'arrête à n'importe quelle étape.
+Lors de votre première visite, une carte au-dessus du plan de travail propose un tutoriel qui construit une porte ET avec deux interrupteurs et une LED. Il prend environ une minute. « Démarrer le tutoriel » le lance, le ✕ ferme la carte, et « Ignorer le tutoriel » l'arrête à n'importe quelle étape. Aide → Démarrer le tutoriel le relance plus tard, sur un nouveau plan de travail.
 
 La première fois que vous utilisez certains outils, comme l'outil fil ou la découpe au bord de la sélection, un court conseil les explique. Un autre conseil explique le fil orange la première fois qu'un [conflit](docs:simulation#conflicting-signals) apparaît pendant la simulation. Chaque conseil n'apparaît qu'une fois.
 
 - « Désactiver tous les conseils », dans n'importe quel conseil, les coupe tous. Désactiver le paramètre « Afficher les conseils d'intégration » fait de même.
-- Aide → Afficher à nouveau les conseils les réactive, réaffiche ceux déjà vus et fait revenir la carte du tutoriel.
+- Aide → Afficher à nouveau les conseils les réactive et réaffiche ceux déjà vus.
 
 ## Le menu Aide {#help-menu}
 
@@ -37,7 +37,7 @@ La première fois que vous utilisez certains outils, comme l'outil fil ou la dé
 
 ## Signaler un problème {#reporting-a-problem}
 
-Le bouton en forme d'insecte, dans le coin inférieur droit, ouvre « Signaler un problème ». Décrivez ce que vous faisiez avant l'erreur. Votre projet actuel, des informations sur le navigateur et l'activité récente sont joints au rapport. Si l'éditeur rencontre une erreur inattendue, le même formulaire s'ouvre de lui-même, avec les détails de l'erreur.
+Le bouton en forme d'insecte, dans le coin inférieur droit, ouvre « Signaler un problème ». Décrivez ce que vous avez fait et ce qui n'a pas fonctionné, et laissez une adresse e-mail si vous souhaitez une réponse. Votre projet actuel, des informations sur le navigateur et l'activité récente sont joints au rapport. Si l'éditeur rencontre une erreur inattendue, le même formulaire s'ouvre de lui-même, avec les détails de l'erreur.
 
 ## Voir aussi {#see-also}
 

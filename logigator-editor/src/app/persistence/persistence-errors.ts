@@ -19,13 +19,39 @@ export class ForeignDocumentError extends Error {
   }
 }
 
+const reportedErrors = new WeakSet<object>();
+
+/** Marks a save-path error as shown to the user where it was caught. */
+export function markSaveErrorReported(err: unknown): void {
+  if (typeof err === 'object' && err !== null) reportedErrors.add(err);
+}
+
+/** A failed write to the browser store, already toasted by the thrower. */
+export class LocalSaveError extends Error {
+  constructor(cause: unknown) {
+    super('LocalSave', { cause });
+    this.name = 'LocalSaveError';
+  }
+}
+
+/** A document this browser's storage does not hold, or no longer. */
+export class MissingRecordError extends Error {
+  constructor(kind: 'project' | 'component', id: string) {
+    super(`No browser ${kind} with id ${id}`);
+    this.name = 'MissingRecordError';
+  }
+}
+
 /**
  * Whether a save-path error was already surfaced where it was raised, so outer
  * flows must not stack a generic failure toast on top.
  */
 export function isHandledSaveError(err: unknown): boolean {
   return (
-    err instanceof AuthRequiredError || err instanceof ForeignDocumentError
+    err instanceof AuthRequiredError ||
+    err instanceof ForeignDocumentError ||
+    err instanceof LocalSaveError ||
+    (typeof err === 'object' && err !== null && reportedErrors.has(err))
   );
 }
 

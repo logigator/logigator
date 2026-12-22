@@ -1,4 +1,4 @@
-Stand: 1. November 2026
+Stand: 21. Dezember 2026
 
 Diese Erklärung beschreibt, welche personenbezogenen Daten Logigator verarbeitet, wozu, auf welcher Rechtsgrundlage und wie lange. Sie gilt für die Website und den Editor unter logigator.com. Verbindlich ist die deutsche Fassung; die englische, französische und spanische sind Übersetzungen.
 
@@ -106,7 +106,7 @@ Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 
 
 ## Fehlerberichte
 
-Im Editor kannst du uns einen Fehler melden. Ein Bericht wird nur gesendet, wenn du auf „Bericht senden“ klickst. Er enthält deine Beschreibung, die Fehlermeldung mit technischen Details, Angaben zu Browser, Betriebssystem, Grafik und Bildschirm, die aufgerufene Adresse, die letzten Protokollzeilen des Editors, das geöffnete Projekt und, wenn du angemeldet bist, die Kennung deines Kontos.
+Im Editor kannst du uns einen Fehler melden. Ein Bericht wird nur gesendet, wenn du auf „Bericht senden“ klickst. Er enthält deine Beschreibung, deine E-Mail-Adresse, falls du sie für eine Antwort angibst, die Fehlermeldung mit technischen Details, Angaben zu Browser, Betriebssystem, Grafik und Bildschirm, die aufgerufene Adresse, die letzten Protokollzeilen des Editors, das geöffnete Projekt und, wenn du angemeldet bist, die Kennung deines Kontos.
 
 Der Bericht wird uns per E-Mail zugestellt und im Server-Protokoll vermerkt. Wir löschen ihn, sobald der Fehler behoben ist, spätestens nach sechs Monaten.
 

@@ -1,4 +1,4 @@
-import { index, integer, pgTable, primaryKey, uuid } from 'drizzle-orm/pg-core';
+import { index, pgTable, primaryKey, uuid } from 'drizzle-orm/pg-core';
 import { components, projects } from './documents';
 
 /**
@@ -6,8 +6,8 @@ import { components, projects } from './documents';
  * by the server on every write and never asserted by the client. The rows are a
  * rebuildable cache of the document column.
  *
- * `modelId` is the document-local type id the instances reference. A document
- * carries at most one snapshot per master, hence the composite primary key.
+ * A row says that the document embeds the component, not how often: a document
+ * may hold several snapshots of one master, frozen at different versions.
  *
  * The two tables are separate rather than one polymorphic edge table so both
  * foreign keys stay real: a dependent is a project or a component, but a
@@ -21,8 +21,7 @@ export const projectDependencies = pgTable(
       .references(() => projects.id, { onDelete: 'cascade' }),
     dependencyId: uuid('dependency_id')
       .notNull()
-      .references(() => components.id, { onDelete: 'cascade' }),
-    modelId: integer('model_id').notNull()
+      .references(() => components.id, { onDelete: 'cascade' })
   },
   (t) => [
     primaryKey({ columns: [t.dependentId, t.dependencyId] }),
@@ -40,8 +39,7 @@ export const componentDependencies = pgTable(
       .references(() => components.id, { onDelete: 'cascade' }),
     dependencyId: uuid('dependency_id')
       .notNull()
-      .references(() => components.id, { onDelete: 'cascade' }),
-    modelId: integer('model_id').notNull()
+      .references(() => components.id, { onDelete: 'cascade' })
   },
   (t) => [
     primaryKey({ columns: [t.dependentId, t.dependencyId] }),

@@ -6,6 +6,8 @@ import { consentFr } from '@logigator/core/consent-text/fr';
 
 const fr: TranslationSchema = {
   common: {
+    showMore: 'Afficher plus',
+    showLess: 'Afficher moins',
     save: 'Enregistrer',
     cancel: 'Annuler',
     untitled: 'Sans titre',
@@ -57,7 +59,8 @@ const fr: TranslationSchema = {
     notSignedIn: 'Non connecté',
     theme: 'Thème',
     language: 'Langue',
-    editorSettings: "Paramètres de l'éditeur",
+    myProjects: 'Mes projets',
+    myComponents: 'Mes composants',
     account: 'Compte',
     logOut: 'Se déconnecter',
     logIn: 'Se connecter',
@@ -91,6 +94,7 @@ const fr: TranslationSchema = {
     radixLabel: 'Base numérique'
   },
   settings: {
+    title: "Paramètres de l'éditeur",
     options: {
       fpsCounter: 'Compteur FPS',
       showGrid: 'Afficher la grille',
@@ -112,8 +116,7 @@ const fr: TranslationSchema = {
         "Pendant la simulation, dessine un fil en orange quand les sorties qui le pilotent donnent des valeurs différentes, ou quand une bascule SR a reçu un front d'horloge avec S et R à 1.",
       onboardingTips:
         "Affiche un conseil la première fois que vous rencontrez quelque chose de nouveau dans l'éditeur."
-    },
-    info: 'Ce que fait « {{setting}} »'
+    }
   },
   minimap: {
     expand: 'Afficher la minicarte',
@@ -502,6 +505,9 @@ const fr: TranslationSchema = {
           open: {
             label: 'Ouvrir'
           },
+          restoreUnsaved: {
+            label: 'Restaurer les circuits non enregistrés'
+          },
           save: {
             label: 'Enregistrer'
           },
@@ -695,7 +701,12 @@ const fr: TranslationSchema = {
       openCloud: "Impossible d'ouvrir le projet cloud.",
       deleteCloud: 'Impossible de supprimer le projet cloud.',
       renameCloud: 'Impossible de renommer le projet cloud.',
-      importFailed: "Impossible d'importer le fichier : {{detail}}",
+      importFailed: "Impossible d'importer le fichier.",
+      importForeign:
+        "Ce n'est pas un fichier Logigator. Les fichiers exportés depuis l'éditeur se terminent par .lgix ou .json.",
+      importDamaged: 'Le fichier est endommagé et ne peut pas être ouvert.',
+      importNewer:
+        'Ce fichier a été créé avec une version plus récente de Logigator. Rechargez la page pour obtenir la dernière version, puis réessayez.',
       readFailed: 'Impossible de lire le fichier sélectionné.'
     }
   },
@@ -822,6 +833,33 @@ const fr: TranslationSchema = {
     draftStorageFull:
       'Votre stockage cloud est plein : « {{name}} » n’a pas été enregistré. Enregistrez-le plutôt en local, ou supprimez des projets ou des composants dont vous n’avez plus besoin.'
   },
+  recoveryDialog: {
+    header: 'Restaurer un circuit non enregistré',
+    message:
+      "L'éditeur a été fermé avant l'enregistrement de ces modifications.",
+    edited: 'Dernière modification : {{relative}}',
+    restore: 'Restaurer',
+    restoreNamed: 'Restaurer « {{name}} »',
+    discard: 'Abandonner',
+    discardNamed: 'Abandonner « {{name}} »',
+    later: 'Décider plus tard',
+    laterHint:
+      'Si vous décidez plus tard, vous les trouverez sous Fichier → Restaurer les circuits non enregistrés. Ils restent 30 jours dans ce navigateur.',
+    discardHeader: 'Abandonner le circuit non enregistré ?',
+    discardMessage:
+      'Les modifications non enregistrées de « {{name}} » seront supprimées. Cette action est irréversible.',
+    discardFailed: "Impossible d'abandonner le circuit non enregistré.",
+    restored:
+      'Circuit non enregistré restauré. Enregistrez-le pour conserver les modifications.',
+    restoredAsNewProject:
+      'Le projet a été modifié ou supprimé entre-temps, votre circuit non enregistré a donc été restauré comme nouveau projet. Enregistrez-le pour le conserver.',
+    restoredAsNewComponent:
+      'Le composant a été modifié ou supprimé entre-temps, votre circuit non enregistré a donc été restauré comme nouveau composant local.',
+    restoreFailed: 'Impossible de restaurer le circuit non enregistré.',
+    gone: 'Ce circuit a déjà été restauré ou abandonné dans un autre onglet.',
+    componentOpen:
+      "Ce composant est déjà ouvert avec des modifications non enregistrées. Enregistrez-le ou fermez-le d'abord."
+  },
   closeTab: {
     header: 'Modifications non enregistrées',
     message:
@@ -831,6 +869,25 @@ const fr: TranslationSchema = {
     save: 'Enregistrer',
     discard: 'Abandonner',
     cancel: 'Annuler'
+  },
+  saveConflict: {
+    header: 'Modifié ailleurs',
+    message:
+      '« {{name}} » a été modifié dans un autre onglet ou sur un autre appareil après son ouverture : vos modifications n’ont pas été enregistrées.',
+    copyHint:
+      'Enregistre votre version comme nouveau document privé dans votre bibliothèque cloud. Vous continuez dans la copie.',
+    copy: 'Enregistrer une copie',
+    reloadHint:
+      'Ouvre la version du cloud. Vos modifications non enregistrées sont perdues.',
+    reload: 'Recharger',
+    overwriteHint:
+      'Remplace la version du cloud par la vôtre. Les modifications faites là-bas sont perdues.',
+    overwrite: 'Écraser',
+    overwriteConfirm:
+      'La version du cloud est remplacée et ne peut pas être restaurée. L’écraser ?',
+    copySuffix: '(copie)',
+    copySaved:
+      'Enregistré sous « {{name}} ». Vous travaillez maintenant dans la copie.'
   },
   sourceIndicator: {
     cloudTitle: 'Enregistré dans votre bibliothèque cloud',
@@ -943,6 +1000,16 @@ const fr: TranslationSchema = {
       "Une erreur inattendue s'est produite. Dites-nous ce que vous faisiez pour que nous puissions la localiser.",
     errorDetails: "Détails de l'erreur",
     placeholder: "Que s'est-il passé ?",
+    stepsLabel: 'Qu’avez-vous fait ?',
+    problemLabel: 'Qu’est-ce qui n’a pas fonctionné ?',
+    minLengthHint: 'Au moins {{count}} caractères.',
+    minLengthError: 'Veuillez écrire au moins {{count}} caractères.',
+    emailLabel: 'Votre adresse e-mail (facultatif)',
+    emailHint: 'Utilisée uniquement pour répondre à ce rapport.',
+    emailInvalid: 'Cette adresse e-mail n’est pas valide.',
+    sentAs: 'Sera envoyé en tant que {{username}}',
+    limitReached:
+      'Vous avez déjà envoyé plusieurs rapports. Veuillez réessayer plus tard.',
     dataNotice:
       'Votre projet actuel, les détails de votre navigateur et votre activité récente sont joints pour nous aider à reproduire le problème.',
     send: 'Envoyer le rapport',
@@ -959,6 +1026,7 @@ const fr: TranslationSchema = {
     projectUploaded: 'Projet téléversé dans votre bibliothèque cloud.',
     projectCreated: 'Projet créé.',
     projectExported: 'Projet exporté vers un fichier.',
+    exportAsFile: 'Exporter dans un fichier',
     exportFailed: "Impossible d'exporter le projet vers un fichier.",
     localSaveFailed:
       "Impossible d'enregistrer le projet dans le stockage local.",
@@ -969,8 +1037,6 @@ const fr: TranslationSchema = {
     createFailed: 'Impossible de créer le projet : {{detail}}',
     saveTooLarge:
       'Ce circuit est trop volumineux pour être enregistré dans le cloud. Supprimez des composants et réessayez.',
-    versionMismatch:
-      'Ce projet a été modifié ailleurs. Rechargez-le avant de l’enregistrer à nouveau.',
     storageFull:
       'Votre stockage cloud est plein. Supprimez des projets ou des composants dont vous n’avez plus besoin pour libérer de la place.',
     saveStorageFull:
@@ -978,10 +1044,13 @@ const fr: TranslationSchema = {
     componentSaveStorageFull:
       'Votre stockage cloud est plein : les modifications n’ont pas été enregistrées. Supprimez des projets ou des composants dont vous n’avez plus besoin pour libérer de la place.',
     loadFailed: 'Impossible de charger le projet.',
+    localProjectMissing:
+      "Ce projet n'est plus enregistré ici. Les projets locaux n'existent que dans le navigateur où ils ont été enregistrés, et effacer les données du site les supprime.",
     componentLoadFailed: 'Impossible de charger le composant.',
     shareLoadFailed: 'Impossible de charger le circuit partagé.',
     shareAuthRequired:
       'Connectez-vous pour ajouter ce circuit partagé à votre bibliothèque cloud.',
+    shareSignIn: 'Se connecter',
     shareCloned: 'Circuit partagé cloné dans votre bibliothèque cloud.',
     shareCloneFailed: 'Impossible de cloner le circuit partagé.',
     dumpElementCountChanged:
@@ -995,7 +1064,27 @@ const fr: TranslationSchema = {
     unsupported:
       'Ce navigateur n’est pas pris en charge, certaines parties de l’éditeur peuvent donc ne pas fonctionner. Si vous rencontrez des problèmes, essayez de le mettre à jour.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'Nouvelle version disponible',
+      message:
+        'Logigator a été mis à jour. Rechargez la page pour utiliser la nouvelle version.'
+    },
+    graphicsLost: {
+      header: 'Impossible de dessiner le plan de travail',
+      message:
+        'Le navigateur a cessé de dessiner le plan de travail. Votre circuit est toujours là. Rechargez la page pour le revoir.'
+    },
+    unsaved:
+      'Vous avez des modifications non enregistrées. Les enregistrer avant de recharger ?',
+    reload: 'Recharger',
+    save: 'Enregistrer et recharger',
+    discard: 'Recharger sans enregistrer',
+    later: 'Plus tard'
+  },
   editor: {
+    partLoadFailed:
+      'Impossible de charger une partie de l’éditeur. Vérifiez votre connexion ou rechargez la page.',
     rendererInitFailed:
       "Impossible de démarrer le moteur de rendu graphique. Votre navigateur ou votre GPU n'est peut-être pas pris en charge.",
     fontLoadFailed:
@@ -1010,6 +1099,8 @@ const fr: TranslationSchema = {
       'Le worker de simulation a envoyé un message illisible. Simulation arrêtée.',
     engineInitFailed:
       'Impossible de démarrer le moteur de simulation. Votre navigateur ne prend peut-être pas en charge WebAssembly.',
+    workerLoadFailed:
+      'Impossible de charger le simulateur. Vérifiez votre connexion ou rechargez la page.',
     workerCrashed: "La simulation s'est arrêtée de façon inattendue.",
     unsupportedComponent:
       "Le composant « {{symbol}} » n'est pas pris en charge par le simulateur.",
@@ -1033,6 +1124,8 @@ const fr: TranslationSchema = {
     updateAll: 'Mettre à jour toutes les instances ({{count}})',
     createFailed: 'Impossible de créer le composant.',
     openFailed: "Impossible d'ouvrir le composant.",
+    goneFromLibrary:
+      "Ce composant n'est plus dans votre bibliothèque et a été retiré de la liste. Les instances placées continuent de fonctionner.",
     cloudLoadFailed: 'Impossible de charger le composant depuis le cloud.',
     view: 'Voir le contenu',
     viewTooltip:
@@ -1161,6 +1254,7 @@ const fr: TranslationSchema = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Démarrer le tutoriel',
       showTipsAgain: 'Afficher à nouveau les conseils'
     },
     nudge: {
@@ -1185,6 +1279,10 @@ const fr: TranslationSchema = {
         '<strong>Couper les fils</strong> coupe chaque fil au bord du cadre de sélection. Maintenez <strong>Alt</strong> pendant que vous tracez un cadre pour l’activer.',
       scissorSelectCompact:
         '<strong>Couper les fils</strong> coupe chaque fil au bord du cadre de sélection.',
+      portNegated:
+        'La <strong>bulle d’inversion</strong> inverse le signal sur ce port. Une porte NON avec une bulle sur sa sortie inverse deux fois : sa sortie est donc égale à son entrée. Touchez de nouveau le port pour retirer la bulle.',
+      customPortNegation:
+        'Les ports d’un <strong>composant personnalisé</strong> ne peuvent pas avoir de bulle d’inversion. Reliez plutôt une porte NON au port, ou ajoutez la bulle à l’intérieur du composant.',
       eraser: "Faites glisser sur n'importe quel élément pour le supprimer.",
       simControls:
         'L’édition est verrouillée pendant la simulation. Ces boutons la mettent en pause, la font avancer pas à pas et règlent sa vitesse. Les interrupteurs et boutons du plan de travail réagissent toujours.',
@@ -1258,9 +1356,9 @@ const fr: TranslationSchema = {
           complete: {
             title: 'Votre circuit fonctionne',
             textDesktop:
-              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Afficher à nouveau les conseils » dans le menu <strong>Aide</strong>. La documentation se trouve dans le même menu.',
+              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Démarrer le tutoriel » dans le menu <strong>Aide</strong>. La documentation se trouve dans le même menu.',
             textCompact:
-              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Afficher à nouveau les conseils » dans le <strong>menu</strong>. La documentation se trouve dans le même menu.'
+              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Démarrer le tutoriel » dans le <strong>menu</strong>. La documentation se trouve dans le même menu.'
           }
         }
       }

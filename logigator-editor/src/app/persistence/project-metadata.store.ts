@@ -1,5 +1,5 @@
 import { computed, Injectable, signal, WritableSignal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
 import { SignalMap } from 'ngxtension/collections';
 import { Project } from '../project/project';
 import type { FileForkAttributionV1 } from '@logigator/core';
@@ -23,6 +23,12 @@ export interface ProjectMetadata {
    * bump does to every row) is not a conflict.
    */
   version?: number;
+  /**
+   * The browser record's `lastEdited` as this tab last read or wrote it, which
+   * tells whether another tab has changed the record since. Absent for a cloud
+   * document and a draft.
+   */
+  storedAt?: number;
   /**
    * How far the document's share link reaches. A browser record and a draft
    * carry `'private'` — no link reaches them at all — and the API's own answer
@@ -48,9 +54,23 @@ interface ProjectEntry {
   actionSub?: Subscription;
 }
 
+/**
+ * What happened to a registered project. `edited` is a recorded, undone or
+ * redone action, `marked` a change made outside the history.
+ */
+export interface ProjectStoreChange {
+  project: Project;
+  kind: 'registered' | 'edited' | 'marked' | 'saved' | 'updated' | 'removed';
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProjectMetadataStore {
   private readonly _entries = new SignalMap<Project, ProjectEntry>();
+  private readonly _changes$ = new Subject<ProjectStoreChange>();
+
+  /** Fires synchronously, after the change is in the store. */
+  public readonly changes$: Observable<ProjectStoreChange> =
+    this._changes$.asObservable();
 
   public readonly anyDirty = computed(() => {
     for (const entry of this._entries.values()) {
@@ -76,10 +96,11 @@ export class ProjectMetadataStore {
     };
     if (trackDirty) {
       entry.actionSub = project.actionManager.actionChange$.subscribe(() => {
-        this.markDirty(project);
+        this._setDirty(project, 'edited');
       });
     }
     this._entries.set(project, entry);
+    this._changes$.next({ project, kind: 'registered' });
   }
 
   public getMetadata(project: Project): ProjectMetadata | undefined {
@@ -114,14 +135,20 @@ export class ProjectMetadataStore {
     if (!entry) return;
     entry.actionSub?.unsubscribe();
     this._entries.delete(project);
+    this._changes$.next({ project, kind: 'removed' });
   }
 
   public markDirty(project: Project): void {
+    this._setDirty(project, 'marked');
+  }
+
+  private _setDirty(project: Project, kind: 'edited' | 'marked'): void {
     const entry = this._entries.get(project);
     if (!entry) return;
     entry.dirtyVersion++;
     entry.lastEditedAt = Date.now();
     entry.dirty.set(true);
+    this._changes$.next({ project, kind });
   }
 
   /**
@@ -136,6 +163,7 @@ export class ProjectMetadataStore {
     const entry = this._entries.get(project);
     if (!entry) return;
     entry.dirty.set(false);
+    this._changes$.next({ project, kind: 'saved' });
   }
 
   public isDirty(project: Project): boolean {
@@ -193,5 +221,6 @@ export class ProjectMetadataStore {
       ...entry,
       metadata: { ...entry.metadata, ...patch }
     });
+    this._changes$.next({ project, kind: 'updated' });
   }
 }

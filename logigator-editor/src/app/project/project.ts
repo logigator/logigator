@@ -40,6 +40,12 @@ export interface UserInputEvent {
   readonly slot: number;
 }
 
+/**
+ * What a tap on a port did, for the surfaces that explain it: added a bubble,
+ * or met a custom component's port, which takes none.
+ */
+export type PortTapOutcome = 'negated' | 'custom-refused';
+
 export class Project extends Container {
   public readonly actionManager = new ActionManager(this);
   public readonly selectionManager = new SelectionManager(this);
@@ -75,11 +81,15 @@ export class Project extends Container {
   }>();
   // Payload: clockwise quarter-turns.
   private readonly _rotateRequest$ = new Subject<number>();
+  private readonly _cancelRequest$ = new Subject<void>();
   // User inputs operated during simulation. A Subject rather than a direct
   // call keeps the model layer service-free.
   private readonly _userInput$ = new Subject<UserInputEvent>();
   // Inspectable components tapped during simulation.
   private readonly _inspectRequest$ = new Subject<Component>();
+
+  private readonly _componentPlaced$ = new Subject<Component>();
+  private readonly _portTap$ = new Subject<PortTapOutcome>();
 
   private readonly _connectionPoints = new ConnectionPointManager(
     () => this.scale.x
@@ -351,6 +361,23 @@ export class Project extends Container {
     this._inspectRequest$.next(component);
   }
 
+  /** A component the user placed by hand; no paste, load or redo. */
+  public get componentPlaced$(): Observable<Component> {
+    return this._componentPlaced$.asObservable();
+  }
+
+  public emitComponentPlaced(component: Component): void {
+    this._componentPlaced$.next(component);
+  }
+
+  public get portTap$(): Observable<PortTapOutcome> {
+    return this._portTap$.asObservable();
+  }
+
+  public emitPortTap(outcome: PortTapOutcome): void {
+    this._portTap$.next(outcome);
+  }
+
   public get pasteRequest$(): Observable<{
     components: Component[];
     wires: Wire[];
@@ -372,6 +399,18 @@ export class Project extends Container {
    */
   public requestSelectionRotation(steps: number): void {
     this._rotateRequest$.next(steps);
+  }
+
+  public get cancelRequest$(): Observable<void> {
+    return this._cancelRequest$.asObservable();
+  }
+
+  /**
+   * Asks the interaction layer to drop any uncommitted gesture and preview,
+   * synchronously, so every element is back in the project or gone.
+   */
+  public cancelInteraction(): void {
+    this._cancelRequest$.next();
   }
 
   /**
@@ -646,13 +685,18 @@ export class Project extends Container {
   }
 
   public override destroy(options?: DestroyOptions): void {
+    // A session cancels against live elements, so it has to end before they go.
+    this.cancelInteraction();
     this._themeEffect?.destroy();
     this._selectionRectSub.unsubscribe();
     this._ticker$.complete();
     this._pasteRequest$.complete();
     this._rotateRequest$.complete();
+    this._cancelRequest$.complete();
     this._userInput$.complete();
     this._inspectRequest$.complete();
+    this._portTap$.complete();
+    this._componentPlaced$.complete();
     this.actionManager.destroy();
     for (const sub of this._portsChangeSubs.values()) {
       sub.unsubscribe();

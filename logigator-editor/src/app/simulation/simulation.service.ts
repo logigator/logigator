@@ -291,6 +291,12 @@ export class SimulationService {
       return [];
     }
 
+    // The compiled board maps live elements, so what only the open gesture or
+    // the selection holds (detached elements, a provisional scissor cut) has to
+    // settle first.
+    project.cancelInteraction();
+    project.selectionManager.clear();
+
     const board = this.compiler.compile(project);
     if (board.diagnostics.length > 0) {
       // Ports that no longer match their plugs are fixed in the Ports panel,

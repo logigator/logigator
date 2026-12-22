@@ -20,8 +20,9 @@ import { LoginPage } from './pages/auth/login/login-page';
 import { RegisterPage } from './pages/auth/register/register-page';
 import { ResetPasswordPage } from './pages/auth/reset-password/reset-password-page';
 import { VerifyEmailPage } from './pages/auth/verify-email/verify-email-page';
+import { ModerationPage } from './pages/moderation/moderation-page';
 import { NotFoundPage } from './pages/not-found/not-found-page';
-import { deploymentGuard, guestGuard } from './user/auth-guards';
+import { authGuard, deploymentGuard, guestGuard } from './user/auth-guards';
 import { PageMeta } from './seo/seo.service';
 
 /**
@@ -146,6 +147,18 @@ const localizedRoutes: Routes = [
         titleKey: 'pages.verifyEmail.title',
         // The URL is the token, so it is neither an index entry nor a step.
         noindex: () => true,
+        breadcrumb: false
+      } satisfies PageMeta
+    }
+  },
+  // Where a report mail links: one report, for a moderator's account.
+  {
+    path: 'moderation/:reportId',
+    component: ModerationPage,
+    canActivate: [authGuard],
+    data: {
+      seo: {
+        titleKey: 'pages.moderation.title',
         breadcrumb: false
       } satisfies PageMeta
     }

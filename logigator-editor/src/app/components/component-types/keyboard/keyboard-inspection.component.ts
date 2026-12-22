@@ -357,7 +357,9 @@ export class KeyboardInspectionComponent {
     field.focus({ preventScroll: true });
   }
 
-  protected onKeyDown(e: KeyboardEvent): void {
+  protected onKeyDown(e: Event): void {
+    // Autofill and extensions dispatch a bare `Event` as a keydown.
+    if (!(e instanceof KeyboardEvent)) return;
     if (e.isComposing || DEFERRED_KEYS.has(e.key)) return;
     if (e.repeat) {
       e.preventDefault();

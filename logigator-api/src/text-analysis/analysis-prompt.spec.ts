@@ -20,7 +20,7 @@ const sha256 = (text: string) =>
 describe('the text analysis request', () => {
   it('sends the evaluated system prompt', () => {
     expect(sha256(TEXT_ANALYSIS_SYSTEM_PROMPT)).toBe(
-      'c03eddd17e9268b3540a02477d27f5a6c47948105176b18b5dfb5537d830a57b'
+      '118f1f6ea233af7ccf219d7e588b60838a2da15d33948c7218521e0a08c3e9d6'
     );
   });
 

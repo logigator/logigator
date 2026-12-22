@@ -21,12 +21,12 @@ In a window 1024 px wide or narrower, the editor switches to a touch layout with
 
 ## Tutorial and tips {#tutorial-and-tips}
 
-On your first visit, a card over the board offers a tutorial that builds an AND gate with two switches and an LED. It takes about a minute. Start tutorial begins it, the ✕ closes the card, and Skip tutorial ends the tutorial at any step.
+On your first visit, a card over the board offers a tutorial that builds an AND gate with two switches and an LED. It takes about a minute. Start tutorial begins it, the ✕ closes the card, and Skip tutorial ends the tutorial at any step. Help → Start Tutorial starts it again later, on a new board.
 
 The first time you use certain tools, such as the Wire tool or scissor select, a short tip explains them. Another tip explains the orange wire the first time a [conflict](docs:simulation#conflicting-signals) appears during simulation. Each tip appears once.
 
 - Turn off all tips, in any tip, stops them all. So does switching off the Show onboarding tips setting.
-- Help → Show Tips Again turns them back on, shows the ones you have already seen again, and brings back the tutorial card.
+- Help → Show Tips Again turns them back on and shows the ones you have already seen again.
 
 ## Help menu {#help-menu}
 
@@ -37,7 +37,7 @@ The first time you use certain tools, such as the Wire tool or scissor select, a
 
 ## Reporting a problem {#reporting-a-problem}
 
-The bug button in the bottom-right corner opens Report a problem. Describe what you did before it went wrong. Your current project, browser details and recent activity are attached to the report. If the editor hits an unexpected error, the same form opens by itself with the error details included.
+The bug button in the bottom-right corner opens Report a problem. Describe what you did and what went wrong, and leave an email address if you would like an answer. Your current project, browser details and recent activity are attached to the report. If the editor hits an unexpected error, the same form opens by itself with the error details included.
 
 ## See also {#see-also}
 

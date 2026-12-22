@@ -6,7 +6,7 @@ import { TranslationService } from '../translation/translation.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AnalyticsEvent, DialogId } from '../analytics/analytics.mapping';
 import { ReportErrorApiService } from '../api/services/report-error-api.service';
-import type { ReportErrorRequest } from '@logigator/contract';
+import { isApiError, type ReportErrorRequest } from '@logigator/contract';
 import { PersistenceService } from '../persistence/persistence.service';
 import { ProjectDumpService } from '../persistence/dump/project-dump.service';
 import { ProjectService } from '../project/project.service';
@@ -16,7 +16,8 @@ import { ClientInfoService } from './client-info.service';
 import {
   BugReportDialogComponent,
   type BugReportDialogData,
-  type BugReportErrorContext
+  type BugReportErrorContext,
+  type BugReportResult
 } from './bug-report-dialog.component';
 
 const CONTEXT = 'BugReportService';
@@ -46,6 +47,15 @@ const DUMP_MAX = 2_000_000;
 const ERROR_REPORT_COOLDOWN_MS = 15000;
 
 /**
+ * Manual reports one browser may send per window. The API holds the same limit
+ * per account, but knows a signed-out visitor only by an address that a whole
+ * class can share.
+ */
+const MANUAL_REPORT_LIMIT = 3;
+const MANUAL_REPORT_WINDOW_MS = 60 * 60 * 1000;
+const MANUAL_REPORTS_KEY = 'logigator.bug-report.sent-at';
+
+/**
  * Owns the bug-report flow: opening the dialog (manually, or from an uncaught
  * error), assembling the payload (client environment, project dump, recent
  * logs, error context) and submitting it.
@@ -73,8 +83,15 @@ export class BugReportService {
   /** `performance.now()` before which error-triggered reports are suppressed. */
   private suppressErrorsUntil = 0;
 
-  /** Opens the report dialog from the badge. */
+  /** Opens the report dialog from the badge, unless this browser is over its limit. */
   public openManualReport(): void {
+    if (this.recentManualReports().length >= MANUAL_REPORT_LIMIT) {
+      this.toast.warn(
+        this.translation.translate('bugReport.limitReached'),
+        CONTEXT
+      );
+      return;
+    }
     void this.openDialog({ mode: 'manual' }).catch((err: unknown) =>
       this.logging.error(err, CONTEXT)
     );
@@ -118,39 +135,82 @@ export class BugReportService {
       });
       if (!ref) return;
 
-      const message = await firstValueFrom(ref.onClose);
+      const result = await firstValueFrom(ref.onClose);
       // Dismissing resolves to `undefined`; only an explicit send submits.
-      if (typeof message === 'string') {
-        const payload = this.buildPayload(message, data.error);
+      if (result) {
+        const payload = this.buildPayload(result, data.error);
         this.analytics.capture(AnalyticsEvent.BugReportSubmitted, {
           mode: data.mode,
           correlation_id: payload.correlationId
         });
-        this.submit(payload);
+        this.submit(payload, data.mode);
       }
     } finally {
       this.active = false;
     }
   }
 
-  private submit(payload: ReportErrorRequest): void {
+  private submit(
+    payload: ReportErrorRequest,
+    mode: BugReportDialogData['mode']
+  ): void {
     this.api.report(payload).subscribe({
-      next: () =>
+      next: () => {
+        if (mode === 'manual') this.recordManualReport();
         this.toast.success(
           this.translation.translate('bugReport.sent'),
           CONTEXT
-        ),
-      error: (err: unknown) =>
+        );
+      },
+      error: (err: unknown) => {
+        if (isApiError(err, 'rate_limited')) {
+          this.toast.warn(
+            this.translation.translate('bugReport.limitReached'),
+            CONTEXT
+          );
+          return;
+        }
         this.toast.error(
           this.translation.translate('bugReport.failed'),
           CONTEXT,
           err
-        )
+        );
+      }
     });
   }
 
+  /** When this browser sent its manual reports of the current window. */
+  private recentManualReports(): number[] {
+    try {
+      const stored: unknown = JSON.parse(
+        localStorage.getItem(MANUAL_REPORTS_KEY) ?? '[]'
+      );
+      if (!Array.isArray(stored)) return [];
+      const now = Date.now();
+      return stored.filter(
+        (at): at is number =>
+          typeof at === 'number' &&
+          at <= now &&
+          now - at < MANUAL_REPORT_WINDOW_MS
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  private recordManualReport(): void {
+    try {
+      localStorage.setItem(
+        MANUAL_REPORTS_KEY,
+        JSON.stringify([...this.recentManualReports(), Date.now()])
+      );
+    } catch {
+      // Storage is full or blocked; the API's own limits still hold.
+    }
+  }
+
   private buildPayload(
-    userMessage: string,
+    result: BugReportResult,
     error?: BugReportErrorContext
   ): ReportErrorRequest {
     const payload: ReportErrorRequest = {
@@ -158,7 +218,8 @@ export class BugReportService {
       // Links the report to the matching PostHog event: an error report
       // reuses the id minted for its `$exception`, a manual report mints one.
       correlationId: error?.correlationId ?? uuidv4(),
-      userMessage: userMessage || undefined,
+      userMessage: result.message || undefined,
+      contactEmail: result.contactEmail,
       // The raw UA is the most reliable client field; `client` also carries a
       // coarse parsed browser/OS, which a mislabelled parse can get wrong.
       userAgent: this.keepHead(navigator.userAgent, USER_AGENT_MAX),

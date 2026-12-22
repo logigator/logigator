@@ -19,7 +19,7 @@ import { EditorSettingsService } from '../settings/editor-settings.service';
  */
 export type OnboardingPlatform = 'desktop' | 'compact';
 
-/** The flagship first-run tutorial, launched only from the first-run nudge. */
+/** The flagship first-run tutorial. */
 export const GETTING_STARTED_TUTORIAL = 'getting-started';
 
 const COMPLETED_TUTORIALS_KEY = 'logigator.onboarding.completed-tutorials';
@@ -48,9 +48,9 @@ export class OnboardingService {
     this.loadBool(NUDGE_DISMISSED_KEY, false)
   );
   /**
-   * Whether the first-run "take the tutorial" nudge has been dismissed. It is
-   * the only launch path — there is no auto-start — and never returns once
-   * dismissed or once the tutorial starts.
+   * Whether the first-run "take the tutorial" nudge has been dismissed. It
+   * never returns once dismissed or once the tutorial starts; the menu keeps
+   * offering the tutorial.
    */
   public readonly nudgeDismissed = this._nudgeDismissed.asReadonly();
 
@@ -80,8 +80,8 @@ export class OnboardingService {
   }
 
   /**
-   * Re-enables tips and forgets every seen hint, completed tutorial and the
-   * nudge dismissal, so the whole surface can be met again.
+   * Re-enables tips and forgets every seen hint, and every completed tutorial,
+   * since that suppresses hints too. The nudge stays gone.
    */
   public showTipsAgain(): void {
     this.logging.debug('show tips again (reset)', 'OnboardingService');
@@ -89,8 +89,8 @@ export class OnboardingService {
     this.saveSet(SEEN_HINTS_KEY, this._seenHints);
     this._completedTutorials.clear();
     this.saveSet(COMPLETED_TUTORIALS_KEY, this._completedTutorials);
-    this._nudgeDismissed.set(false);
-    this.saveBool(NUDGE_DISMISSED_KEY, false);
+    // Someone who turned the tips off with the nudge still up is done with it.
+    if (!this.tipsEnabled()) this.dismissNudge();
     this.settings.onboardingTips.set(true);
   }
 
