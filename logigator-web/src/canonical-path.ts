@@ -8,8 +8,11 @@
  * it then gives whatever status the page set. The 404 page sets one, so
  * `/en/verify-email/<token>//` answers a `Location` header and a `404` beside
  * it, which is a blank page rather than either.
+ *
+ * A backslash is a separator too, because browsers read it as one: `/\evil.com`
+ * in a `Location` header names another host.
  */
 export function canonicalPath(pathname: string): string | null {
-  const canonical = pathname.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1');
+  const canonical = pathname.replace(/[\\/]+/g, '/').replace(/(.)\/$/, '$1');
   return canonical === pathname ? null : canonical;
 }

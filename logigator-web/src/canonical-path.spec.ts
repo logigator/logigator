@@ -14,13 +14,18 @@ describe('canonicalPath', () => {
     );
   });
 
+  it('reads a backslash as a separator', () => {
+    expect(canonicalPath('/\\evil.com')).toBe('/evil.com');
+    expect(canonicalPath('/en\\login\\')).toBe('/en/login');
+  });
+
   it('drops a trailing slash', () => {
     expect(canonicalPath('/en/login/')).toBe('/en/login');
     expect(canonicalPath('/en/')).toBe('/en');
   });
 
   it('is a fixed point: its own output is canonical', () => {
-    for (const path of ['/en//', '///', '/en///login//']) {
+    for (const path of ['/en//', '///', '/en///login//', '/\\/\\en\\']) {
       expect(canonicalPath(canonicalPath(path) as string)).toBeNull();
     }
   });
