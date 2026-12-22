@@ -7,7 +7,7 @@ import {
   runInInjectionContext,
   untracked
 } from '@angular/core';
-import type { PostHog } from 'posthog-js';
+import type { CaptureResult, PostHog } from 'posthog-js';
 import { firstValueFrom } from 'rxjs';
 import { MetaApiService } from '../api/services/meta-api.service';
 import { TranslationService } from '../translation/translation.service';
@@ -32,6 +32,16 @@ export const ANALYTICS_SOURCES = new InjectionToken<readonly (() => void)[]>(
  * with the website's `APP_ID`.
  */
 const APP_ID = 'editor-v2';
+
+/**
+ * Names this app on an event as it is sent. A super property would not do: the
+ * website registers into the same store, so with both open the last one would
+ * label both.
+ */
+function stampApp(event: CaptureResult | null): CaptureResult | null {
+  if (event) event.properties = { ...event.properties, app: APP_ID };
+  return event;
+}
 
 /** Ceiling on the {@link AnalyticsService.captureWhenReady} queue, so a session
  * that never answers the consent prompt cannot grow it without bound. */
@@ -206,6 +216,7 @@ export class AnalyticsService {
       autocapture: false,
       // `GlobalErrorHandler` decides what is reported, under an id of its own.
       capture_exceptions: false,
+      before_send: stampApp,
       // HTTPS-only identity cookie.
       secure_cookie: true,
       // No feature flags / experiments are used, so skip the /flags request.
@@ -235,22 +246,18 @@ export class AnalyticsService {
   }
 
   /**
-   * Stamps {@link APP_ID} and the active UI language on every event, so
-   * language is a breakdown on any event rather than a funnel over the one-off
-   * `setting_changed`. PostHog's `$browser_language` cannot stand in: the app
-   * resolves its language from the persisted setting, falling back to `en`,
-   * never from the browser.
+   * Stamps the active UI language on every event, so language is a breakdown on
+   * any event rather than a funnel over the one-off `setting_changed`.
+   * PostHog's `$browser_language` cannot stand in: the app resolves its language
+   * from the persisted setting, falling back to `en`, never from the browser.
    *
    * Re-run on each language change and each consent grant, since the package
    * import can land long after startup.
    */
   private registerSuperProperties(): void {
-    if (!this.initialized) return;
+    if (!this.initialized || !this.uiLanguage) return;
     try {
-      this.posthog?.register({
-        app: APP_ID,
-        ...(this.uiLanguage ? { ui_language: this.uiLanguage } : {})
-      });
+      this.posthog?.register({ ui_language: this.uiLanguage });
     } catch {
       // Analytics must never break the surrounding operation.
     }

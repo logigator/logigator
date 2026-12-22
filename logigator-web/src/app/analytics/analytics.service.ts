@@ -7,7 +7,7 @@ import {
   untracked
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import type { PostHog } from 'posthog-js';
+import type { CaptureResult, PostHog } from 'posthog-js';
 import { ConsentService } from '../consent/consent.service';
 import { DeploymentService } from '../api/deployment.service';
 import { environment } from '../../environments/environment';
@@ -19,6 +19,16 @@ import { TranslationService } from '../translation/translation.service';
  * sync with the editor's `APP_ID`.
  */
 const APP_ID = 'website';
+
+/**
+ * Names this app on an event as it is sent. A super property would not do: the
+ * editor registers into the same store, so with both open the last one would
+ * label both.
+ */
+function stampApp(event: CaptureResult | null): CaptureResult | null {
+  if (event) event.properties = { ...event.properties, app: APP_ID };
+  return event;
+}
 
 /**
  * Vendor-neutral product-analytics sink over `posthog-js`, mirroring the
@@ -129,6 +139,7 @@ export class AnalyticsService {
       advanced_disable_feature_flags: true,
       // Core Web Vitals, which is what a content site is judged on.
       capture_performance: true,
+      before_send: stampApp,
       loaded: () => this.registerSuperProperties(posthog)
     });
     this.initialized = true;
@@ -136,9 +147,9 @@ export class AnalyticsService {
   }
 
   /**
-   * Stamps {@link APP_ID} and the page's language on every event, so language
-   * is a breakdown on any event. PostHog's `$browser_language` cannot stand in:
-   * the language is the URL's first segment, negotiated per document.
+   * Stamps the page's language on every event, so language is a breakdown on
+   * any event. PostHog's `$browser_language` cannot stand in: the language is the
+   * URL's first segment, negotiated per document.
    *
    * Registered from `loaded` rather than after `init` returns, because the
    * session's `$pageview` is captured from a timeout PostHog schedules in that
@@ -147,7 +158,7 @@ export class AnalyticsService {
    */
   private registerSuperProperties(instance: PostHog): void {
     try {
-      instance.register({ app: APP_ID, ui_language: this.uiLanguage });
+      instance.register({ ui_language: this.uiLanguage });
     } catch {
       // Analytics must never break the surrounding operation.
     }
