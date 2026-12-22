@@ -44,6 +44,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Erweiterung Text einfügt.
 - iPads mit einer aktuellen Version von Safari bekommen nicht mehr gemeldet, dass
   ihr Browser nicht unterstützt wird.
+- Lässt sich eine Datei nicht importieren, erfährst du jetzt, warum: Es ist keine
+  Logigator-Datei, sie ist beschädigt oder stammt aus einer neueren Version.
 
 ## [2.3.1] - 2026-12-15
 

@@ -336,7 +336,9 @@ offset 6   gzip(utf8(json))      …         the CircuitFileService JSON string
   hides Export to File for read-only `source:'share'` documents and
   `exportProjectToFile` throws for them as defense in depth.
 - **Import accepts both `.lgix` and plain `.json`**, branching on the magic, so
-  the permanent legacy `.json` import keeps working.
+  the permanent legacy `.json` import keeps working. A file it cannot read
+  throws an `ImportError` saying whether it is no circuit at all, damaged, or of
+  a newer version; the dialog has a message for each.
 
 Only the file boundary uses the container: gzip is a transport concern. The
 IndexedDB store holds the plain `toJson` string, and the API stores the same

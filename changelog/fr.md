@@ -43,6 +43,8 @@ la plus récente est indiquée en premier.
   extension remplit du texte.
 - Les iPad avec une version récente de Safari n'affichent plus que leur navigateur
   n'est pas pris en charge.
+- Quand l'import d'un fichier échoue, l'éditeur dit pourquoi : ce n'est pas un
+  fichier Logigator, il est endommagé ou il vient d'une version plus récente.
 
 ## [2.3.1] - 2026-12-15
 

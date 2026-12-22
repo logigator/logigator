@@ -19,6 +19,10 @@ import {
 } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PersistenceService } from '../../../persistence/persistence.service';
+import {
+  ImportError,
+  type ImportFailure
+} from '../../../persistence/file/import-error';
 import { UploadCoordinatorService } from '../../upload/upload-coordinator.service';
 import { DiscardChangesService } from '../../discard-changes.service';
 import { ToastService } from '../../../logging/toast.service';
@@ -34,6 +38,12 @@ import { DocsLinkComponent } from '../../docs-link/docs-link.component';
 import { DOCS_LINKS } from '../../../documentation/docs-links';
 
 const PAGE_SIZE = 20;
+
+const IMPORT_FAILURE_KEYS = {
+  foreign: 'openProjectDialog.errors.importForeign',
+  damaged: 'openProjectDialog.errors.importDamaged',
+  newer: 'openProjectDialog.errors.importNewer'
+} as const satisfies Record<ImportFailure, string>;
 
 @Component({
   selector: 'app-open-project-dialog',
@@ -314,17 +324,12 @@ export class OpenProjectDialogComponent implements OnInit {
         .importProjectFromFile(data)
         .then(() => this.ref.close())
         .catch((err: unknown) => {
-          const message = err instanceof Error ? err.message : String(err);
-          this.toastService.error(
-            this.translation.translate(
-              'openProjectDialog.errors.importFailed',
-              {
-                detail: message
-              }
-            ),
-            this.ctx,
-            err
+          const message = this.translation.translate(
+            err instanceof ImportError
+              ? IMPORT_FAILURE_KEYS[err.failure]
+              : 'openProjectDialog.errors.importFailed'
           );
+          this.toastService.error(message, this.ctx, err);
           this.importError.set(message);
         });
     };

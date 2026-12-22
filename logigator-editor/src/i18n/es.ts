@@ -692,7 +692,12 @@ const es: TranslationSchema = {
       openCloud: 'No se pudo abrir el proyecto de la nube.',
       deleteCloud: 'No se pudo eliminar el proyecto de la nube.',
       renameCloud: 'No se pudo renombrar el proyecto de la nube.',
-      importFailed: 'No se pudo importar el archivo: {{detail}}',
+      importFailed: 'No se pudo importar el archivo.',
+      importForeign:
+        'Esto no es un archivo de Logigator. Los archivos exportados desde el editor terminan en .lgix o .json.',
+      importDamaged: 'El archivo está dañado y no se puede abrir.',
+      importNewer:
+        'Este archivo se creó con una versión más reciente de Logigator. Recarga la página para obtener la última versión e inténtalo de nuevo.',
       readFailed: 'No se pudo leer el archivo seleccionado.'
     }
   },

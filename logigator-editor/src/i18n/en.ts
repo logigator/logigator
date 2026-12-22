@@ -687,7 +687,12 @@ const en = {
       openCloud: 'Could not open the cloud project.',
       deleteCloud: 'Could not delete the cloud project.',
       renameCloud: 'Could not rename the cloud project.',
-      importFailed: 'Could not import the file: {{detail}}',
+      importFailed: 'Could not import the file.',
+      importForeign:
+        "This isn't a Logigator file. Files exported from the editor end in .lgix or .json.",
+      importDamaged: "The file is damaged and can't be opened.",
+      importNewer:
+        'This file was made with a newer version of Logigator. Reload the page to get the latest version, then try again.',
       readFailed: 'Could not read the selected file.'
     }
   },

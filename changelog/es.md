@@ -42,6 +42,8 @@ reciente se muestra primero.
   extensión rellena texto.
 - Los iPad con una versión actual de Safari ya no reciben el aviso de que su
   navegador no es compatible.
+- Si un archivo no se puede importar, ahora se te dice por qué: no es un archivo
+  de Logigator, está dañado o se creó con una versión más reciente.
 
 ## [2.3.1] - 2026-12-15
 

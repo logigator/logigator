@@ -34,6 +34,7 @@ import { BrowserProjectStore } from './browser/browser-project.store';
 import { BrowserComponentStore } from './browser/browser-component.store';
 import { ComponentIdMapStore } from './browser/component-id-map.store';
 import { CircuitFileService } from './file/circuit-file.service';
+import type { ImportFailure } from './file/import-error';
 import { CustomComponentRegistry } from '../components/custom/custom-component-registry.service';
 import { ComponentProviderService } from '../components/component-provider.service';
 import { CustomComponent } from '../components/custom/custom-component';
@@ -1481,6 +1482,21 @@ describe('PersistenceService', () => {
       const project = await service.importProjectFromFile(data);
 
       expect(metadataStore.getMetadata(project)!.name).toBe('Plain');
+    });
+
+    it('importProjectFromFile says what is wrong with a file it cannot read', async () => {
+      const lgix = await encodeLgix('{"version":1}');
+      const cases: [Uint8Array<ArrayBuffer>, ImportFailure][] = [
+        [new Uint8Array(lgix.subarray(0, lgix.length - 8)), 'damaged'],
+        [new TextEncoder().encode('<circuit/>'), 'foreign'],
+        [new TextEncoder().encode('{"version":99,"components":[]}'), 'newer']
+      ];
+      for (const [bytes, failure] of cases) {
+        await expect(
+          service.importProjectFromFile(bytes.buffer)
+        ).rejects.toMatchObject({ name: 'ImportError', failure });
+      }
+      expect(browserStore.records.size).toBe(0);
     });
   });
 

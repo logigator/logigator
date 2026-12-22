@@ -698,7 +698,12 @@ const de: TranslationSchema = {
       openCloud: 'Das Cloud-Projekt konnte nicht geöffnet werden.',
       deleteCloud: 'Das Cloud-Projekt konnte nicht gelöscht werden.',
       renameCloud: 'Das Cloud-Projekt konnte nicht umbenannt werden.',
-      importFailed: 'Die Datei konnte nicht importiert werden: {{detail}}',
+      importFailed: 'Die Datei konnte nicht importiert werden.',
+      importForeign:
+        'Das ist keine Logigator-Datei. Aus dem Editor exportierte Dateien enden auf .lgix oder .json.',
+      importDamaged: 'Die Datei ist beschädigt und lässt sich nicht öffnen.',
+      importNewer:
+        'Diese Datei wurde mit einer neueren Version von Logigator erstellt. Lade die Seite neu, um die aktuelle Version zu bekommen, und versuche es noch einmal.',
       readFailed: 'Die ausgewählte Datei konnte nicht gelesen werden.'
     }
   },

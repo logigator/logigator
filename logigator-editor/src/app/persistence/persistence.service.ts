@@ -4,6 +4,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { TranslationService } from '../translation/translation.service';
 import { TranslationKey } from '../translation/translation-key.model';
 import { CircuitFileService } from './file/circuit-file.service';
+import { toImportError } from './file/import-error';
 import { BrowserProjectStore } from './browser/browser-project.store';
 import {
   BrowserComponentSummary,
@@ -67,6 +68,8 @@ export interface LoadAttemptOptions {
    */
   deferNotFound?: boolean;
 }
+
+type DecodedCircuit = ReturnType<CircuitFileService['fromJson']>;
 
 @Injectable({ providedIn: 'root' })
 export class PersistenceService {
@@ -331,10 +334,14 @@ export class PersistenceService {
   async importProjectFromFile(data: ArrayBuffer): Promise<Project> {
     const bytes = new Uint8Array(data);
     const isLgix = hasLgixMagic(bytes);
-    const json = isLgix
-      ? await decodeLgix(bytes)
-      : new TextDecoder().decode(bytes);
-    const project = await this.importProjectFromJson(json);
+    const text = isLgix ? null : new TextDecoder().decode(bytes);
+    let circuit: DecodedCircuit;
+    try {
+      circuit = this.circuitFile.fromJson(text ?? (await decodeLgix(bytes)));
+    } catch (err) {
+      throw toImportError(err, text);
+    }
+    const project = await this.importCircuit(circuit);
     this.analytics.capture(AnalyticsEvent.ProjectImported, {
       format: isLgix ? 'lgix' : 'json'
     });
@@ -348,8 +355,16 @@ export class PersistenceService {
    * types are dropped with a warning.
    */
   async importProjectFromJson(content: string): Promise<Project> {
-    const { name, attribution, components, wires, skippedCustom } =
-      this.circuitFile.fromJson(content);
+    return this.importCircuit(this.circuitFile.fromJson(content));
+  }
+
+  private async importCircuit({
+    name,
+    attribution,
+    components,
+    wires,
+    skippedCustom
+  }: DecodedCircuit): Promise<Project> {
     warnSkippedCustoms(
       this.toast,
       this.translation,
