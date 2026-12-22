@@ -1015,6 +1015,7 @@ const fr: TranslationSchema = {
     shareLoadFailed: 'Impossible de charger le circuit partagé.',
     shareAuthRequired:
       'Connectez-vous pour ajouter ce circuit partagé à votre bibliothèque cloud.',
+    shareSignIn: 'Se connecter',
     shareCloned: 'Circuit partagé cloné dans votre bibliothèque cloud.',
     shareCloneFailed: 'Impossible de cloner le circuit partagé.',
     dumpElementCountChanged:

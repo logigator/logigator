@@ -44,6 +44,8 @@ reciente se muestra primero.
   navegador no es compatible.
 - Si un archivo no se puede importar, ahora se te dice por qué: no es un archivo
   de Logigator, está dañado o se creó con una versión más reciente.
+- Al añadir un circuito compartido a tu biblioteca sin haber iniciado sesión,
+  ahora aparece un aviso con un botón para iniciarla en lugar de un error.
 
 ## [2.3.1] - 2026-12-15
 

@@ -1019,6 +1019,7 @@ const de: TranslationSchema = {
     shareLoadFailed: 'Die geteilte Schaltung konnte nicht geladen werden.',
     shareAuthRequired:
       'Melde dich an, um diese geteilte Schaltung zu deiner Cloud-Bibliothek hinzuzufügen.',
+    shareSignIn: 'Anmelden',
     shareCloned: 'Geteilte Schaltung in deine Cloud-Bibliothek geklont.',
     shareCloneFailed: 'Die geteilte Schaltung konnte nicht geklont werden.',
     dumpElementCountChanged:

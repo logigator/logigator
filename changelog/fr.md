@@ -45,6 +45,8 @@ la plus récente est indiquée en premier.
   n'est pas pris en charge.
 - Quand l'import d'un fichier échoue, l'éditeur dit pourquoi : ce n'est pas un
   fichier Logigator, il est endommagé ou il vient d'une version plus récente.
+- Ajouter un circuit partagé à votre bibliothèque sans être connecté affiche
+  maintenant un message avec un bouton de connexion au lieu d'une erreur.
 
 ## [2.3.1] - 2026-12-15
 

@@ -1000,6 +1000,7 @@ const en = {
     shareLoadFailed: 'Could not load the shared circuit.',
     shareAuthRequired:
       'Sign in to add this shared circuit to your cloud library.',
+    shareSignIn: 'Sign in',
     shareCloned: 'Shared circuit cloned to your cloud library.',
     shareCloneFailed: 'Could not clone the shared circuit.',
     dumpElementCountChanged:

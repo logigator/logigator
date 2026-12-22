@@ -1232,6 +1232,10 @@ describe('PersistenceService', () => {
     it('rejects with AuthRequiredError when the clone needs a session', async () => {
       // Reading a share needs no session — the link is the capability — but
       // cloning writes into an account, and the API is what says so.
+      const toast = TestBed.inject(ToastService);
+      const error = vi.spyOn(toast, 'error');
+      const hint = vi.spyOn(toast, 'infoWithAction');
+      const openTab = vi.spyOn(window, 'open').mockReturnValue(null);
       const promise = service.cloneShare('project', 'link-1');
 
       httpMock
@@ -1242,6 +1246,11 @@ describe('PersistenceService', () => {
         });
 
       await expect(promise).rejects.toEqual(expect.any(AuthRequiredError));
+      // Expected, so it is a hint that leads to the sign-in and no error.
+      expect(error).not.toHaveBeenCalled();
+      hint.mock.calls[0][2].handler();
+      expect(openTab).toHaveBeenCalledWith('/login', '_blank', 'noopener');
+      openTab.mockRestore();
     });
 
     it('clones, loads, sets as main, and updates URL', async () => {

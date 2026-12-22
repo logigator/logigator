@@ -42,6 +42,8 @@ listed first.
   not supported.
 - Importing a file that can't be opened now says why: it isn't a Logigator file,
   it is damaged, or it was made with a newer version.
+- Adding a shared circuit to your library while signed out now shows a hint with a
+  button to sign in, instead of an error.
 
 ## [2.3.1] - 2026-12-15
 

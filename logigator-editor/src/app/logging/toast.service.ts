@@ -107,6 +107,22 @@ export class ToastService {
     });
   }
 
+  /** A hint offering a one-click follow-up; it stays, as every offer does. */
+  public infoWithAction(
+    message: string,
+    context: string,
+    action: ToastAction
+  ): void {
+    this.logging.info(message, context);
+    this.messageService.add({
+      severity: 'info',
+      summary: this.translation.translate('logging.info'),
+      detail: message,
+      life: 0,
+      action
+    });
+  }
+
   private reportError(message: string, context: string, cause?: unknown): void {
     this.logging.error(cause ?? message, context);
     this.analytics.capture(AnalyticsEvent.ErrorShown, {

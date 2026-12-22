@@ -36,6 +36,7 @@ import {
   PREVIEW_SIZE
 } from '../../rendering/board-snapshot.service';
 import { WebpSupportService } from '../../rendering/webp-support.service';
+import { LOGIN_URL } from '../../user/login-url';
 import { UserService } from '../../user/user.service';
 import { whenIdle } from '../../utils/scheduling';
 
@@ -385,10 +386,13 @@ export class ServerPersistenceGateway {
       // Cloning writes into an account, so it is the one half of sharing that
       // needs a session.
       if (isApiError(err, 'unauthorized')) {
-        this.toast.error(
+        this.toast.infoWithAction(
           this.translation.translate('persistence.shareAuthRequired'),
           'ServerPersistenceGateway',
-          `Cannot clone share ${linkId}: user not authenticated`
+          {
+            label: this.translation.translate('persistence.shareSignIn'),
+            handler: () => window.open(LOGIN_URL, '_blank', 'noopener')
+          }
         );
         throw new AuthRequiredError();
       }

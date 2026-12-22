@@ -1007,6 +1007,7 @@ const es: TranslationSchema = {
     shareLoadFailed: 'No se pudo cargar el circuito compartido.',
     shareAuthRequired:
       'Inicia sesión para añadir este circuito compartido a tu biblioteca en la nube.',
+    shareSignIn: 'Iniciar sesión',
     shareCloned: 'Circuito compartido clonado a tu biblioteca en la nube.',
     shareCloneFailed: 'No se pudo clonar el circuito compartido.',
     dumpElementCountChanged:
