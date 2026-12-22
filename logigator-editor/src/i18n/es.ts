@@ -6,6 +6,8 @@ import { consentEs } from '@logigator/core/consent-text/es';
 
 const es: TranslationSchema = {
   common: {
+    showMore: 'Mostrar más',
+    showLess: 'Mostrar menos',
     save: 'Guardar',
     cancel: 'Cancelar',
     untitled: 'Sin título',

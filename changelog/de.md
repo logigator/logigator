@@ -27,6 +27,8 @@ aktuellste Veröffentlichung steht ganz oben.
 - Das Formular für Fehlerberichte im Editor fragt jetzt, was du getan hast und was
   schiefgelaufen ist. Wenn du eine Antwort möchtest, kannst du eine E-Mail-Adresse
   angeben.
+- Die Komponenteneinstellungen zeigen von langen Beschreibungen zwei Zeilen und
+  einen Button für den Rest. So verdecken sie auf Tablets weniger Arbeitsfläche.
 
 ### 🐛 Behoben
 

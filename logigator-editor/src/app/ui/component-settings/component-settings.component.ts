@@ -6,7 +6,7 @@ import { WorkModeService } from '../../work-mode/work-mode.service';
 import { WorkMode } from '../../work-mode/work-mode.enum';
 import { SelectionInspectorService } from '../../project/selection-inspector.service';
 import { ProjectService } from '../../project/project.service';
-import { LgCard, LgMarkdown } from '@logigator/ui';
+import { LgCard } from '@logigator/ui';
 import {
   LocalizableText,
   resolveLocalizableText
@@ -20,6 +20,7 @@ import {
   SourceIndicatorComponent,
   SourceIndicatorState
 } from '../source-indicator/source-indicator.component';
+import { ComponentDescriptionComponent } from './component-description.component';
 import { DocumentationService } from '../../documentation/documentation.service';
 import { componentDocs } from '../../documentation/component-docs';
 import { DocsTarget } from '../../documentation/docs-target';
@@ -40,10 +41,10 @@ let nextDirectionInputId = 0;
     NgComponentOutlet,
     FormsModule,
     LgCard,
-    LgMarkdown,
     LgSelectButton,
     LgTooltip,
-    SourceIndicatorComponent
+    SourceIndicatorComponent,
+    ComponentDescriptionComponent
   ],
   templateUrl: './component-settings.component.html',
   // Clamped so a long unbreakable description word can't inflate the card's

@@ -5,6 +5,8 @@ import { consentEn } from '@logigator/core/consent-text/en';
 
 const en = {
   common: {
+    showMore: 'Show more',
+    showLess: 'Show less',
     save: 'Save',
     cancel: 'Cancel',
     untitled: 'Untitled',

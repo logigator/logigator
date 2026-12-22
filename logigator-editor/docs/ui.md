@@ -138,7 +138,9 @@ a dialog lands on an uncovered board.
   differently: the ghost writes directly (the eventual `AddComponentsAction`
   captures the final values) and sets the sticky per-type placement direction,
   a placed component routes through `ChangeOptionAction` and
-  `project.requestSelectionRotation`. Hidden during simulation.
+  `project.requestSelectionRotation`. Hidden during simulation. The description
+  is `ComponentDescriptionComponent`: two lines, and a Show more button only
+  where the text is longer.
 - `PortsPanelComponent` — a live view of the open component editor's
   INPUT/OUTPUT plugs; drag to reorder (`ReorderPlugsAction`), edit a label
   inline (`ChangeOptionAction`), both undoable.

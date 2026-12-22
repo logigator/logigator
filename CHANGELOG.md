@@ -24,6 +24,8 @@ listed first.
   project menu on phones.
 - The bug report form in the editor now asks what you did and what went wrong, and
   you can leave an email address if you'd like an answer.
+- The component settings show two lines of a long description, with a button for the
+  rest, so they cover less of the board on tablets.
 
 ### 🐛 Fixed
 

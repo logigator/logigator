@@ -26,6 +26,8 @@ la plus récente est indiquée en premier.
 - Le formulaire de rapport de bug de l'éditeur demande maintenant ce que vous avez
   fait et ce qui n'a pas fonctionné, et vous pouvez laisser une adresse e-mail pour
   recevoir une réponse.
+- Les paramètres du composant affichent deux lignes des longues descriptions et un
+  bouton pour la suite. Ils couvrent ainsi moins le plan de travail sur tablette.
 
 ### 🐛 Corrigé
 

@@ -25,6 +25,8 @@ reciente se muestra primero.
   menú del proyecto.
 - El formulario para informar de errores en el editor pregunta ahora qué hiciste y
   qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
+- Los ajustes del componente muestran dos líneas de las descripciones largas y un
+  botón para ver el resto, y así tapan menos el tablero en las tabletas.
 
 ### 🐛 Arreglado
 
