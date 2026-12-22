@@ -133,8 +133,8 @@ Angular 22, standalone + zoneless, PixiJS 8 canvas. Each `src/app/` layer has a 
 - `setStaticDIInjector()` lets model classes (`Component`, `Wire`) call `inject()`.
 - Circuit objects use **grid units as native `position`** (`Project._gridSpace` scale = gridSize);
   visual children in `Component._visualSpace` keep pixel geometry.
-- **pixi.js is patched** (`.yarn/patches/`) to skip culled render groups; `render-group-culling.spec.ts`
-  fails if an upgrade drops it. A bump means regenerating the patch and clearing `.angular/cache`.
+- **pixi.js is patched** (`.yarn/patches/`) to skip culled render groups and to recover a lost WebGL
+  context; `render-group-culling.spec.ts` fails if an upgrade drops it. A bump means regenerating the patch and clearing `.angular/cache`.
 - **One serialization everywhere** (API, browser storage, files): core's native versioned format.
   Older versions migrate on load; only the newest is saved. v0 (legacy `ProjectElement[]`) is
   read-only. `SerializedComponent`/`SerializedWire` are the undo/clipboard snapshot, not a format.

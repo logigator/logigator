@@ -38,3 +38,51 @@ index 97235174f7c4e8a5716a948ea075484737390296..e9415527f5f4783995905f4564fdfafb
      }
    }
    _updateRenderables(renderGroup) {
+diff --git a/lib/rendering/renderers/gl/context/GlContextSystem.js b/lib/rendering/renderers/gl/context/GlContextSystem.js
+index d8303a8e1aeb4052e80e26370130be19a0f71c02..dca786dfee4800b222e8d708c84baf1ee81d7578 100644
+--- a/lib/rendering/renderers/gl/context/GlContextSystem.js
++++ b/lib/rendering/renderers/gl/context/GlContextSystem.js
+@@ -101,7 +101,9 @@ const _GlContextSystem = class _GlContextSystem {
+     this.getExtensions();
+     this.validateContext(gl);
+     this._renderer.runners.contextChange.emit(gl);
+-    const element = this._renderer.view.canvas;
++    // logigator patch: the context lives on this canvas, which under multiView
++    // is not the view's; its loss and return are announced nowhere else.
++    const element = this.canvas;
+     element.addEventListener("webglcontextlost", this.handleContextLost, false);
+     element.addEventListener("webglcontextrestored", this.handleContextRestored, false);
+   }
+@@ -192,7 +194,7 @@ const _GlContextSystem = class _GlContextSystem {
+     this._renderer.runners.contextChange.emit(this.gl);
+   }
+   destroy() {
+-    const element = this._renderer.view.canvas;
++    const element = this.canvas;
+     this._renderer = null;
+     element.removeEventListener("webglcontextlost", this.handleContextLost);
+     element.removeEventListener("webglcontextrestored", this.handleContextRestored);
+diff --git a/lib/rendering/renderers/gl/context/GlContextSystem.mjs b/lib/rendering/renderers/gl/context/GlContextSystem.mjs
+index e3cc681fedc612e66e90a0bd1a639e521e524a6c..8e93d8fa31f756a1b66bd73905e76e6fe8bb548f 100644
+--- a/lib/rendering/renderers/gl/context/GlContextSystem.mjs
++++ b/lib/rendering/renderers/gl/context/GlContextSystem.mjs
+@@ -99,7 +99,9 @@ const _GlContextSystem = class _GlContextSystem {
+     this.getExtensions();
+     this.validateContext(gl);
+     this._renderer.runners.contextChange.emit(gl);
+-    const element = this._renderer.view.canvas;
++    // logigator patch: the context lives on this canvas, which under multiView
++    // is not the view's; its loss and return are announced nowhere else.
++    const element = this.canvas;
+     element.addEventListener("webglcontextlost", this.handleContextLost, false);
+     element.addEventListener("webglcontextrestored", this.handleContextRestored, false);
+   }
+@@ -190,7 +192,7 @@ const _GlContextSystem = class _GlContextSystem {
+     this._renderer.runners.contextChange.emit(this.gl);
+   }
+   destroy() {
+-    const element = this._renderer.view.canvas;
++    const element = this.canvas;
+     this._renderer = null;
+     element.removeEventListener("webglcontextlost", this.handleContextLost);
+     element.removeEventListener("webglcontextrestored", this.handleContextRestored);

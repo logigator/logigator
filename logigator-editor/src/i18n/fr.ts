@@ -1070,6 +1070,11 @@ const fr: TranslationSchema = {
       message:
         'Logigator a été mis à jour. Rechargez la page pour utiliser la nouvelle version.'
     },
+    graphicsLost: {
+      header: 'Impossible de dessiner le plan de travail',
+      message:
+        'Le navigateur a cessé de dessiner le plan de travail. Votre circuit est toujours là. Rechargez la page pour le revoir.'
+    },
     unsaved:
       'Vous avez des modifications non enregistrées. Les enregistrer avant de recharger ?',
     reload: 'Recharger',

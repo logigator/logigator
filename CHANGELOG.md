@@ -75,6 +75,8 @@ listed first.
 - The editor now starts even if one of its fonts can't be loaded.
 - The simulation no longer fails to start after a brief connection problem, and a
   message says so if the simulator can't be loaded.
+- The board no longer freezes for good when the browser takes its graphics away,
+  for example after a long time in the background.
 
 ## [2.3.1] - 2026-12-15
 

@@ -82,6 +82,8 @@ la plus récente est indiquée en premier.
   chargée.
 - La simulation n'échoue plus au démarrage après une brève coupure de connexion, et
   un message vous prévient si le simulateur ne peut pas être chargé.
+- Le plan de travail ne reste plus figé quand le navigateur lui retire l'affichage
+  graphique, par exemple après un long moment en arrière-plan.
 
 ## [2.3.1] - 2026-12-15
 

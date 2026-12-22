@@ -27,6 +27,7 @@ import { ProjectService } from './project/project.service';
 import { PersistenceService } from './persistence/persistence.service';
 import { ComponentLibraryService } from './custom-component/component-library.service';
 import { EditorSettingsService } from './settings/editor-settings.service';
+import { ContextLossNoticeService } from './rendering/context-loss-notice.service';
 import { RendererService } from './rendering/renderer.service';
 import { UnsavedChangesGuard } from './persistence/unsaved-changes.guard';
 import { RecoveryService } from './persistence/recovery/recovery.service';
@@ -145,6 +146,7 @@ export class AppComponent {
   private readonly changelogService = inject(ChangelogService);
   private readonly browserSupport = inject(BrowserSupportService);
   private readonly appVersion = inject(AppVersionService);
+  private readonly contextLossNotice = inject(ContextLossNoticeService);
   // Injected for its side effects: the runner reacts to the active-tutorial
   // signal, so it must live from startup to drive a nudge-launched run.
   private readonly tutorialRunner = inject(TutorialRunnerService);
@@ -265,6 +267,7 @@ export class AppComponent {
     this.browserSupport.warnIfUnsupported();
 
     this.appVersion.start();
+    this.contextLossNotice.start();
   }
 
   /** A Drawer reporting itself hidden clears the active sheet. */

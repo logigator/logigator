@@ -136,7 +136,9 @@ export class AppVersionService {
     }
     this._markOffered(version);
     this._offerOpen = true;
-    void this.reloadPrompt.offer().finally(() => (this._offerOpen = false));
+    void this.reloadPrompt
+      .offer('newVersion')
+      .finally(() => (this._offerOpen = false));
   }
 
   /** Whether a modal would interrupt a gesture, a simulation or a dialog. */

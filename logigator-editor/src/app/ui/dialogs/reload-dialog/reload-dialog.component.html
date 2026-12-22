@@ -1,5 +1,9 @@
 <div *appTranslate="let t" class="flex flex-col gap-4">
-  <p>{{ t('reloadDialog.newVersion.message') }}</p>
+  @if (reason === 'graphicsLost') {
+    <p>{{ t('reloadDialog.graphicsLost.message') }}</p>
+  } @else {
+    <p>{{ t('reloadDialog.newVersion.message') }}</p>
+  }
 
   @if (unsaved()) {
     <p>{{ t('reloadDialog.unsaved') }}</p>

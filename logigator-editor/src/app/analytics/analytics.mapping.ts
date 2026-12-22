@@ -59,6 +59,7 @@ export const DialogId = {
   Documentation: 'documentation',
   EditorSettings: 'editor-settings',
   ExportImage: 'export-image',
+  GraphicsLost: 'graphics-lost',
   Logout: 'logout',
   NameMapEditor: 'name-map-editor',
   NewComponent: 'new-component',

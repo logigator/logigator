@@ -253,6 +253,13 @@ render while a canvas host is alive.
   `CanvasSource` (CSS box × DPR), never via `canvas.width`, which would desync
   pixi's cached render target. Render space stays CSS pixels; the DPR only
   sharpens.
+- **A lost WebGL context comes back on its own** in most cases. `multiView` needs
+  the second half of the pixi.js patch for that: stock `GlContextSystem` listens
+  on the view's canvas, but the context lives on the master canvas. Meanwhile
+  nothing renders and `available` is false, so previews are skipped and the
+  minimap unmounts; the board and open watches repaint when it turns true.
+  `ContextLossNoticeService` offers to save and reload when it does not return
+  within a few seconds.
 - **Culling is the caller's concern.** The board culls before rendering; a
   watch calls `Project.uncull()` and a snapshot `Project.presentForSnapshot()`
   instead, since no cull pass runs for them and `culled` bits from another view
@@ -612,7 +619,7 @@ instructions), with its descendants. Nothing is cleared: its
 comes back applies them. The GC's per-frame tick walk is separate and still
 reaches skipped groups, so their renderables count as used and are never
 unloaded while culled. `render-group-culling.spec.ts` fails if a pixi.js upgrade
-drops the patch; a new version needs the patch regenerated (`yarn patch
+drops the patch, this half or the one for lost contexts (see `RendererService`); a new version needs the patch regenerated (`yarn patch
 pixi.js`), and `.angular/cache` cleared before `ng serve` serves it.
 
 PixiJS caches one instruction set per render group and rebuilds it **in full** on

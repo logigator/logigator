@@ -1061,6 +1061,11 @@ const es: TranslationSchema = {
       message:
         'Logigator se ha actualizado. Recarga la página para usar la nueva versión.'
     },
+    graphicsLost: {
+      header: 'No se puede dibujar el tablero',
+      message:
+        'El navegador ha dejado de dibujar el tablero. Tu circuito sigue ahí. Recarga la página para volver a verlo.'
+    },
     unsaved: 'Tienes cambios sin guardar. ¿Guardarlos antes de recargar?',
     reload: 'Recargar',
     save: 'Guardar y recargar',

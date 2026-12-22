@@ -78,6 +78,8 @@ reciente se muestra primero.
 - El editor ahora se inicia aunque no se pueda cargar una de sus fuentes.
 - La simulación ya no falla al iniciarse por un breve problema de conexión, y un
   mensaje te avisa si no se puede cargar el simulador.
+- El tablero ya no se queda congelado cuando el navegador le retira los gráficos,
+  por ejemplo tras mucho tiempo en segundo plano.
 
 ## [2.3.1] - 2026-12-15
 

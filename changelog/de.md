@@ -82,6 +82,8 @@ aktuellste Veröffentlichung steht ganz oben.
   werden kann.
 - Die Simulation scheitert beim Start nicht mehr an kurzen Verbindungsproblemen.
   Kann der Simulator nicht geladen werden, sagt dir das eine Meldung.
+- Die Arbeitsfläche friert nicht mehr dauerhaft ein, wenn der Browser ihr die
+  Grafik entzieht, etwa nach langer Zeit im Hintergrund.
 
 ## [2.3.1] - 2026-12-15
 

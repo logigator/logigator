@@ -1053,6 +1053,11 @@ const en = {
       message:
         'Logigator has been updated. Reload the page to use the new version.'
     },
+    graphicsLost: {
+      header: "The board can't be drawn",
+      message:
+        'The browser stopped drawing the board. Your circuit is still there. Reload the page to see it again.'
+    },
     unsaved: 'You have unsaved changes. Save them before you reload?',
     reload: 'Reload',
     save: 'Save & Reload',

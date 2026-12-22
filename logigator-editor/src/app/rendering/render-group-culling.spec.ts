@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Container, RenderGroup, RenderGroupSystem, Renderer } from 'pixi.js';
+import {
+  Container,
+  DOMAdapter,
+  GlContextSystem,
+  RenderGroup,
+  RenderGroupSystem,
+  Renderer,
+  WebGLRenderer
+} from 'pixi.js';
 
 /** `render` is protected on the class; it is the entry point exercised here. */
 interface RenderGroupPass {
@@ -86,5 +94,52 @@ describe('RenderGroupSystem (patched): culled child render groups', () => {
     system.render({ container: root });
     expect(leaf.relativeGroupTransform.tx).toBe(7);
     expect(leaf.relativeGroupTransform.ty).toBe(3);
+  });
+});
+
+/**
+ * The second half of the patch: with `multiView` the WebGL context lives on a
+ * canvas of its own, and stock PixiJS listens for its loss on the view's. The
+ * browser then never returns a lost context, since nobody asked it to.
+ */
+describe('GlContextSystem (patched): context loss under multiView', () => {
+  function loseContext(canvas: HTMLCanvasElement): boolean {
+    const event = new Event('webglcontextlost', { cancelable: true });
+    canvas.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('asks for the context back on the canvas that holds it', () => {
+    vi.spyOn(DOMAdapter.get(), 'getWebGLRenderingContext').mockReturnValue(
+      class {} as unknown as typeof WebGLRenderingContext
+    );
+    const viewCanvas = document.createElement('canvas');
+    const contextChange = vi.fn();
+    const system = new GlContextSystem({
+      view: { canvas: viewCanvas },
+      runners: { contextChange: { emit: contextChange } }
+    } as unknown as WebGLRenderer);
+    vi.spyOn(system, 'getExtensions').mockReturnValue();
+    vi.spyOn(
+      system as unknown as { validateContext(): void },
+      'validateContext'
+    ).mockReturnValue();
+    const canvas = document.createElement('canvas');
+    system.canvas = canvas;
+    (
+      system as unknown as { initFromContext(gl: unknown): void }
+    ).initFromContext({ useProgram: vi.fn() });
+
+    expect(loseContext(canvas)).toBe(true);
+    contextChange.mockClear();
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(contextChange).toHaveBeenCalledOnce();
+
+    system.destroy();
+    expect(loseContext(canvas)).toBe(false);
   });
 });

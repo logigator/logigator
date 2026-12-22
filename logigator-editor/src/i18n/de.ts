@@ -1076,6 +1076,11 @@ const de: TranslationSchema = {
       message:
         'Logigator wurde aktualisiert. Lade die Seite neu, um die neue Version zu verwenden.'
     },
+    graphicsLost: {
+      header: 'Die Arbeitsfläche kann nicht gezeichnet werden',
+      message:
+        'Der Browser zeichnet die Arbeitsfläche nicht mehr. Deine Schaltung ist noch da. Lade die Seite neu, um sie wieder zu sehen.'
+    },
     unsaved: 'Du hast ungespeicherte Änderungen. Vor dem Neuladen speichern?',
     reload: 'Neu laden',
     save: 'Speichern & neu laden',

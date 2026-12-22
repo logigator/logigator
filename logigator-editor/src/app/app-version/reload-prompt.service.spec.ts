@@ -61,7 +61,7 @@ describe('ReloadPromptService', () => {
     ).mockImplementation(async (project) => store.clearDirty(project));
     reload.mockImplementation(() => expect(store.anyDirty()).toBe(false));
 
-    await service.offer();
+    await service.offer('newVersion');
 
     expect(reload).toHaveBeenCalledOnce();
   });
@@ -74,7 +74,7 @@ describe('ReloadPromptService', () => {
       'requestSave'
     ).mockResolvedValue();
 
-    await service.offer();
+    await service.offer('newVersion');
 
     expect(open).toHaveBeenCalledTimes(2);
     expect(reload).not.toHaveBeenCalled();

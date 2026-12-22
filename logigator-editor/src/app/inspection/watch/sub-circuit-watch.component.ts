@@ -125,6 +125,14 @@ export class SubCircuitWatchComponent implements AfterViewInit, OnDestroy {
       { injector: this.injector }
     );
 
+    // A graphics context that returns has lost what was drawn.
+    effect(
+      () => {
+        if (this.rendererService.available()) untracked(() => this.render());
+      },
+      { injector: this.injector }
+    );
+
     void this.rendererService
       .acquire()
       .then((lease) => {

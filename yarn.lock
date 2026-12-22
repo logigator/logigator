@@ -9382,7 +9382,7 @@ __metadata:
 
 "pixi.js@patch:pixi.js@npm%3A8.22.0#~/.yarn/patches/pixi.js-npm-8.22.0-d776aa6eb9.patch":
   version: 8.22.0
-  resolution: "pixi.js@patch:pixi.js@npm%3A8.22.0#~/.yarn/patches/pixi.js-npm-8.22.0-d776aa6eb9.patch::version=8.22.0&hash=c2d5e6"
+  resolution: "pixi.js@patch:pixi.js@npm%3A8.22.0#~/.yarn/patches/pixi.js-npm-8.22.0-d776aa6eb9.patch::version=8.22.0&hash=d21972"
   dependencies:
     "@pixi/colord": "npm:^2.9.6"
     "@types/earcut": "npm:^3.0.0"
@@ -9394,7 +9394,7 @@ __metadata:
     ismobilejs: "npm:^1.1.1"
     parse-svg-path: "npm:^0.2.0"
     tiny-lru: "npm:^11.4.7"
-  checksum: 10c0/48a0fe4dd88827fb9baea24c94f1b9e7ce53ad406af98641b7ece374c90950997c5dfe792c2034d2a7d54b548ca93c32ddc3433474127d02b405aa6a38a9b7de
+  checksum: 10c0/3b625e5d4b25997a0f43b277e4905fece4e201678bbca4f442ba8bfc02c93286275decc4c78bd1e7bb8f5e399aca7dab4a2cefa086742b271699ed3fb06883ad
   languageName: node
   linkType: hard
 

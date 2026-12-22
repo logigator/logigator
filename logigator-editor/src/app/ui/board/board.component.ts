@@ -131,10 +131,11 @@ export class BoardComponent implements OnInit, OnDestroy {
     });
 
     // The clear color is read per render, so a theme switch only needs a
-    // repaint. Per-element colors are each Project's own theme effect.
+    // repaint. Per-element colors are each Project's own theme effect. A
+    // graphics context that returns has lost what was drawn.
     effect(() => {
       this.themingService.currentTheme();
-      if (!this.loaded()) {
+      if (!this.loaded() || !this.rendererService.available()) {
         return;
       }
       this.project()?.triggerTicker('single');
