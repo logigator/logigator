@@ -5,6 +5,8 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+## [2.4.0-beta.2] - 2026-12-22
+
 ### 🔄 Cambiado
 
 - «Componentes del usuario» aparece siempre en la lista de componentes. Mientras no

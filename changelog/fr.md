@@ -5,6 +5,8 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+## [2.4.0-beta.2] - 2026-12-22
+
 ### 🔄 Modifié
 
 - « Composants utilisateur » figure toujours dans la liste des composants. Tant que

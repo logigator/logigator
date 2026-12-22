@@ -5,6 +5,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+## [2.4.0-beta.2] - 2026-12-22
+
 ### 🔄 Geändert
 
 - „Benutzerdefiniert“ steht jetzt immer in der Komponentenliste. Solange du noch
