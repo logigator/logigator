@@ -21,7 +21,7 @@ In a window 1024 px wide or narrower, the editor switches to a touch layout with
 
 ## Tutorial and tips {#tutorial-and-tips}
 
-On your first visit, a card over the board offers a tutorial that builds an AND gate with two switches and an LED. It takes about a minute. Start tutorial begins it, the ✕ closes the card, and Skip tutorial ends the tutorial at any step.
+On your first visit, a card over the board offers a tutorial that builds an AND gate with two switches and an LED. It takes about a minute. Start tutorial begins it, the ✕ closes the card, and Skip tutorial ends the tutorial at any step. Help → Start Tutorial starts it again later, on a new board.
 
 The first time you use certain tools, such as the Wire tool or scissor select, a short tip explains them. Another tip explains the orange wire the first time a [conflict](docs:simulation#conflicting-signals) appears during simulation. Each tip appears once.
 

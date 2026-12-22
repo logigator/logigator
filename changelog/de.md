@@ -10,6 +10,8 @@ aktuellste Veröffentlichung steht ganz oben.
 - Wurde ein Cloud-Projekt oder eine Cloud-Komponente in einem anderen Tab oder auf
   einem anderen Gerät geändert, kannst du beim Speichern jetzt deine Version als
   Kopie behalten, neu laden oder überschreiben.
+- Hilfe → Tutorial starten startet das Tutorial, wann immer du möchtest. Auf dem
+  Handy findest du es im Projektmenü.
 
 ### 🔄 Geändert
 

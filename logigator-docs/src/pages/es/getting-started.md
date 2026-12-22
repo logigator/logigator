@@ -21,7 +21,7 @@ En una ventana de 1024 px de ancho o menos, el editor cambia a una vista táctil
 
 ## Tutorial y consejos {#tutorial-and-tips}
 
-En tu primera visita, una tarjeta sobre el tablero ofrece un tutorial en el que construyes una puerta Y con dos interruptores y un LED. Dura alrededor de un minuto. «Empezar el tutorial» lo inicia, la ✕ cierra la tarjeta y «Omitir el tutorial» lo termina en cualquier paso.
+En tu primera visita, una tarjeta sobre el tablero ofrece un tutorial en el que construyes una puerta Y con dos interruptores y un LED. Dura alrededor de un minuto. «Empezar el tutorial» lo inicia, la ✕ cierra la tarjeta y «Omitir el tutorial» lo termina en cualquier paso. Ayuda → Empezar el tutorial lo inicia de nuevo más tarde, en un tablero nuevo.
 
 La primera vez que usas ciertas herramientas, como la herramienta de cable o el corte en el borde de la selección, un breve consejo las explica. Otro consejo explica el cable naranja la primera vez que aparece un [conflicto](docs:simulation#conflicting-signals) durante la simulación. Cada consejo aparece una sola vez.
 

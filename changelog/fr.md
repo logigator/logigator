@@ -10,6 +10,8 @@ la plus récente est indiquée en premier.
 - Si un projet ou un composant cloud a été modifié dans un autre onglet ou sur un
   autre appareil, l'enregistrement vous propose maintenant de garder votre version
   comme copie, de recharger ou d'écraser.
+- Aide → Démarrer le tutoriel lance le tutoriel quand vous le souhaitez. Sur
+  téléphone, il se trouve dans le menu du projet.
 
 ### 🔄 Modifié
 

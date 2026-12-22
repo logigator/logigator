@@ -3,6 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { DialogService, type MenuItem } from '@logigator/ui';
 import { configureTestBed } from '../../testing/configure-test-bed';
 import { SettingsComponent } from '../settings/settings.component';
+import {
+  GETTING_STARTED_TUTORIAL,
+  OnboardingService
+} from '../onboarding/onboarding.service';
+import { TutorialRunnerService } from '../onboarding/tutorial-runner.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { EditorMenuService } from './editor-menu.service';
 
@@ -52,6 +57,30 @@ describe('EditorMenuService', () => {
 
       workMode.setSimulationMode(false);
       expect(locked()).toEqual([]);
+    }
+  );
+
+  it.each(['items', 'compactItems'] as const)(
+    'starts the tutorial from %s, even with tips off and the nudge dismissed',
+    (model) => {
+      const launch = vi
+        .spyOn(TestBed.inject(TutorialRunnerService), 'launch')
+        .mockResolvedValue();
+      const onboarding = TestBed.inject(OnboardingService);
+      onboarding.disableAllTips();
+      onboarding.dismissNudge();
+      const menu = TestBed.inject(EditorMenuService);
+      const entry = () =>
+        flatten(menu[model]()).find(
+          (item) => item.label === 'onboarding.menu.startTutorial'
+        )!;
+
+      expect(entry().disabled).toBe(false);
+      entry().command!({});
+      expect(launch).toHaveBeenCalledWith(GETTING_STARTED_TUTORIAL);
+
+      onboarding.startTutorial(GETTING_STARTED_TUTORIAL);
+      expect(entry().disabled).toBe(true);
     }
   );
 });

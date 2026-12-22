@@ -19,7 +19,7 @@ import { EditorSettingsService } from '../settings/editor-settings.service';
  */
 export type OnboardingPlatform = 'desktop' | 'compact';
 
-/** The flagship first-run tutorial, launched only from the first-run nudge. */
+/** The flagship first-run tutorial. */
 export const GETTING_STARTED_TUTORIAL = 'getting-started';
 
 const COMPLETED_TUTORIALS_KEY = 'logigator.onboarding.completed-tutorials';
@@ -48,9 +48,9 @@ export class OnboardingService {
     this.loadBool(NUDGE_DISMISSED_KEY, false)
   );
   /**
-   * Whether the first-run "take the tutorial" nudge has been dismissed. It is
-   * the only launch path — there is no auto-start — and never returns once
-   * dismissed or once the tutorial starts.
+   * Whether the first-run "take the tutorial" nudge has been dismissed. It
+   * never returns by itself once dismissed or once the tutorial starts; the
+   * menu keeps offering the tutorial.
    */
   public readonly nudgeDismissed = this._nudgeDismissed.asReadonly();
 

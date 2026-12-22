@@ -21,7 +21,7 @@ In einem Fenster mit 1024 px Breite oder weniger wechselt der Editor zu einer To
 
 ## Tutorial und Tipps {#tutorial-and-tips}
 
-Beim ersten Besuch bietet eine Karte über der Arbeitsfläche ein Tutorial an, in dem du ein UND-Gatter mit zwei Schaltern und einer LED baust. Es dauert etwa eine Minute. „Tutorial starten“ beginnt es, das ✕ schließt die Karte, und „Tutorial überspringen“ beendet das Tutorial bei jedem Schritt.
+Beim ersten Besuch bietet eine Karte über der Arbeitsfläche ein Tutorial an, in dem du ein UND-Gatter mit zwei Schaltern und einer LED baust. Es dauert etwa eine Minute. „Tutorial starten“ beginnt es, das ✕ schließt die Karte, und „Tutorial überspringen“ beendet das Tutorial bei jedem Schritt. Hilfe → Tutorial starten startet es später erneut, auf einer neuen Arbeitsfläche.
 
 Wenn du bestimmte Werkzeuge zum ersten Mal benutzt, etwa das Leitungswerkzeug oder das Schneiden an der Auswahlkante, erklärt ein kurzer Tipp sie. Ein weiterer Tipp erklärt die orangefarbene Leitung, wenn in der Simulation zum ersten Mal ein [Konflikt](docs:simulation#conflicting-signals) auftritt. Jeder Tipp erscheint einmal.
 

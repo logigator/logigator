@@ -9,6 +9,8 @@ listed first.
 
 - If a cloud project or component was changed in another tab or on another device,
   saving now lets you keep your version as a copy, reload or overwrite.
+- Help → Start Tutorial starts the tutorial whenever you like. On phones it's in the
+  project menu.
 
 ### 🔄 Changed
 

@@ -10,6 +10,8 @@ reciente se muestra primero.
 - Si un proyecto o componente en la nube se modificó en otra pestaña o en otro
   dispositivo, al guardar ahora puedes conservar tu versión como copia, recargar o
   sobrescribir.
+- Ayuda → Empezar el tutorial inicia el tutorial cuando quieras. En el móvil está en
+  el menú del proyecto.
 
 ### 🔄 Cambiado
 

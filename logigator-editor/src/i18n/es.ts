@@ -1187,6 +1187,7 @@ const es: TranslationSchema = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Empezar el tutorial',
       showTipsAgain: 'Mostrar los consejos de nuevo'
     },
     nudge: {

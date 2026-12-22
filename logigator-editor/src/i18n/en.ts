@@ -1176,6 +1176,7 @@ const en = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Start Tutorial',
       showTipsAgain: 'Show Tips Again'
     },
     nudge: {

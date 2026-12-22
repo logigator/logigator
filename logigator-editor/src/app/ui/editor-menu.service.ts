@@ -21,7 +21,11 @@ import { AboutDialogComponent } from './dialogs/about-dialog/about-dialog.compon
 import { ChangelogService } from '../changelog/changelog.service';
 import { DOCS_LINKS } from '../documentation/docs-links';
 import { DocumentationService } from '../documentation/documentation.service';
-import { OnboardingService } from '../onboarding/onboarding.service';
+import {
+  GETTING_STARTED_TUTORIAL,
+  OnboardingService
+} from '../onboarding/onboarding.service';
+import { TutorialRunnerService } from '../onboarding/tutorial-runner.service';
 import { DebugMenuService } from './debug-menu.service';
 import { DebugMenuToggleService } from './debug-menu-toggle.service';
 import { ConsentService } from '../consent/consent.service';
@@ -46,6 +50,7 @@ export class EditorMenuService {
   private readonly changelogService = inject(ChangelogService);
   private readonly documentationService = inject(DocumentationService);
   private readonly onboardingService = inject(OnboardingService);
+  private readonly tutorialRunner = inject(TutorialRunnerService);
   private readonly discardChanges = inject(DiscardChangesService);
   private readonly clipboardService = inject(ClipboardService);
   private readonly shortcutService = inject(ShortcutService);
@@ -202,6 +207,7 @@ export class EditorMenuService {
         items: [
           this.documentationItem(),
           this.changelogItem(),
+          this.startTutorialItem(),
           this.showTipsAgainItem(),
           this.cookieSettingsItem(),
           this.aboutItem()
@@ -235,6 +241,7 @@ export class EditorMenuService {
       { separator: true },
       this.documentationItem(),
       this.changelogItem(),
+      this.startTutorialItem(),
       this.showTipsAgainItem(),
       this.cookieSettingsItem(),
       this.aboutItem()
@@ -460,6 +467,15 @@ export class EditorMenuService {
 
   private openChangelog(): void {
     this.changelogService.open();
+  }
+
+  private startTutorialItem(): MenuItem {
+    return {
+      label: this.translation.translate('onboarding.menu.startTutorial'),
+      icon: 'ph ph-graduation-cap',
+      disabled: this.onboardingService.activeTutorial() !== null,
+      command: () => void this.tutorialRunner.launch(GETTING_STARTED_TUTORIAL)
+    };
   }
 
   private showTipsAgainItem(): MenuItem {

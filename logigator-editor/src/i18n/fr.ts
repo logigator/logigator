@@ -1195,6 +1195,7 @@ const fr: TranslationSchema = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Démarrer le tutoriel',
       showTipsAgain: 'Afficher à nouveau les conseils'
     },
     nudge: {

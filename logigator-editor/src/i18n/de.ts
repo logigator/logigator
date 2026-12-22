@@ -1201,6 +1201,7 @@ const de: TranslationSchema = {
   },
   onboarding: {
     menu: {
+      startTutorial: 'Tutorial starten',
       showTipsAgain: 'Tipps erneut anzeigen'
     },
     nudge: {
