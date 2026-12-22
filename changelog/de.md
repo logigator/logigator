@@ -78,6 +78,8 @@ aktuellste Veröffentlichung steht ganz oben.
   aus der Cloud, und eine gelöschte verschwindet aus der Liste.
 - Der Editor startet jetzt auch dann, wenn eine seiner Schriftarten nicht geladen
   werden kann.
+- Die Simulation scheitert beim Start nicht mehr an kurzen Verbindungsproblemen.
+  Kann der Simulator nicht geladen werden, sagt dir das eine Meldung.
 
 ## [2.3.1] - 2026-12-15
 

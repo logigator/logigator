@@ -407,7 +407,9 @@ worker's `ok` and rejects on the correlated `error`, while `_post()` is
 fire-and-forget. An `error` under a `submitInput`'s id is a refused input (see
 Input frames), logged and reported and nothing more. Any other uncorrelated
 `error`, an unreadable message or a `worker.onerror` is fatal — `_fail()`
-rejects everything pending and calls the session's `onError` hook.
+rejects everything pending and calls the session's `onError` hook. An error
+event without a message before `ready` means the worker's script did not load;
+the worker is spawned once more before that counts as fatal.
 
 Fire-and-forget messages are **dropped until the session is ready** — the window
 between spawning the worker and its `init` ack, in which the worker holds no

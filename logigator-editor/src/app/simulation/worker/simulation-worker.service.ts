@@ -111,7 +111,12 @@ interface SubmittedEvents {
  * the translated toast text, so what identifies the failure lives here.
  */
 interface FaultContext {
-  source: 'workerError' | 'workerCrash' | 'messageError' | 'inputRefused';
+  source:
+    | 'workerError'
+    | 'workerCrash'
+    | 'workerLoad'
+    | 'messageError'
+    | 'inputRefused';
   /** Set when the worker had a translatable message; `detail` is then the raw
    * counterpart. */
   code?: string;
@@ -144,7 +149,8 @@ export class SimulationWorkerService {
   private hooks: SimulationSessionHooks | null = null;
   private nextReqId = 1;
   private readonly pending = new Map<number, PendingRequest>();
-  private resolveReady: (() => void) | null = null;
+  /** Set until the running worker reports its engine is up. */
+  private resolveReady: ((worker: Worker) => void) | null = null;
 
   private runMode: SimulationRunMode | 'idle' = 'idle';
   private frameHandle: number | null = null;
@@ -210,26 +216,11 @@ export class SimulationWorkerService {
     this.hooks = hooks;
     this.fullSnapshots = 0;
     this.deltaSnapshots = 0;
-    const worker = this.createWorker();
-    this.worker = worker;
-    const ready = new Promise<void>((resolve, reject) => {
+    const worker = await new Promise<Worker>((resolve, reject) => {
       this.resolveReady = resolve;
-      this.pending.set(0, { resolve, reject });
+      this.pending.set(0, { resolve: () => undefined, reject });
+      this._spawnWorker(true);
     });
-    worker.onmessage = (event: MessageEvent<WorkerToMainMessage>) =>
-      this._onMessage(event.data);
-    worker.onerror = (event: ErrorEvent) =>
-      this._fail(
-        event.message || this.translation.translate('simulation.workerCrashed'),
-        { source: 'workerCrash', detail: event.message || undefined }
-      );
-    // A message that can't be deserialized never reaches onmessage.
-    worker.onmessageerror = () =>
-      this._fail(
-        this.translation.translate('simulation.workerMessageUnreadable'),
-        { source: 'messageError' }
-      );
-    await ready;
     if (this.worker !== worker) {
       throw new Error('Simulation session ended');
     }
@@ -645,12 +636,47 @@ export class SimulationWorkerService {
     }
   }
 
+  private _spawnWorker(retryLoad: boolean): void {
+    const worker = this.createWorker();
+    this.worker = worker;
+    worker.onmessage = (event: MessageEvent<WorkerToMainMessage>) =>
+      this._onMessage(event.data);
+    worker.onerror = (event: ErrorEvent) => {
+      // Only a script that can't be fetched fails without a message; an
+      // exception inside the worker always carries one.
+      if (event.message || !this.resolveReady) {
+        this._fail(
+          event.message ||
+            this.translation.translate('simulation.workerCrashed'),
+          { source: 'workerCrash', detail: event.message || undefined }
+        );
+      } else if (retryLoad) {
+        this.logging.warn(
+          'worker script failed to load, retrying',
+          'SimulationWorker'
+        );
+        worker.terminate();
+        this._spawnWorker(false);
+      } else {
+        this._fail(this.translation.translate('simulation.workerLoadFailed'), {
+          source: 'workerLoad'
+        });
+      }
+    };
+    // A message that can't be deserialized never reaches onmessage.
+    worker.onmessageerror = () =>
+      this._fail(
+        this.translation.translate('simulation.workerMessageUnreadable'),
+        { source: 'messageError' }
+      );
+  }
+
   private _onMessage(msg: WorkerToMainMessage): void {
     switch (msg.kind) {
       case 'ready':
         this.logging.debug('worker ready', 'SimulationWorker');
         this.pending.delete(0);
-        this.resolveReady?.();
+        this.resolveReady?.(this.worker!);
         this.resolveReady = null;
         break;
       case 'ok':

@@ -74,6 +74,8 @@ reciente se muestra primero.
 - Un componente que subiste en otra pestaña ahora se abre desde la nube, y uno que
   ya no existe desaparece de la lista.
 - El editor ahora se inicia aunque no se pueda cargar una de sus fuentes.
+- La simulación ya no falla al iniciarse por un breve problema de conexión, y un
+  mensaje te avisa si no se puede cargar el simulador.
 
 ## [2.3.1] - 2026-12-15
 

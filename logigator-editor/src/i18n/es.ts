@@ -1070,6 +1070,8 @@ const es: TranslationSchema = {
       'El worker de simulación envió un mensaje ilegible. La simulación se detuvo.',
     engineInitFailed:
       'No se pudo iniciar el motor de simulación. Puede que tu navegador no admita WebAssembly.',
+    workerLoadFailed:
+      'No se pudo cargar el simulador. Comprueba tu conexión o recarga la página.',
     workerCrashed: 'La simulación se detuvo inesperadamente.',
     unsupportedComponent:
       'El componente «{{symbol}}» no es compatible con el simulador.',

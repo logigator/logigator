@@ -78,6 +78,8 @@ la plus récente est indiquée en premier.
   et un composant supprimé disparaît de la liste.
 - L'éditeur démarre maintenant même si l'une de ses polices ne peut pas être
   chargée.
+- La simulation n'échoue plus au démarrage après une brève coupure de connexion, et
+  un message vous prévient si le simulateur ne peut pas être chargé.
 
 ## [2.3.1] - 2026-12-15
 

@@ -71,6 +71,8 @@ listed first.
 - Editing a component that you uploaded in another tab now opens it from the
   cloud, and one that no longer exists disappears from the list.
 - The editor now starts even if one of its fonts can't be loaded.
+- The simulation no longer fails to start after a brief connection problem, and a
+  message says so if the simulator can't be loaded.
 
 ## [2.3.1] - 2026-12-15
 

@@ -1061,6 +1061,8 @@ const en = {
       'The simulation worker sent an unreadable message. Simulation stopped.',
     engineInitFailed:
       'Could not start the simulation engine. Your browser may not support WebAssembly.',
+    workerLoadFailed:
+      'The simulator could not be loaded. Check your connection or reload the page.',
     workerCrashed: 'The simulation stopped unexpectedly.',
     unsupportedComponent:
       'Component “{{symbol}}” is not supported by the simulator.',

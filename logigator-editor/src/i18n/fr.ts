@@ -1079,6 +1079,8 @@ const fr: TranslationSchema = {
       'Le worker de simulation a envoyé un message illisible. Simulation arrêtée.',
     engineInitFailed:
       'Impossible de démarrer le moteur de simulation. Votre navigateur ne prend peut-être pas en charge WebAssembly.',
+    workerLoadFailed:
+      'Impossible de charger le simulateur. Vérifiez votre connexion ou rechargez la page.',
     workerCrashed: "La simulation s'est arrêtée de façon inattendue.",
     unsupportedComponent:
       "Le composant « {{symbol}} » n'est pas pris en charge par le simulateur.",

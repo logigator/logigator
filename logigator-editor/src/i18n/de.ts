@@ -1085,6 +1085,8 @@ const de: TranslationSchema = {
       'Der Simulations-Worker hat eine unlesbare Nachricht gesendet. Simulation gestoppt.',
     engineInitFailed:
       'Die Simulations-Engine konnte nicht gestartet werden. Dein Browser unterstützt möglicherweise kein WebAssembly.',
+    workerLoadFailed:
+      'Der Simulator konnte nicht geladen werden. Prüfe deine Verbindung oder lade die Seite neu.',
     workerCrashed: 'Die Simulation wurde unerwartet beendet.',
     unsupportedComponent:
       'Die Komponente „{{symbol}}“ wird vom Simulator nicht unterstützt.',
