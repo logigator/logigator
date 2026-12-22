@@ -15,6 +15,7 @@ import { ProjectMetadataStore } from '../persistence/project-metadata.store';
 import { getStaticDI } from '../utils/get-di';
 import { LoggingService } from '../logging/logging.service';
 import { ToastService } from '../logging/toast.service';
+import { WorkModeService } from '../work-mode/work-mode.service';
 
 interface ClipboardData {
   components: SerializedComponent[];
@@ -27,6 +28,7 @@ export class ClipboardService {
   private readonly toast = inject(ToastService);
   private readonly translation = inject(TranslationService);
   private readonly metadataStore = inject(ProjectMetadataStore);
+  private readonly workMode = inject(WorkModeService);
 
   private readonly _clipboard = signal<ClipboardData | null>(null);
 
@@ -55,7 +57,7 @@ export class ClipboardService {
   }
 
   public cut(project: Project): void {
-    if (project.selectionManager.isEmpty || project.actionManager.locked) {
+    if (!this._canRemoveSelection(project)) {
       return;
     }
     this.copy(project);
@@ -63,7 +65,7 @@ export class ClipboardService {
   }
 
   public delete(project: Project): void {
-    if (project.selectionManager.isEmpty || project.actionManager.locked) {
+    if (!this._canRemoveSelection(project)) {
       return;
     }
     this._applyDelete(project);
@@ -76,7 +78,7 @@ export class ClipboardService {
    */
   public paste(project: Project): void {
     const data = this._clipboard();
-    if (!data) {
+    if (!data || this.workMode.editingLocked()) {
       return;
     }
     const { components, wires } = data;
@@ -133,6 +135,14 @@ export class ClipboardService {
     }
 
     project.startPasteSession(freshComponents, freshWires);
+  }
+
+  private _canRemoveSelection(project: Project): boolean {
+    return (
+      !project.selectionManager.isEmpty &&
+      !project.actionManager.locked &&
+      !this.workMode.editingLocked()
+    );
   }
 
   // Requires an unlocked action manager: while a drag holds the selection

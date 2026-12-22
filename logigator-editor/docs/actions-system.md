@@ -69,6 +69,10 @@ quad tree (duplicate ids, dangling instances). A session registers its action
 before the router unlocks. Clipboard and automation entry points refuse to run
 while it is set.
 
+A simulation (`WorkModeService.editingLocked`) makes undo and redo inert in the
+same way, since its compiled board maps the live elements a history step would
+free.
+
 ### `onBeforeRecord(hook)`
 
 Hooks run synchronously before `push`/`register` records (never on `retract`,

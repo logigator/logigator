@@ -51,6 +51,8 @@ la plus récente est indiquée en premier.
   plus à une page d'erreur.
 - Ouvrir un autre projet pendant que des éléments collés flottent encore ne laisse
   plus un plan de travail qui ne répond pas.
+- Le menu Édition ne peut plus modifier un circuit pendant sa simulation, ce qui
+  pouvait la faire échouer.
 
 ## [2.3.1] - 2026-12-15
 

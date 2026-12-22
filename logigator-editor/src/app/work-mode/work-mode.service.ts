@@ -15,6 +15,10 @@ export class WorkModeService {
   // Navigate-first: the board boots ready to pan, not to mutate.
   private readonly _mode = signal<WorkMode>(WorkMode.PAN);
   public readonly mode = computed(this._mode);
+  /** True while a simulation holds the circuit: nothing may change it. */
+  public readonly editingLocked = computed(
+    () => this._mode() === WorkMode.SIMULATION
+  );
 
   private readonly _selectedComponentType = signal<ComponentType | null>(null);
   public readonly selectedComponentType = computed(this._selectedComponentType);

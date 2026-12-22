@@ -52,6 +52,8 @@ aktuellste Veröffentlichung steht ganz oben.
   sucht, landet nicht mehr auf einer Fehlerseite.
 - Wenn du ein anderes Projekt öffnest, während eingefügte Teile noch schweben,
   reagiert die Arbeitsfläche danach wieder normal.
+- Das Menü „Bearbeiten“ kann eine Schaltung nicht mehr verändern, während sie
+  simuliert wird. Bisher konnte die Simulation daran scheitern.
 
 ## [2.3.1] - 2026-12-15
 

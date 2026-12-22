@@ -27,6 +27,7 @@ import { DebugMenuToggleService } from './debug-menu-toggle.service';
 import { ConsentService } from '../consent/consent.service';
 import { WireRepairService } from '../project/wire-repair.service';
 import { ToastService } from '../logging/toast.service';
+import { WorkModeService } from '../work-mode/work-mode.service';
 import { isHandledSaveError } from '../persistence/persistence-errors';
 import { isApiError } from '@logigator/contract';
 
@@ -54,6 +55,7 @@ export class EditorMenuService {
   private readonly toastService = inject(ToastService);
   private readonly consentService = inject(ConsentService);
   private readonly wireRepairService = inject(WireRepairService);
+  private readonly workModeService = inject(WorkModeService);
   private readonly debugMenuToggle = inject(DebugMenuToggleService);
 
   /** Rebuilt whenever the active language changes so labels stay translated. */
@@ -99,6 +101,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.undo.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.UNDO)(),
+            disabled: this.workModeService.editingLocked(),
             command: () =>
               this.projectService.mainProject()?.actionManager.undo()
           },
@@ -107,6 +110,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.redo.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.REDO)(),
+            disabled: this.workModeService.editingLocked(),
             command: () =>
               this.projectService.mainProject()?.actionManager.redo()
           },
@@ -118,6 +122,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.cut.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.CUT)(),
+            disabled: this.workModeService.editingLocked(),
             command: () => this.cut()
           },
           {
@@ -132,6 +137,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.paste.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.PASTE)(),
+            disabled: this.workModeService.editingLocked(),
             command: () => this.paste()
           },
           {
@@ -142,6 +148,7 @@ export class EditorMenuService {
               'titleBar.menuBar.edit.items.delete.label'
             ),
             shortcut: this.shortcutService.binding(ShortcutActionEnum.DELETE)(),
+            disabled: this.workModeService.editingLocked(),
             command: () => this.delete()
           },
           {
@@ -672,6 +679,7 @@ export class EditorMenuService {
         'titleBar.menuBar.edit.items.repairWires.label'
       ),
       icon: 'ph ph-wrench',
+      disabled: this.workModeService.editingLocked(),
       command: () => this.repairWires()
     };
   }

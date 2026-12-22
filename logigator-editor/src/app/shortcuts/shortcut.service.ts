@@ -283,7 +283,7 @@ export class ShortcutService implements OnDestroy {
    * gate, since `WorkModeService.setMode` ignores them itself.
    */
   private _editingLocked(): boolean {
-    return this.workModeService.mode() === WorkMode.SIMULATION;
+    return this.workModeService.editingLocked();
   }
 
   private _setupActionHandlers(): void {

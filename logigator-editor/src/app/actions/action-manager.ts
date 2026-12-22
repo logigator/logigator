@@ -3,6 +3,7 @@ import { Action } from './action';
 import { ActionContainer } from './action-container';
 import { Project } from '../project/project';
 import { LoggingService } from '../logging/logging.service';
+import { WorkModeService } from '../work-mode/work-mode.service';
 import { getStaticDI } from '../utils/get-di';
 
 /**
@@ -19,6 +20,7 @@ export class ActionManager {
   private _pointer = 0;
 
   private readonly logging = getStaticDI(LoggingService);
+  private readonly workMode = getStaticDI(WorkModeService);
 
   private readonly _actionChange$ = new Subject<void>();
   public readonly actionChange$: Observable<void> =
@@ -135,8 +137,13 @@ export class ActionManager {
     this._actionChange$.next();
   }
 
+  /** A simulation holds on to live elements, which a history step would free. */
+  private get _historyLocked(): boolean {
+    return this.locked || this.workMode.editingLocked();
+  }
+
   public undo(): void {
-    if (this.locked) {
+    if (this._historyLocked) {
       this.logging.debug('undo ignored while locked', 'ActionManager');
       return;
     }
@@ -157,7 +164,7 @@ export class ActionManager {
   }
 
   public redo(): void {
-    if (this.locked) {
+    if (this._historyLocked) {
       this.logging.debug('redo ignored while locked', 'ActionManager');
       return;
     }

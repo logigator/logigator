@@ -522,7 +522,8 @@ inactive ──enter()──► starting ──worker ready──► ready ⇄ r
 ```
 
 `enter()` switches to the main project (simulation never runs a
-custom-component tab), compiles it, then builds the applier, subscribes to
+custom-component tab), drops any open gesture and the selection with its
+provisional scissor cut, compiles the board, then builds the applier, subscribes to
 `project.userInput$`, flips the work mode to `SIMULATION` and boots the worker
 session. It resolves with the diagnostics that blocked entry — empty on success,
 toasted by `enter()` itself, read by the automation API. A worker that fails to

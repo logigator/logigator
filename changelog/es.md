@@ -50,6 +50,8 @@ reciente se muestra primero.
   página de error.
 - Abrir otro proyecto mientras los elementos pegados aún flotan ya no deja el
   tablero sin responder.
+- El menú Editar ya no puede cambiar un circuito mientras se simula, algo que podía
+  hacer fallar la simulación.
 
 ## [2.3.1] - 2026-12-15
 

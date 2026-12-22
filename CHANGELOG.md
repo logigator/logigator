@@ -48,6 +48,8 @@ listed first.
   on an error page.
 - Opening another project while pasted parts are still floating no longer leaves you
   with a board that doesn't respond.
+- The Edit menu can no longer change a circuit while it is being simulated, which
+  could make the simulation fail.
 
 ## [2.3.1] - 2026-12-15
 
