@@ -5,14 +5,7 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
-## [2.4.0-beta.2] - 2026-12-22
-
-### 🔄 Geändert
-
-- „Benutzerdefiniert“ steht jetzt immer in der Komponentenliste. Solange du noch
-  keine eigene Komponente hast, erstellst du dort per Knopfdruck deine erste.
-
-## [2.4.0-beta.1] - 2026-12-22
+## [2.4.0] - 2026-12-22
 
 ### ✨ Hinzugefügt
 
@@ -44,6 +37,8 @@ aktuellste Veröffentlichung steht ganz oben.
 - Das Formular für Fehlerberichte im Editor fragt jetzt, was du getan hast und was
   schiefgelaufen ist. Wenn du eine Antwort möchtest, kannst du eine E-Mail-Adresse
   angeben.
+- „Benutzerdefiniert“ steht jetzt immer in der Komponentenliste. Solange du noch
+  keine eigene Komponente hast, erstellst du dort per Knopfdruck deine erste.
 - Die Komponenteneinstellungen zeigen von langen Beschreibungen zwei Zeilen und
   einen Button für den Rest. So verdecken sie auf Tablets weniger Arbeitsfläche.
 - Der Text einer Beschriftung öffnet sich zum Bearbeiten, sobald du sie platzierst.

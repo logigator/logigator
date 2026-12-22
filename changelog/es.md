@@ -5,14 +5,7 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
-## [2.4.0-beta.2] - 2026-12-22
-
-### 🔄 Cambiado
-
-- «Componentes del usuario» aparece siempre en la lista de componentes. Mientras no
-  tengas ninguno, un botón te permite crear allí el primero.
-
-## [2.4.0-beta.1] - 2026-12-22
+## [2.4.0] - 2026-12-22
 
 ### ✨ Añadido
 
@@ -42,6 +35,8 @@ reciente se muestra primero.
   menú del proyecto.
 - El formulario para informar de errores en el editor pregunta ahora qué hiciste y
   qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
+- «Componentes del usuario» aparece siempre en la lista de componentes. Mientras no
+  tengas ninguno, un botón te permite crear allí el primero.
 - Los ajustes del componente muestran dos líneas de las descripciones largas y un
   botón para ver el resto, y así tapan menos el tablero en las tabletas.
 - El texto de una etiqueta se abre para editarlo en cuanto la colocas. Los ajustes

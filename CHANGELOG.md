@@ -5,14 +5,7 @@ listed first.
 
 ## [Unreleased]
 
-## [2.4.0-beta.2] - 2026-12-22
-
-### 🔄 Changed
-
-- User Components is always in the component list. While you have none, a button
-  there creates your first one.
-
-## [2.4.0-beta.1] - 2026-12-22
+## [2.4.0] - 2026-12-22
 
 ### ✨ Added
 
@@ -40,6 +33,8 @@ listed first.
   project menu on phones.
 - The bug report form in the editor now asks what you did and what went wrong, and
   you can leave an email address if you'd like an answer.
+- User Components is always in the component list. While you have none, a button
+  there creates your first one.
 - The component settings show two lines of a long description, with a button for the
   rest, so they cover less of the board on tablets.
 - The text of a label opens for editing as soon as you place it. The settings shown
@@ -385,9 +380,8 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.4.0-beta.2...HEAD
-[2.4.0-beta.2]: https://github.com/logigator/logigator/compare/v2.4.0-beta.1...v2.4.0-beta.2
-[2.4.0-beta.1]: https://github.com/logigator/logigator/compare/v2.3.1...v2.4.0-beta.1
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/logigator/logigator/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/logigator/logigator/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/logigator/logigator/compare/v2.1.3...v2.2.0

@@ -5,14 +5,7 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
-## [2.4.0-beta.2] - 2026-12-22
-
-### 🔄 Modifié
-
-- « Composants utilisateur » figure toujours dans la liste des composants. Tant que
-  vous n'en avez aucun, un bouton vous permet d'y créer le premier.
-
-## [2.4.0-beta.1] - 2026-12-22
+## [2.4.0] - 2026-12-22
 
 ### ✨ Ajouté
 
@@ -44,6 +37,8 @@ la plus récente est indiquée en premier.
 - Le formulaire de rapport de bug de l'éditeur demande maintenant ce que vous avez
   fait et ce qui n'a pas fonctionné, et vous pouvez laisser une adresse e-mail pour
   recevoir une réponse.
+- « Composants utilisateur » figure toujours dans la liste des composants. Tant que
+  vous n'en avez aucun, un bouton vous permet d'y créer le premier.
 - Les paramètres du composant affichent deux lignes des longues descriptions et un
   bouton pour la suite. Ils couvrent ainsi moins le plan de travail sur tablette.
 - Le texte d'une étiquette s'ouvre pour être modifié dès que vous la placez. Les
