@@ -33,6 +33,8 @@ la plus récente est indiquée en premier.
   processeur était trop vieux pour elle.
 - Après la modification du nom, du symbole ou de la description d'un composant
   cloud, son enregistrement n'affirme plus qu'il a été modifié ailleurs.
+- Maintenir Ctrl+S ou le raccourci qui lance la simulation enfoncé ne répète plus
+  l'action, et la boîte de dialogue d'enregistrement ne s'ouvre qu'une fois.
 
 ## [2.3.1] - 2026-12-15
 

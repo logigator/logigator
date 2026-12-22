@@ -34,6 +34,8 @@ aktuellste Veröffentlichung steht ganz oben.
   bisher zu alt war.
 - Wenn du Name, Symbol oder Beschreibung einer Cloud-Komponente bearbeitet hast,
   heißt es beim Speichern nicht mehr, sie sei an anderer Stelle geändert worden.
+- Wenn du Ctrl+S oder die Taste zum Starten der Simulation gedrückt hältst, wird
+  das nicht mehr wiederholt, und der Speichern-Dialog öffnet sich nur einmal.
 
 ## [2.3.1] - 2026-12-15
 

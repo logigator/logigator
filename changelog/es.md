@@ -32,6 +32,8 @@ reciente se muestra primero.
   era demasiado viejo para ella.
 - Tras editar el nombre, el símbolo o la descripción de un componente en la nube,
   al guardarlo ya no se dice que se modificó en otro sitio.
+- Mantener pulsado Ctrl+S o el atajo que inicia la simulación ya no repite la
+  acción, y el diálogo de guardar se abre una sola vez.
 
 ## [2.3.1] - 2026-12-15
 

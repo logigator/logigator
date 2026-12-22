@@ -194,7 +194,8 @@ callers opt into the popup with `confirm({ key: 'inline', target })`.
 
 `save-coordinator.service.ts` — the single entry point for **Save**, shared by
 the title bar, tool bar, mobile top bar and Ctrl+S. `requestSave(project)`
-routes three ways:
+ignores a second request for a project whose save, dialog included, is still
+running, and otherwise routes three ways:
 
 - A **never-saved draft** (`type:'project'`, `source:'browser'`, empty id)
   prompts `SaveProjectDialogComponent` for a name and destination. Local goes to

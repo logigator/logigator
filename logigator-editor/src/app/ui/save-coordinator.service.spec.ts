@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { DialogService } from '@logigator/ui';
 import { SaveCoordinatorService } from './save-coordinator.service';
 import { PersistenceService } from '../persistence/persistence.service';
@@ -159,6 +159,36 @@ describe('SaveCoordinatorService', () => {
     expect(persistence.saveDraftAsLocal).not.toHaveBeenCalled();
     expect(promotion.saveDraftAsServer).not.toHaveBeenCalled();
     expect(persistence.saveProject).not.toHaveBeenCalled();
+  });
+
+  it('ignores further requests while the save dialog of a draft is open', async () => {
+    setup();
+    getMetadata.mockReturnValue(meta());
+    const onClose = new Subject<undefined>();
+    dialogOpen.mockReturnValue({ onClose });
+
+    const first = service.requestSave(project);
+    await service.requestSave(project);
+    expect(dialogOpen).toHaveBeenCalledOnce();
+
+    onClose.next(undefined);
+    await first;
+    dialogOpen.mockReturnValue({ onClose: of(undefined) });
+    await service.requestSave(project);
+    expect(dialogOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it('saves one project while another is still being saved', async () => {
+    setup();
+    getMetadata.mockReturnValue(meta({ id: 'abc' }));
+    persistence.saveProject.mockReturnValue(new Promise(() => undefined));
+    const other = {} as Project;
+
+    void service.requestSave(project);
+    void service.requestSave(other);
+
+    expect(persistence.saveProject).toHaveBeenCalledWith(project);
+    expect(persistence.saveProject).toHaveBeenCalledWith(other);
   });
 
   it('returns early when the project has no metadata', async () => {

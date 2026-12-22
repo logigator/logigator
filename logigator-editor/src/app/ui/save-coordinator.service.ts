@@ -33,7 +33,21 @@ export class SaveCoordinatorService {
   private readonly uploadCoordinator = inject(UploadCoordinatorService);
   private readonly saveConflict = inject(SaveConflictService);
 
+  // Everything from the first dialog to the last write, not just the request.
+  private readonly _pending = new WeakSet<Project>();
+
+  /** Does nothing while an earlier request for the same project is running. */
   async requestSave(project: Project): Promise<void> {
+    if (this._pending.has(project)) return;
+    this._pending.add(project);
+    try {
+      await this._save(project);
+    } finally {
+      this._pending.delete(project);
+    }
+  }
+
+  private async _save(project: Project): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project);
     if (!metadata) return;
 

@@ -6,6 +6,7 @@ import { TranslationLoaderService } from '../translation/translation-loader.serv
 import { ShortcutService } from './shortcut.service';
 import { ShortcutActionEnum } from './shortcut-action.enum';
 import { DEFAULT_SHORTCUTS, ShortcutBinding } from './shortcut-binding.model';
+import { Project } from '../project/project';
 import { ProjectService } from '../project/project.service';
 import { SaveCoordinatorService } from '../ui/save-coordinator.service';
 import { ClipboardService } from '../clipboard/clipboard.service';
@@ -20,6 +21,7 @@ function makeKeyEvent(
     ctrlKey: boolean;
     shiftKey: boolean;
     altKey: boolean;
+    repeat: boolean;
   }> = {}
 ): KeyboardEvent {
   return new KeyboardEvent('keydown', {
@@ -27,6 +29,7 @@ function makeKeyEvent(
     ctrlKey: modifiers.ctrlKey ?? false,
     shiftKey: modifiers.shiftKey ?? false,
     altKey: modifiers.altKey ?? false,
+    repeat: modifiers.repeat ?? false,
     bubbles: true,
     cancelable: true
   });
@@ -145,6 +148,32 @@ describe('ShortcutService', () => {
         makeKeyEvent(undoDefault.key, { ctrlKey: undoDefault.ctrl })
       );
     }));
+
+  it('saves once while Ctrl+S is held, and keeps the browser out of it', () => {
+    const { requestSave } = TestBed.inject(SaveCoordinatorService);
+    vi.mocked(TestBed.inject(ProjectService).activeProject).mockReturnValue(
+      {} as Project
+    );
+
+    window.dispatchEvent(makeKeyEvent('s', { ctrlKey: true }));
+    const repeated = makeKeyEvent('s', { ctrlKey: true, repeat: true });
+    window.dispatchEvent(repeated);
+
+    expect(requestSave).toHaveBeenCalledOnce();
+    expect(repeated.defaultPrevented).toBe(true);
+  });
+
+  it('keeps undoing while the key is held', () => {
+    const undo = vi.fn();
+    vi.mocked(TestBed.inject(ProjectService).activeProject).mockReturnValue({
+      actionManager: { undo }
+    } as unknown as Project);
+
+    window.dispatchEvent(makeKeyEvent('z', { ctrlKey: true }));
+    window.dispatchEvent(makeKeyEvent('z', { ctrlKey: true, repeat: true }));
+
+    expect(undo).toHaveBeenCalledTimes(2);
+  });
 
   it('gates editing actions while in simulation mode', () => {
     const workMode = TestBed.inject(WorkModeService) as unknown as {
