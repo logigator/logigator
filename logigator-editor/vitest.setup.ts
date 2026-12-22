@@ -29,11 +29,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   } as unknown as typeof ResizeObserver;
 }
 
-// jsdom does not implement matchMedia. Several root services (LayoutService)
-// and PrimeNG components read it at construction, so provide a benign default
-// here. Specs that need specific media-query results override window.matchMedia
-// themselves.
-if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+// No media query matches by default. jsdom evaluates them against its 1024px
+// window, which is the compact breakpoint, while specs expect the desktop
+// layout. Specs that need specific results override window.matchMedia themselves.
+if (typeof window !== 'undefined') {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) =>
@@ -56,6 +55,17 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
         dispatchEvent: () => false
       }) as unknown as MediaQueryList
   });
+}
+
+// Pointer capture throws for a pointer that is not active, and one dispatched by
+// a spec never is.
+if (typeof Element !== 'undefined') {
+  Element.prototype.setPointerCapture = () => {
+    /* empty */
+  };
+  Element.prototype.releasePointerCapture = () => {
+    /* empty */
+  };
 }
 
 // jsdom implements neither the FontFace constructor nor document.fonts, so

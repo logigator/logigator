@@ -26,7 +26,7 @@ jobs:
       # Two checks rather than one `paths_filter`, which the action's own
       # documentation advises against relying on.
       - id: build
-        uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
+        uses: fkirc/skip-duplicate-actions@68d9818f695f5790eaca026a4c1531c4985ccc4b # v5.3.3
         with:
           concurrent_skipping: 'never'
           cancel_others: 'true'
@@ -37,7 +37,7 @@ jobs:
       # headers, the migration step, the editor's routes, the inline scripts a
       # dependency adds to the pages — and only these files decide those.
       - id: stack
-        uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
+        uses: fkirc/skip-duplicate-actions@68d9818f695f5790eaca026a4c1531c4985ccc4b # v5.3.3
         with:
           concurrent_skipping: 'never'
           skip_after_successful_duplicate: 'true'
