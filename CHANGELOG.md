@@ -34,6 +34,8 @@ listed first.
 - On phones, the text of a label opens for editing as soon as you place it.
 - When a project can't be saved in the browser, the error message now offers to
   export it as a file, so your work isn't lost.
+- The editor now asks your browser to keep projects saved in it, and explains what
+  may have happened when one is missing.
 
 ### 🐛 Fixed
 

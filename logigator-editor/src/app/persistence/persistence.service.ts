@@ -31,7 +31,8 @@ import {
   AuthRequiredError,
   ForeignDocumentError,
   formatHttpError,
-  LocalSaveError
+  LocalSaveError,
+  MissingRecordError
 } from './persistence-errors';
 import { CloudSessionService } from '../user/cloud-session.service';
 import { ServerPersistenceGateway } from './server/server-persistence.gateway';
@@ -481,7 +482,11 @@ export class PersistenceService {
         return { loaded: false, error: e };
       }
       this.toast.error(
-        this.translation.translate(opts.failureMessageKey),
+        this.translation.translate(
+          e instanceof MissingRecordError
+            ? 'persistence.localProjectMissing'
+            : opts.failureMessageKey
+        ),
         'PersistenceService',
         `${opts.failureDetail}: ${formatHttpError(e)}`
       );

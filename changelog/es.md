@@ -36,6 +36,8 @@ reciente se muestra primero.
 - En el móvil, el texto de una etiqueta se abre para editarlo en cuanto la colocas.
 - Cuando un proyecto no se puede guardar en el navegador, el mensaje de error
   ahora ofrece exportarlo como archivo para que no pierdas tu trabajo.
+- El editor ahora pide a tu navegador que conserve los proyectos guardados en él y
+  explica qué pudo pasar cuando falta uno.
 
 ### 🐛 Arreglado
 

@@ -389,6 +389,9 @@ id map written on component promotion.
 - The **store is the discriminator** — no `type` field. Each store owns id
   generation, timestamps and `createdOn` preservation, so callers deal only in
   `{ name/…, content }`.
+- The first save of a session asks the browser to keep the site's storage
+  (`storage/persistent-storage.ts`); without that it may clear it when space runs
+  low, and Safari does so after a week without a visit.
 - Ids are RFC-4122 v4 from the `uuid` package, not `crypto.randomUUID`, which is
   restricted to secure contexts and unavailable on plain-http dev hosts.
 

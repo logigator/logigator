@@ -39,6 +39,8 @@ aktuellste Veröffentlichung steht ganz oben.
   sie platzierst.
 - Lässt sich ein Projekt nicht im Browser speichern, bietet die Fehlermeldung
   jetzt an, es als Datei zu exportieren, damit deine Arbeit nicht verloren geht.
+- Der Editor bittet deinen Browser jetzt, lokal gespeicherte Projekte zu behalten,
+  und erklärt, was passiert sein kann, wenn eines fehlt.
 
 ### 🐛 Behoben
 

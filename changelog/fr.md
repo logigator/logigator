@@ -39,6 +39,8 @@ la plus récente est indiquée en premier.
 - Lorsqu'un projet ne peut pas être enregistré dans le navigateur, le message
   d'erreur propose maintenant de l'exporter dans un fichier pour ne pas perdre
   votre travail.
+- L'éditeur demande maintenant à votre navigateur de conserver les projets locaux
+  et explique ce qui a pu se passer lorsqu'il en manque un.
 
 ### 🐛 Corrigé
 

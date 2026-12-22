@@ -1044,6 +1044,8 @@ const fr: TranslationSchema = {
     componentSaveStorageFull:
       'Votre stockage cloud est plein : les modifications n’ont pas été enregistrées. Supprimez des projets ou des composants dont vous n’avez plus besoin pour libérer de la place.',
     loadFailed: 'Impossible de charger le projet.',
+    localProjectMissing:
+      "Ce projet n'est plus enregistré ici. Les projets locaux n'existent que dans le navigateur où ils ont été enregistrés, et effacer les données du site les supprime.",
     componentLoadFailed: 'Impossible de charger le composant.',
     shareLoadFailed: 'Impossible de charger le circuit partagé.',
     shareAuthRequired:

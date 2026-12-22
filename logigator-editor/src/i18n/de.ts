@@ -1050,6 +1050,8 @@ const de: TranslationSchema = {
     componentSaveStorageFull:
       'Dein Cloud-Speicher ist voll, deshalb wurden die Änderungen nicht gespeichert. Lösche Projekte oder Komponenten, die du nicht mehr brauchst, um Platz zu schaffen.',
     loadFailed: 'Das Projekt konnte nicht geladen werden.',
+    localProjectMissing:
+      'Dieses Projekt ist hier nicht mehr gespeichert. Lokale Projekte gibt es nur in dem Browser, in dem sie gespeichert wurden. Werden dessen Websitedaten gelöscht, gehen sie verloren.',
     componentLoadFailed: 'Die Komponente konnte nicht geladen werden.',
     shareLoadFailed: 'Die geteilte Schaltung konnte nicht geladen werden.',
     shareAuthRequired:

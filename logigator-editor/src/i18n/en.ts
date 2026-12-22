@@ -1027,6 +1027,8 @@ const en = {
     componentSaveStorageFull:
       'Your cloud storage is full, so the changes were not saved. Delete projects or components you no longer need to make room.',
     loadFailed: 'Could not load the project.',
+    localProjectMissing:
+      'This project is no longer stored here. Local projects exist only in the browser they were saved in, and clearing its site data deletes them.',
     componentLoadFailed: 'Could not load the component.',
     shareLoadFailed: 'Could not load the shared circuit.',
     shareAuthRequired:

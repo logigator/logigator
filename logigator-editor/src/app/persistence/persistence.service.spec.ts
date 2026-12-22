@@ -1740,6 +1740,19 @@ describe('PersistenceService', () => {
       await expect(service.loadLocalProject('nope')).rejects.toThrow();
     });
 
+    it('says why a local project can be missing, and leaves a blank board', async () => {
+      const translate = vi.spyOn(
+        TestBed.inject(TranslationService),
+        'translate'
+      );
+
+      await service.loadLocalProjectAsMain('cleared');
+
+      expect(translate).toHaveBeenCalledWith('persistence.localProjectMissing');
+      expect(translate).not.toHaveBeenCalledWith('persistence.loadFailed');
+      expect(projectService.mainProject()).not.toBeNull();
+    });
+
     it('loadLocalProjectAsMain sets the project as main and updates the URL', async () => {
       const record = await browserStore.save({
         name: 'Stored',

@@ -1035,6 +1035,8 @@ const es: TranslationSchema = {
     componentSaveStorageFull:
       'Tu almacenamiento en la nube está lleno, así que los cambios no se guardaron. Elimina proyectos o componentes que ya no necesites para hacer sitio.',
     loadFailed: 'No se pudo cargar el proyecto.',
+    localProjectMissing:
+      'Este proyecto ya no está guardado aquí. Los proyectos locales existen solo en el navegador en el que se guardaron, y al borrar los datos del sitio se eliminan.',
     componentLoadFailed: 'No se pudo cargar el componente.',
     shareLoadFailed: 'No se pudo cargar el circuito compartido.',
     shareAuthRequired:
