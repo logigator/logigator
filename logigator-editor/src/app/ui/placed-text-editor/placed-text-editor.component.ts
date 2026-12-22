@@ -21,8 +21,8 @@ import { ProjectService } from '../../project/project.service';
 const CLICK_TIMEOUT_MS = 300;
 
 /**
- * Asks for the text of a label as soon as it is placed. For the compact layout,
- * where the settings that hold it are a selection and two taps away.
+ * Asks for the text of a label as soon as it is placed. The placement settings
+ * leave the text out, so this is where a new label gets its own.
  */
 @Component({
   selector: 'app-placed-text-editor',
@@ -45,8 +45,8 @@ export class PlacedTextEditorComponent {
                   (component) =>
                     component.config.type === BuiltInComponentType.TEXT
                 ),
-                // The tap that placed the label still sends its click, which
-                // would press whatever the dialog puts under the finger.
+                // The click or tap that placed the label still sends its click, which
+                // would press whatever the dialog puts under the pointer.
                 switchMap((component) =>
                   race(
                     fromEvent(document, 'click', { capture: true }),

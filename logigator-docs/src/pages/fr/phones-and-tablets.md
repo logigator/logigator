@@ -10,7 +10,7 @@ Quand la fenêtre fait 1024 px de large ou moins, l'éditeur passe à une dispos
 - Un appui sur le nom du projet ouvre le menu du projet : Nouveau projet, Nouveau composant, Ouvrir, Téléverser vers le cloud ou Partager, Exporter vers un fichier, Générer une image, Réparer les fils, Paramètres de l'éditeur et les entrées du menu Aide.
 - Annuler, Rétablir, Enregistrer et Démarrer la simulation sont des boutons en haut à droite.
 - Une pastille dans le coin supérieur droit affiche l'indication de l'outil actif et la position sur la grille.
-- La barre du bas contient les cinq outils et un bouton + qui ouvre le panneau Composants. Pendant que vous modifiez un composant personnalisé, un bouton Ports s'y ajoute. Quand vous posez une étiquette avec l'outil Texte, son texte s'ouvre aussitôt pour être modifié.
+- La barre du bas contient les cinq outils et un bouton + qui ouvre le panneau Composants. Pendant que vous modifiez un composant personnalisé, un bouton Ports s'y ajoute.
 - Les boutons de zoom, le bouton insecte et la minicarte sont sur le bord droit. La minicarte est d'abord repliée.
 
 Cette disposition n'a pas de barre d'état, donc l'indicateur « Enregistré » / « Modifications non enregistrées » et l'étiquette de stockage à côté du nom du projet manquent. Les raccourcis clavier fonctionnent toujours avec un clavier branché, mais vous ne pouvez les modifier que dans la disposition large.

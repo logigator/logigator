@@ -119,9 +119,7 @@ switches the menu on.
 `ToolHudComponent` (every tool plus Parts and, in a component editor, Ports),
 `SelectionActionBarComponent` (clipboard actions, staying up in a paste-only
 form while the clipboard holds something), `MobileStatusComponent`,
-`ZoomFabComponent`, `PlacedTextEditorComponent` (opens a label's text dialog
-right after it is placed), and `MobileProjectMenuComponent` — the flat editor action
-list, wrapped in `withSheetClose` so every command dismisses its sheet first and
+`ZoomFabComponent`, and `MobileProjectMenuComponent` — the flat editor action list, wrapped in `withSheetClose` so every command dismisses its sheet first and
 a dialog lands on an uncovered board.
 
 ## Shared panels
@@ -139,9 +137,12 @@ a dialog lands on an uncovered board.
   differently: the ghost writes directly (the eventual `AddComponentsAction`
   captures the final values) and sets the sticky per-type placement direction,
   a placed component routes through `ChangeOptionAction` and
-  `project.requestSelectionRotation`. Hidden during simulation. The description
+  `project.requestSelectionRotation`. A label's text has no row while placing.
+  Hidden during simulation. The description
   is `ComponentDescriptionComponent`: two lines, and a Show more button only
   where the text is longer.
+- `PlacedTextEditorComponent` — opens a label's text dialog right after it is
+  placed, in both layouts.
 - `PortsPanelComponent` — a live view of the open component editor's
   INPUT/OUTPUT plugs; drag to reorder (`ReorderPlugsAction`), edit a label
   inline (`ChangeOptionAction`), both undoable.

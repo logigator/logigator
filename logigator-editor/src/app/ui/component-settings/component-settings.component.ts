@@ -13,6 +13,7 @@ import {
 } from '../../components/component-config.model';
 import { TranslationService } from '../../translation/translation.service';
 import { ChangeOptionAction } from '../../actions/actions/change-option.action';
+import { textComponentConfig } from '../../components/component-types/text/text.config';
 import { CUSTOM_TYPE_ID_BASE, Direction } from '@logigator/core';
 import { normalizeRotationSteps } from '../../utils/rotation';
 import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
@@ -131,7 +132,10 @@ export class ComponentSettingsComponent {
   });
 
   // Inspector-hidden options (a plug's system-managed `index`, say) still
-  // round-trip through the wire format but never reach the form. Each row's
+  // round-trip through the wire format but never reach the form. Neither does
+  // the text of a label being placed: the config's own option is the default of
+  // every later label, and `PlacedTextEditorComponent` asks for each label's
+  // text. A placed label holds a clone, which stays editable. Each row's
   // `commit` is bound to the option's key, so a renderer reports an edit
   // without knowing how it applies.
   protected readonly options = computed(() => {
@@ -139,7 +143,10 @@ export class ComponentSettingsComponent {
     if (!settings) return [];
 
     return Object.entries(settings.options)
-      .filter(([, option]) => !option.inspectorHidden)
+      .filter(
+        ([, option]) =>
+          !option.inspectorHidden && option !== textComponentConfig.options.text
+      )
       .map(([key, option]) => ({
         key,
         option,

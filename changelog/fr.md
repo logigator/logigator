@@ -37,8 +37,9 @@ la plus récente est indiquée en premier.
   recevoir une réponse.
 - Les paramètres du composant affichent deux lignes des longues descriptions et un
   bouton pour la suite. Ils couvrent ainsi moins le plan de travail sur tablette.
-- Sur téléphone, le texte d'une étiquette s'ouvre pour être modifié dès que vous la
-  placez.
+- Le texte d'une étiquette s'ouvre pour être modifié dès que vous la placez. Les
+  paramètres affichés pendant le placement ne proposent plus de texte pour toutes
+  les nouvelles étiquettes.
 - Lorsqu'un projet ne peut pas être enregistré dans le navigateur, le message
   d'erreur propose maintenant de l'exporter dans un fichier pour ne pas perdre
   votre travail.

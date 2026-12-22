@@ -88,7 +88,7 @@ Tunnel, Eingangs- und Ausgangsstecker und die Anschlüsse einer platzierten benu
 
 ## Textbeschriftungen {#text-labels}
 
-Text steht nicht in der Palette. Klicke mit dem Werkzeug Text (`T`) auf die Arbeitsfläche, um eine Beschriftung „[insert text]“ zu setzen. „Text bearbeiten“ in ihrer Einstellungskarte öffnet einen Dialog für den Text, der über mehrere Zeilen gehen kann, und die Schriftgröße reicht von 2 bis 128. Leitungen laufen durch Beschriftungen, ohne sich mit ihnen zu verbinden. Ein Klick auf eine Leitung unter einer Beschriftung wählt die Leitung aus.
+Text steht nicht in der Palette. Klicke mit dem Werkzeug Text (`T`) auf die Arbeitsfläche, um eine Beschriftung zu setzen. Ein Dialog fragt nach ihrem Text, der über mehrere Zeilen gehen kann. Brichst du ab, steht dort „[insert text]“. Um den Text später zu ändern, wähle die Beschriftung aus und klicke in ihrer Einstellungskarte auf „Text bearbeiten“. Die Schriftgröße reicht von 2 bis 128. Leitungen laufen durch Beschriftungen, ohne sich mit ihnen zu verbinden. Ein Klick auf eine Leitung unter einer Beschriftung wählt die Leitung aus.
 
 ## Siehe auch {#see-also}
 

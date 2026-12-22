@@ -35,7 +35,8 @@ reciente se muestra primero.
   qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
 - Los ajustes del componente muestran dos líneas de las descripciones largas y un
   botón para ver el resto, y así tapan menos el tablero en las tabletas.
-- En el móvil, el texto de una etiqueta se abre para editarlo en cuanto la colocas.
+- El texto de una etiqueta se abre para editarlo en cuanto la colocas. Los ajustes
+  que se muestran al colocar ya no ofrecen un texto para todas las etiquetas nuevas.
 - Cuando un proyecto no se puede guardar en el navegador, el mensaje de error
   ahora ofrece exportarlo como archivo para que no pierdas tu trabajo.
 - El editor ahora pide a tu navegador que conserve los proyectos guardados en él y

@@ -10,7 +10,7 @@ When the window is 1024 px wide or narrower, the editor switches to a touch layo
 - Tapping the project name opens the project menu: New Project, New Component, Open, Upload to cloud or Share, Export to file, Generate image, Repair Wires, Editor Settings and the Help entries.
 - Undo, redo, save and start simulation are buttons at the top right.
 - A pill in the top-right corner shows the hint for the active tool and the grid position.
-- The bar at the bottom holds the five tools and a + button that opens the Components sheet. While you edit a custom component, a Ports button is added. Placing a label with the Text tool opens its text for editing right away.
+- The bar at the bottom holds the five tools and a + button that opens the Components sheet. While you edit a custom component, a Ports button is added.
 - The zoom buttons, the bug button and the minimap are on the right edge. The minimap starts collapsed.
 
 The layout has no status bar, so the Saved / Unsaved changes indicator and the storage chip next to the project name are missing. Keyboard shortcuts still work with an attached keyboard, but you can only change them in the wide layout.

@@ -88,7 +88,7 @@ Tunnels, Input and Output plugs and the ports of a placed custom component can't
 
 ## Text labels {#text-labels}
 
-Text isn't in the palette. With the Text tool (`T`), click the board to place a label reading "[insert text]". Edit text in its settings card opens a dialog for the text, which can run over several lines, and Font size ranges from 2 to 128. Wires pass through labels without connecting. Clicking a wire that runs under a label selects the wire.
+Text isn't in the palette. With the Text tool (`T`), click the board to place a label. A dialog asks for its text, which can run over several lines; if you cancel, the label reads "[insert text]". To change the text later, select the label and choose Edit text in its settings card. Font size ranges from 2 to 128. Wires pass through labels without connecting. Clicking a wire that runs under a label selects the wire.
 
 ## See also {#see-also}
 

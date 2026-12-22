@@ -37,8 +37,9 @@ aktuellste Veröffentlichung steht ganz oben.
   angeben.
 - Die Komponenteneinstellungen zeigen von langen Beschreibungen zwei Zeilen und
   einen Button für den Rest. So verdecken sie auf Tablets weniger Arbeitsfläche.
-- Auf dem Handy öffnet sich der Text einer Beschriftung zum Bearbeiten, sobald du
-  sie platzierst.
+- Der Text einer Beschriftung öffnet sich zum Bearbeiten, sobald du sie platzierst.
+  Die Einstellungen beim Platzieren bieten keinen Text für alle neuen
+  Beschriftungen mehr an.
 - Lässt sich ein Projekt nicht im Browser speichern, bietet die Fehlermeldung
   jetzt an, es als Datei zu exportieren, damit deine Arbeit nicht verloren geht.
 - Der Editor bittet deinen Browser jetzt, lokal gespeicherte Projekte zu behalten,

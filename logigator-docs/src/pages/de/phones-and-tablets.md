@@ -10,7 +10,7 @@ Ist das Fenster 1024 px breit oder schmaler, wechselt der Editor zu einer Touch-
 - Ein Tippen auf den Projektnamen öffnet das Projektmenü: Neues Projekt, Neue Komponente, Öffnen, In die Cloud hochladen oder Teilen, Als Datei exportieren, Bild generieren, Leitungen reparieren, Editor-Einstellungen und die Einträge des Hilfe-Menüs.
 - Rückgängig, Wiederholen, Speichern und Simulation starten sind Schaltflächen oben rechts.
 - Eine Pille in der rechten oberen Ecke zeigt den Hinweis zum aktiven Werkzeug und die Rasterposition.
-- Die Leiste unten enthält die fünf Werkzeuge und eine +-Schaltfläche, die die Komponenten-Leiste öffnet. Während du eine benutzerdefinierte Komponente bearbeitest, kommt eine Schaltfläche für die Anschlüsse dazu. Setzt du mit dem Werkzeug Text eine Beschriftung, öffnet sich ihr Text gleich zum Bearbeiten.
+- Die Leiste unten enthält die fünf Werkzeuge und eine +-Schaltfläche, die die Komponenten-Leiste öffnet. Während du eine benutzerdefinierte Komponente bearbeitest, kommt eine Schaltfläche für die Anschlüsse dazu.
 - Zoom-Schaltflächen, Käfer-Schaltfläche und Minimap sitzen am rechten Rand. Die Minimap ist anfangs eingeklappt.
 
 Die Ansicht hat keine Statusleiste, daher fehlen die Anzeige „Gespeichert“ / „Ungespeicherte Änderungen“ und das Speicherort-Kennzeichen neben dem Projektnamen. Tastaturbefehle funktionieren mit angeschlossener Tastatur weiterhin, ändern kannst du sie aber nur in der breiten Ansicht.

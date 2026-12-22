@@ -88,7 +88,7 @@ Los túneles, los conectores Entrada y Salida y los puertos de un componente per
 
 ## Etiquetas de texto {#text-labels}
 
-El texto no está en la paleta. Con la herramienta Texto (`T`), haz clic en el tablero para colocar una etiqueta «[insert text]». «Editar texto» en su tarjeta de ajustes abre un diálogo para el texto, que puede ocupar varias líneas, y Tamaño de fuente va de 2 a 128. Los cables atraviesan las etiquetas sin conectarse a ellas. Un clic en un cable que pasa bajo una etiqueta selecciona el cable.
+El texto no está en la paleta. Con la herramienta Texto (`T`), haz clic en el tablero para colocar una etiqueta. Un diálogo pide su texto, que puede ocupar varias líneas; si cancelas, la etiqueta muestra «[insert text]». Para cambiar el texto más tarde, selecciona la etiqueta y elige «Editar texto» en su tarjeta de ajustes. Tamaño de fuente va de 2 a 128. Los cables atraviesan las etiquetas sin conectarse a ellas. Un clic en un cable que pasa bajo una etiqueta selecciona el cable.
 
 ## Ver también {#see-also}
 

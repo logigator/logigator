@@ -88,7 +88,7 @@ Les tunnels, les fiches Entrée et Sortie et les ports d'un composant personnali
 
 ## Étiquettes de texte {#text-labels}
 
-Le texte ne figure pas dans la palette. Avec l'outil Texte (`T`), cliquez sur le plan de travail pour poser une étiquette « [insert text] ». « Modifier le texte » dans sa carte de paramètres ouvre une fenêtre pour le texte, qui peut tenir sur plusieurs lignes, et Taille de police va de 2 à 128. Les fils traversent les étiquettes sans s'y connecter. Un clic sur un fil passant sous une étiquette sélectionne le fil.
+Le texte ne figure pas dans la palette. Avec l'outil Texte (`T`), cliquez sur le plan de travail pour poser une étiquette. Une fenêtre demande son texte, qui peut tenir sur plusieurs lignes ; si vous annulez, l'étiquette affiche « [insert text] ». Pour changer le texte plus tard, sélectionnez l'étiquette et choisissez « Modifier le texte » dans sa carte de paramètres. Taille de police va de 2 à 128. Les fils traversent les étiquettes sans s'y connecter. Un clic sur un fil passant sous une étiquette sélectionne le fil.
 
 ## Voir aussi {#see-also}
 
