@@ -1214,6 +1214,8 @@ const es: TranslationSchema = {
         '<strong>Cortar cables</strong> corta todos los cables en el borde del recuadro de selección. Mantén <strong>Alt</strong> mientras arrastras un recuadro para activarlo.',
       scissorSelectCompact:
         '<strong>Cortar cables</strong> corta todos los cables en el borde del recuadro de selección.',
+      portNegated:
+        'La <strong>burbuja de negación</strong> invierte la señal en este puerto. Una puerta NO con una burbuja en la salida invierte dos veces, así que su salida es igual a su entrada. Toca el puerto otra vez para quitar la burbuja.',
       eraser: 'Arrastra sobre cualquier cosa para eliminarla.',
       simControls:
         'La edición está bloqueada mientras la simulación está en marcha. Estos botones la pausan, la avanzan paso a paso y fijan su velocidad. Los interruptores y botones del tablero siguen respondiendo.',

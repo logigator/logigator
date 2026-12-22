@@ -12,6 +12,8 @@ reciente se muestra primero.
   sobrescribir.
 - Ayuda → Empezar el tutorial inicia el tutorial cuando quieras. En el móvil está en
   el menú del proyecto.
+- La primera vez que añades una burbuja de negación a un puerto, un consejo explica
+  qué hace.
 
 ### 🔄 Cambiado
 

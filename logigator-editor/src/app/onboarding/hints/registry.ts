@@ -52,6 +52,12 @@ export const HINTS: readonly Hint[] = [
     docs: { page: 'simulation', anchor: 'conflicting-signals' }
   },
   {
+    id: 'port-negated',
+    trigger: { kind: 'portTap', outcome: 'negated' },
+    text: 'onboarding.hints.portNegated',
+    docs: { page: 'components-and-options', anchor: 'negating-a-port' }
+  },
+  {
     id: 'selection-actions',
     trigger: { kind: 'select' },
     // Desktop-only: the payload is keyboard shortcuts, and arrow-key move has
@@ -96,9 +102,13 @@ export const HINTS: readonly Hint[] = [
 
 /** The hint wired to `trigger`, if any. */
 export function hintForTrigger(trigger: HintTrigger): Hint | undefined {
-  return HINTS.find((candidate) =>
-    candidate.trigger.kind === 'workMode' && trigger.kind === 'workMode'
-      ? candidate.trigger.mode === trigger.mode
-      : candidate.trigger.kind === trigger.kind
-  );
+  return HINTS.find(({ trigger: candidate }) => {
+    if (candidate.kind === 'workMode' && trigger.kind === 'workMode') {
+      return candidate.mode === trigger.mode;
+    }
+    if (candidate.kind === 'portTap' && trigger.kind === 'portTap') {
+      return candidate.outcome === trigger.outcome;
+    }
+    return candidate.kind === trigger.kind;
+  });
 }

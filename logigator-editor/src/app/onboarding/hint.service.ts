@@ -174,6 +174,13 @@ export class HintService {
       .pipe(switchMap((project) => project?.pasteRequest$ ?? EMPTY))
       .subscribe(() => this.fire(hintForTrigger({ kind: 'paste' })));
 
+    // First negation bubble — it reads as a mark unless someone says it inverts.
+    this.activeProject$
+      .pipe(switchMap((project) => project?.portTap$ ?? EMPTY))
+      .subscribe((outcome) =>
+        this.fire(hintForTrigger({ kind: 'portTap', outcome }))
+      );
+
     // First conflict the board shows — explains the color, which nothing
     // else on screen does.
     this.simulation.conflictShown$.subscribe(() =>
@@ -280,6 +287,8 @@ export class HintService {
       }
       case 'select':
         return this.selectionSize() >= 2;
+      case 'portTap':
+        return this.workMode.mode() === WorkMode.WIRE_TOOL;
       case 'paste':
         return false;
     }

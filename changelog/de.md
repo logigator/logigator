@@ -12,6 +12,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Kopie behalten, neu laden oder überschreiben.
 - Hilfe → Tutorial starten startet das Tutorial, wann immer du möchtest. Auf dem
   Handy findest du es im Projektmenü.
+- Wenn du zum ersten Mal eine Negationsblase an einen Anschluss setzt, erklärt ein
+  Tipp, was sie bewirkt.
 
 ### 🔄 Geändert
 

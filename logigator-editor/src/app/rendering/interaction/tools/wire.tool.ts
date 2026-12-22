@@ -223,13 +223,15 @@ export class WireTool implements BoardTool {
 
   /** Flips the port's negation bubble and records it, returning the action. */
   private _togglePortNegation(project: Project, hit: PortHit): Action {
+    const negated = !hit.comp.isPortNegated(hit.side, hit.index);
     const action = new TogglePortNegationAction(
       hit.comp.id,
       hit.side,
       hit.index,
-      !hit.comp.isPortNegated(hit.side, hit.index)
+      negated
     );
     project.actionManager.push(action);
+    if (negated) project.emitPortTap('negated');
     return action;
   }
 

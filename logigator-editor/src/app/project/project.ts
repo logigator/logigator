@@ -40,6 +40,9 @@ export interface UserInputEvent {
   readonly slot: number;
 }
 
+/** What a tap on a port did, for the surfaces that explain it. */
+export type PortTapOutcome = 'negated';
+
 export class Project extends Container {
   public readonly actionManager = new ActionManager(this);
   public readonly selectionManager = new SelectionManager(this);
@@ -81,6 +84,8 @@ export class Project extends Container {
   private readonly _userInput$ = new Subject<UserInputEvent>();
   // Inspectable components tapped during simulation.
   private readonly _inspectRequest$ = new Subject<Component>();
+
+  private readonly _portTap$ = new Subject<PortTapOutcome>();
 
   private readonly _connectionPoints = new ConnectionPointManager(
     () => this.scale.x
@@ -350,6 +355,14 @@ export class Project extends Container {
 
   public emitInspectRequest(component: Component): void {
     this._inspectRequest$.next(component);
+  }
+
+  public get portTap$(): Observable<PortTapOutcome> {
+    return this._portTap$.asObservable();
+  }
+
+  public emitPortTap(outcome: PortTapOutcome): void {
+    this._portTap$.next(outcome);
   }
 
   public get pasteRequest$(): Observable<{
@@ -669,6 +682,7 @@ export class Project extends Container {
     this._cancelRequest$.complete();
     this._userInput$.complete();
     this._inspectRequest$.complete();
+    this._portTap$.complete();
     this.actionManager.destroy();
     for (const sub of this._portsChangeSubs.values()) {
       sub.unsubscribe();

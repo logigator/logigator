@@ -1,6 +1,7 @@
 import { type LgOverlaySide } from '@logigator/ui';
 import { WorkMode } from '../work-mode/work-mode.enum';
 import { DocsTarget } from '../documentation/docs-target';
+import { PortTapOutcome } from '../project/project';
 import { StepText } from './tutorial.model';
 import { OnboardingPlatform } from './onboarding.service';
 
@@ -11,6 +12,7 @@ export type HintTrigger =
   | { readonly kind: 'select' }
   | { readonly kind: 'paste' }
   | { readonly kind: 'componentEditor' }
+  | { readonly kind: 'portTap'; readonly outcome: PortTapOutcome }
   | { readonly kind: 'wireConflict' };
 
 /**

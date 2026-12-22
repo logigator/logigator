@@ -1271,6 +1271,20 @@ describe('WorkModeRouter wire-tool taps (WIRE_TOOL mode)', () => {
     expect(project.actionManager.undoAvailable).toBe(false);
   });
 
+  it('reports a bubble a tap adds, not one it removes', () => {
+    const taps: string[] = [];
+    project.portTap$.subscribe((outcome) => taps.push(outcome));
+    const comp = makeAnd(2, undefined, 2, 2);
+    project.addComponent(comp);
+    const port = comp.connectionPoints[0];
+
+    tap(router, port.x, port.y);
+    expect(taps).toEqual(['negated']);
+    tap(router, port.x, port.y);
+    expect(comp.isPortNegated('in', 0)).toBe(false);
+    expect(taps).toEqual(['negated']);
+  });
+
   it('negates the tapped port instead of selecting it', () => {
     const and = makeAnd(2, undefined, 2, 2);
     project.addComponent(and);

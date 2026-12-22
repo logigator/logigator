@@ -11,6 +11,7 @@ listed first.
   saving now lets you keep your version as a copy, reload or overwrite.
 - Help → Start Tutorial starts the tutorial whenever you like. On phones it's in the
   project menu.
+- The first time you add a negation bubble to a port, a tip explains what it does.
 
 ### 🔄 Changed
 

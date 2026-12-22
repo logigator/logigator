@@ -10,7 +10,7 @@ import { DocumentationService } from '../documentation/documentation.service';
 import { SimulationService } from '../simulation/simulation.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { WorkMode } from '../work-mode/work-mode.enum';
-import { Project } from '../project/project';
+import { PortTapOutcome, Project } from '../project/project';
 import {
   ProjectMetadata,
   ProjectMetadataStore
@@ -45,6 +45,7 @@ function makeFakeProject() {
   return {
     componentCount: 0,
     pasteRequest$: new Subject<unknown>(),
+    portTap$: new Subject<PortTapOutcome>(),
     selectionManager: {
       selectionChange$: new Subject<void>(),
       selectedComponents: new Set<unknown>(),
@@ -307,6 +308,20 @@ describe('HintService', () => {
     tick();
     expect(popover()).not.toBeNull();
     expect(onboarding.hasSeenHint('paste-placement')).toBe(true);
+  });
+
+  it('explains the first negation bubble once the wire hint is out of the way', () => {
+    const project = makeFakeProject();
+    activeProject.set(project);
+    enterWireTool(); // its own hint opens first
+
+    project.portTap$.next('negated');
+    expect(onboarding.hasSeenHint('port-negated')).toBe(false);
+
+    pressEscape();
+    tick();
+    expect(popoverCount()).toBe(1);
+    expect(onboarding.hasSeenHint('port-negated')).toBe(true);
   });
 
   it('floats the conflict hint the first time the board shows a conflict', () => {

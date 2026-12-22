@@ -12,6 +12,8 @@ la plus récente est indiquée en premier.
   comme copie, de recharger ou d'écraser.
 - Aide → Démarrer le tutoriel lance le tutoriel quand vous le souhaitez. Sur
   téléphone, il se trouve dans le menu du projet.
+- La première fois que vous ajoutez une bulle d'inversion à un port, un conseil
+  explique son effet.
 
 ### 🔄 Modifié
 
