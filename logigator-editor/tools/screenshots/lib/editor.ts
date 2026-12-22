@@ -388,6 +388,17 @@ export class Editor {
     });
   }
 
+  /** Dismisses every toast on screen: toasts are drawn above open dialogs. */
+  async dismissToasts(): Promise<void> {
+    const dismiss = this.page.locator('lg-toast button:has(> .ph-x)');
+    for (let left = await dismiss.count(); left > 0; left--) {
+      await dismiss.first().click();
+      // The toast is gone only once its leave animation has played.
+      await dismiss.nth(left - 1).waitFor({ state: 'detached' });
+    }
+    await this.settle();
+  }
+
   async parkPointer(): Promise<void> {
     await this.page.mouse.move(PARKED_POINTER.x, PARKED_POINTER.y);
     await this.settle();

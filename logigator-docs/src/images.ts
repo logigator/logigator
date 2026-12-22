@@ -267,7 +267,7 @@ const en: Readonly<Record<string, DocImage>> = {
   './images/component-settings.webp': {
     url: componentSettingsEn,
     width: 800,
-    height: 540
+    height: 496
   },
   './images/component-sr-flip-flop.webp': {
     url: componentSrFlipFlopEn,
@@ -411,7 +411,7 @@ const de: Readonly<Record<string, DocImage>> = {
   './images/component-settings.webp': {
     url: componentSettingsDe,
     width: 800,
-    height: 588
+    height: 496
   },
   './images/editor-settings.webp': {
     url: editorSettingsDe,
@@ -508,7 +508,7 @@ const fr: Readonly<Record<string, DocImage>> = {
   './images/component-settings.webp': {
     url: componentSettingsFr,
     width: 800,
-    height: 684
+    height: 496
   },
   './images/editor-settings.webp': {
     url: editorSettingsFr,
@@ -532,7 +532,7 @@ const fr: Readonly<Record<string, DocImage>> = {
     height: 774
   },
   './images/open-cloud.webp': { url: openCloudFr, width: 1280, height: 956 },
-  './images/open-file.webp': { url: openFileFr, width: 1280, height: 692 },
+  './images/open-file.webp': { url: openFileFr, width: 1280, height: 772 },
   './images/phone-layout.webp': {
     url: phoneLayoutFr,
     width: 780,
@@ -572,7 +572,7 @@ const fr: Readonly<Record<string, DocImage>> = {
   './images/simulation-speed.webp': {
     url: simulationSpeedFr,
     width: 892,
-    height: 934
+    height: 990
   },
   './images/terminal-window.webp': {
     url: terminalWindowFr,
@@ -605,7 +605,7 @@ const es: Readonly<Record<string, DocImage>> = {
   './images/component-settings.webp': {
     url: componentSettingsEs,
     width: 800,
-    height: 636
+    height: 496
   },
   './images/editor-settings.webp': {
     url: editorSettingsEs,
@@ -629,7 +629,7 @@ const es: Readonly<Record<string, DocImage>> = {
     height: 774
   },
   './images/open-cloud.webp': { url: openCloudEs, width: 1280, height: 956 },
-  './images/open-file.webp': { url: openFileEs, width: 1280, height: 692 },
+  './images/open-file.webp': { url: openFileEs, width: 1280, height: 772 },
   './images/phone-layout.webp': {
     url: phoneLayoutEs,
     width: 780,
@@ -669,7 +669,7 @@ const es: Readonly<Record<string, DocImage>> = {
   './images/simulation-speed.webp': {
     url: simulationSpeedEs,
     width: 892,
-    height: 854
+    height: 910
   },
   './images/terminal-window.webp': {
     url: terminalWindowEs,

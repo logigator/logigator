@@ -1196,6 +1196,7 @@ export const SHOTS: Shot[] = [
       await ed.openCustomForEdit();
       await ed.openCustomForEdit();
       await ed.openMainTab();
+      await ed.dismissToasts();
       await ed.selectCustomInstance();
       await ed.clickButton('uploadComponent.button');
       await ed.parkPointer();
