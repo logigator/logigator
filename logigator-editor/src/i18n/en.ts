@@ -1082,6 +1082,8 @@ const en = {
     updateAll: 'Update all instances ({{count}})',
     createFailed: 'Could not create the component.',
     openFailed: 'Could not open the component.',
+    goneFromLibrary:
+      'This component is no longer in your library, so it was removed from the list. Placed instances keep working.',
     cloudLoadFailed: 'Could not load the component from the cloud.',
     view: 'View inside',
     viewTooltip:

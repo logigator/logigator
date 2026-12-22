@@ -1092,6 +1092,8 @@ const es: TranslationSchema = {
     updateAll: 'Actualizar todas las instancias ({{count}})',
     createFailed: 'No se pudo crear el componente.',
     openFailed: 'No se pudo abrir el componente.',
+    goneFromLibrary:
+      'Este componente ya no está en tu biblioteca, así que se quitó de la lista. Las instancias colocadas siguen funcionando.',
     cloudLoadFailed: 'No se pudo cargar el componente desde la nube.',
     view: 'Ver por dentro',
     viewTooltip:

@@ -1100,6 +1100,8 @@ const fr: TranslationSchema = {
     updateAll: 'Mettre à jour toutes les instances ({{count}})',
     createFailed: 'Impossible de créer le composant.',
     openFailed: "Impossible d'ouvrir le composant.",
+    goneFromLibrary:
+      "Ce composant n'est plus dans votre bibliothèque et a été retiré de la liste. Les instances placées continuent de fonctionner.",
     cloudLoadFailed: 'Impossible de charger le composant depuis le cloud.',
     view: 'Voir le contenu',
     viewTooltip:

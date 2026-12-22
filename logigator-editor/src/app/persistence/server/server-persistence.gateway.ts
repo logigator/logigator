@@ -684,6 +684,24 @@ export class ServerPersistenceGateway {
   }
 
   /**
+   * What a master uploaded by another tab needs to become a server master
+   * here. Its circuit stays cached for the edit-open that follows.
+   */
+  async readMasterIdentity(uuid: string): Promise<{
+    version: number;
+    link?: string;
+    visibility: DocumentVisibility;
+  }> {
+    const detail = await firstValueFrom(this.componentApi.open(uuid));
+    this._cacheMasterCircuit(detail);
+    return {
+      version: detail.version,
+      link: detail.link,
+      visibility: detail.visibility
+    };
+  }
+
+  /**
    * Loads an already-registered server master from the shared circuit cache,
    * so placement and every edit-open share one GET. The summary comes from the
    * registry, the version from the cached fetch so saves keep their

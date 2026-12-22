@@ -15,6 +15,7 @@ import { CustomComponentRegistry } from '../../components/custom/custom-componen
 import { deriveSummary } from '../../custom-component/definition-derivation';
 import { buildProject } from '../circuit-builder';
 import { warnSkippedCustoms } from '../load-warnings';
+import { MissingRecordError } from '../persistence-errors';
 
 /**
  * IndexedDB transport + codec + metadata + build, returning `Project`s — the
@@ -37,7 +38,7 @@ export class BrowserPersistenceGateway {
   async loadProject(id: string): Promise<Project> {
     const record = await this.projectStore.get(id);
     if (!record) {
-      throw new Error(`No browser project with id ${id}`);
+      throw new MissingRecordError('project', id);
     }
     const { name, attribution, components, wires, skippedCustom } =
       this.circuitFile.fromJson(record.content);
@@ -73,7 +74,7 @@ export class BrowserPersistenceGateway {
   ): Promise<{ project: Project; masterTypeId: number }> {
     const record = await this.componentStore.get(id);
     if (!record) {
-      throw new Error(`No browser component with id ${id}`);
+      throw new MissingRecordError('component', id);
     }
     const { components, wires, skippedCustom } = this.circuitFile.fromJson(
       record.content
@@ -202,7 +203,7 @@ export class BrowserPersistenceGateway {
    */
   async renameProject(id: string, name: string): Promise<void> {
     const record = await this.projectStore.get(id);
-    if (!record) throw new Error(`No browser project with id ${id}`);
+    if (!record) throw new MissingRecordError('project', id);
     const renamed = await this.projectStore.save({
       id,
       name,

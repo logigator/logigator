@@ -66,6 +66,8 @@ listed first.
   covering it on phones.
 - Saving in the browser no longer fails until you reload the page when the browser
   has closed its storage in the background.
+- Editing a component that you uploaded in another tab now opens it from the
+  cloud, and one that no longer exists disappears from the list.
 
 ## [2.3.1] - 2026-12-15
 

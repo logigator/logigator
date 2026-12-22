@@ -1107,6 +1107,8 @@ const de: TranslationSchema = {
     updateAll: 'Alle Instanzen aktualisieren ({{count}})',
     createFailed: 'Die Komponente konnte nicht erstellt werden.',
     openFailed: 'Die Komponente konnte nicht geöffnet werden.',
+    goneFromLibrary:
+      'Diese Komponente ist nicht mehr in deiner Bibliothek und wurde aus der Liste entfernt. Platzierte Instanzen funktionieren weiter.',
     cloudLoadFailed:
       'Die Komponente konnte nicht aus der Cloud geladen werden.',
     view: 'Hineinsehen',

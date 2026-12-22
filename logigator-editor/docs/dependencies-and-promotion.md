@@ -165,6 +165,10 @@ by `preloadComponentIdAliases` **before** `preloadBrowserMasters` /
 browser preload skip a stale local record left by a partially-failed promotion,
 so a promoted component is not duplicated as both a local and a cloud master.
 
+**Other open tabs** don't hear of a promotion or deletion. When opening a master
+finds no record, `ComponentLibraryService.followPromotion` reads the stored map
+again and promotes the master in place; without a mapping it leaves the library.
+
 ---
 
 ## 7. Promotion (browser → cloud)

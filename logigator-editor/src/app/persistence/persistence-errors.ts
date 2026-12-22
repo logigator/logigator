@@ -34,6 +34,14 @@ export class LocalSaveError extends Error {
   }
 }
 
+/** A document this browser's storage does not hold, or no longer. */
+export class MissingRecordError extends Error {
+  constructor(kind: 'project' | 'component', id: string) {
+    super(`No browser ${kind} with id ${id}`);
+    this.name = 'MissingRecordError';
+  }
+}
+
 /**
  * Whether a save-path error was already surfaced where it was raised, so outer
  * flows must not stack a generic failure toast on top.

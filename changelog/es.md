@@ -69,6 +69,8 @@ reciente se muestra primero.
   en lugar de taparla en el móvil.
 - Guardar en el navegador ya no falla hasta recargar la página cuando el navegador
   ha cerrado su almacenamiento en segundo plano.
+- Un componente que subiste en otra pestaña ahora se abre desde la nube, y uno que
+  ya no existe desaparece de la lista.
 
 ## [2.3.1] - 2026-12-15
 

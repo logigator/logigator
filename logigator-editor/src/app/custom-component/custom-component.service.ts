@@ -26,7 +26,10 @@ import { DialogService } from '@logigator/ui';
 import { DefinitionBindingService } from './definition-binding.service';
 import { WireRepairService } from '../project/wire-repair.service';
 import { UploadCoordinatorService } from '../ui/upload/upload-coordinator.service';
-import { isHandledSaveError } from '../persistence/persistence-errors';
+import {
+  isHandledSaveError,
+  MissingRecordError
+} from '../persistence/persistence-errors';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AnalyticsEvent, DialogId } from '../analytics/analytics.mapping';
 import {
@@ -71,6 +74,7 @@ export class CustomComponentService {
   // Snapshot type id -> its open read-only view tab, so viewing the same
   // embedded custom twice focuses one tab instead of opening a second copy.
   private readonly _snapshotViews = new Map<number, Project>();
+  private readonly _opening = new Map<string, Promise<void>>();
 
   /**
    * Creates a new editable master and opens an empty editor tab for it. A
@@ -139,7 +143,19 @@ export class CustomComponentService {
    * the circuit from whichever library the master belongs to. A reused master
    * shares its session type id, so palette tile and editor stay one definition.
    */
-  public async openComponentForEdit(masterId: string): Promise<void> {
+  public openComponentForEdit(masterId: string): Promise<void> {
+    // Repeated clicks share one attempt rather than open or fail once each.
+    let opening = this._opening.get(masterId);
+    if (!opening) {
+      opening = this._openForEdit(masterId).finally(() =>
+        this._opening.delete(masterId)
+      );
+      this._opening.set(masterId, opening);
+    }
+    return opening;
+  }
+
+  private async _openForEdit(masterId: string): Promise<void> {
     // A placed instance's frozen snapshot id predates a later promotion, so
     // resolve it through the alias: the match and the load both need the id the
     // store or API knows, or the GET 404s until a reload.
@@ -158,12 +174,68 @@ export class CustomComponentService {
       this._openEditor(project, masterTypeId);
       this._disarmPlacementFor(id);
     } catch (err) {
+      const typeId = this.registry.masterTypeIdForId(id);
+      const missing =
+        err instanceof MissingRecordError || isApiError(err, 'not_found');
+      if (missing && typeId !== undefined) {
+        await this._openMissing(typeId, err);
+        return;
+      }
       this.toast.error(
         this.translation.translate('componentActions.openFailed'),
         'CustomComponentService',
         err
       );
     }
+  }
+
+  /**
+   * Handles a master whose record another tab or device uploaded or deleted:
+   * the uploaded one opens from the cloud, anything else leaves the library
+   * here too.
+   */
+  private async _openMissing(
+    masterTypeId: number,
+    cause: unknown
+  ): Promise<void> {
+    try {
+      const newId = await this.componentLibrary.followPromotion(masterTypeId);
+      if (newId !== null) {
+        await this._openForEdit(newId);
+        return;
+      }
+    } catch (err) {
+      if (isApiError(err, 'unauthorized')) {
+        this.toast.warn(
+          this.translation.translate('componentActions.signInTooltip'),
+          'CustomComponentService',
+          err
+        );
+        return;
+      }
+      if (!isApiError(err, 'not_found')) {
+        this.toast.error(
+          this.translation.translate('componentActions.openFailed'),
+          'CustomComponentService',
+          err
+        );
+        return;
+      }
+    }
+    this._dropMaster(masterTypeId);
+    this.toast.warn(
+      this.translation.translate('componentActions.goneFromLibrary'),
+      'CustomComponentService',
+      cause
+    );
+  }
+
+  /** Removes a master from the session, its armed placement included. */
+  private _dropMaster(masterTypeId: number): void {
+    if (this.workModeService.selectedComponentType() === masterTypeId) {
+      this.workModeService.setMode(WorkMode.PAN);
+    }
+    this.registry.removeMaster(masterTypeId);
   }
 
   /**
@@ -278,11 +350,7 @@ export class CustomComponentService {
       const open = this._findOpenEditor(this.registry.currentIdForId(def.id));
       if (open) this.forceCloseComponent(open);
     }
-    // The palette tile is gone, so a placement still pointed at it must go.
-    if (this.workModeService.selectedComponentType() === masterTypeId) {
-      this.workModeService.setMode(WorkMode.PAN);
-    }
-    this.registry.removeMaster(masterTypeId);
+    this._dropMaster(masterTypeId);
 
     this.analytics.capture(AnalyticsEvent.CustomComponentDeleted, {
       source: def.source

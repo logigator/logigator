@@ -72,6 +72,8 @@ la plus récente est indiquée en premier.
   au lieu de la masquer sur téléphone.
 - L'enregistrement dans le navigateur n'échoue plus jusqu'au rechargement de la
   page lorsque le navigateur a fermé son stockage en arrière-plan.
+- Un composant téléversé dans un autre onglet s'ouvre maintenant depuis le cloud,
+  et un composant supprimé disparaît de la liste.
 
 ## [2.3.1] - 2026-12-15
 

@@ -72,6 +72,8 @@ aktuellste Veröffentlichung steht ganz oben.
   dem Handy zu verdecken.
 - Das Speichern im Browser schlägt nicht mehr bis zum Neuladen der Seite fehl,
   wenn der Browser seinen Speicher im Hintergrund geschlossen hat.
+- Eine Komponente, die du in einem anderen Tab hochgeladen hast, öffnet sich jetzt
+  aus der Cloud, und eine gelöschte verschwindet aus der Liste.
 
 ## [2.3.1] - 2026-12-15
 
