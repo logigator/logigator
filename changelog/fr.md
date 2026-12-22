@@ -47,6 +47,8 @@ la plus récente est indiquée en premier.
   fichier Logigator, il est endommagé ou il vient d'une version plus récente.
 - Ajouter un circuit partagé à votre bibliothèque sans être connecté affiche
   maintenant un message avec un bouton de connexion au lieu d'une erreur.
+- Rechercher un texte très long dans la communauté ou dans vos projets n'aboutit
+  plus à une page d'erreur.
 
 ## [2.3.1] - 2026-12-15
 

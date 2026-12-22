@@ -8,7 +8,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LgIconField, LgInputIcon, LgInputText } from '@logigator/ui';
+import { SEARCH_MAX_LENGTH } from '@logigator/contract';
 import { debounceTime, Subject } from 'rxjs';
+import { searchText } from './listing-params';
 
 /** Long enough that a listing is not re-read mid-word, short enough that the
  * rows still read as an answer to the typing. The documentation field's own. */
@@ -46,8 +48,10 @@ export class ListingSearch {
   /** The filter the URL currently carries. */
   public readonly search = input('');
 
-  /** A new filter, trimmed, for the page to put on the URL. */
+  /** A new filter, as the URL reads it back, for the page to put on the URL. */
   public readonly searchChange = output<string>();
+
+  protected readonly maxLength = SEARCH_MAX_LENGTH;
 
   /** The last filter this field asked for, so its own echo is recognisable.
    * Deliberately not a signal: what the field shows must not be recomputed
@@ -95,7 +99,7 @@ export class ListingSearch {
   }
 
   private emit(raw: string): void {
-    const search = raw.trim();
+    const search = searchText(raw);
     if (search === untracked(this.search) || search === this.pushed) return;
     this.pushed = search;
     this.searchChange.emit(search);

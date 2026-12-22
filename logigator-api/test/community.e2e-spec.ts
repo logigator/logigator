@@ -383,6 +383,21 @@ describe('the community surface', () => {
       expect(response.json().entries).toHaveLength(1);
       expect(response.json().total).toBeGreaterThan(1);
     });
+
+    it('refuse a search the database cannot hold, and answer the last page there is a number for', async () => {
+      const nul = await api.inject({
+        method: 'GET',
+        url: '/api/community/projects?search=half%00adder'
+      });
+      expect(nul.statusCode).toBe(422);
+
+      const far = await api.inject({
+        method: 'GET',
+        url: `/api/community/projects?page=${Number.MAX_SAFE_INTEGER}&size=100`
+      });
+      expect(far.statusCode).toBe(200);
+      expect(far.json().entries).toEqual([]);
+    });
   });
 
   describe('a document´s page', () => {

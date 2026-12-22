@@ -48,6 +48,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Logigator-Datei, sie ist beschädigt oder stammt aus einer neueren Version.
 - Wenn du abgemeldet eine geteilte Schaltung in deine Bibliothek übernimmst,
   erscheint jetzt ein Hinweis mit einem Button zum Anmelden statt eines Fehlers.
+- Wer in der Community oder in den eigenen Projekten nach einem sehr langen Text
+  sucht, landet nicht mehr auf einer Fehlerseite.
 
 ## [2.3.1] - 2026-12-15
 

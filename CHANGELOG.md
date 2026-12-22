@@ -44,6 +44,8 @@ listed first.
   it is damaged, or it was made with a newer version.
 - Adding a shared circuit to your library while signed out now shows a hint with a
   button to sign in, instead of an error.
+- Searching the community or your own projects for a very long text no longer ends
+  on an error page.
 
 ## [2.3.1] - 2026-12-15
 

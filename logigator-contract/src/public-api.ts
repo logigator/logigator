@@ -93,6 +93,7 @@ export {
 export {
   pageQuerySchema,
   pageSchema,
+  SEARCH_MAX_LENGTH,
   type Page,
   type PageQuery
 } from './page/page.contract';

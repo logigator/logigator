@@ -46,6 +46,8 @@ reciente se muestra primero.
   de Logigator, está dañado o se creó con una versión más reciente.
 - Al añadir un circuito compartido a tu biblioteca sin haber iniciado sesión,
   ahora aparece un aviso con un botón para iniciarla en lugar de un error.
+- Buscar un texto muy largo en la comunidad o en tus proyectos ya no lleva a una
+  página de error.
 
 ## [2.3.1] - 2026-12-15
 
