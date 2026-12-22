@@ -48,6 +48,14 @@ export class ProjectService {
     this._openComponents.update((v) => v.filter((p) => p !== project));
   }
 
+  /** Swaps one tab's project for another, keeping its place and its focus. */
+  public replaceOpenComponent(previous: Project, next: Project): void {
+    this._openComponents.update((v) =>
+      v.map((p) => (p === previous ? next : p))
+    );
+    if (previous === this._activeProject()) this._activeProject.set(next);
+  }
+
   // Both indices are relative to `openComponents`, which excludes the pinned
   // main project. Session state only; the order is not persisted.
   public reorderOpenComponents(

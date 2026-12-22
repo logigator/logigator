@@ -20,7 +20,7 @@ import { ToastService } from '../logging/toast.service';
 import { TranslationService } from '../translation/translation.service';
 import { firstValueFrom } from 'rxjs';
 import { DialogService } from '@logigator/ui';
-import { DefinitionBinding } from './definition-binding';
+import { DefinitionBindingService } from './definition-binding.service';
 import { WireRepairService } from '../project/wire-repair.service';
 import { UploadCoordinatorService } from '../ui/upload/upload-coordinator.service';
 import { isHandledSaveError } from '../persistence/persistence-errors';
@@ -45,7 +45,7 @@ export interface NewComponentMeta {
  * Editor-side orchestration of custom components: create / open / close a
  * component editor tab, distinct from the rendering/registry layer. An editor
  * is a {@link Project} registered with `type: 'comp'`, carrying a
- * {@link DefinitionBinding} that keeps its master's summary current.
+ * `DefinitionBinding` that keeps its master's summary current.
  */
 @Injectable({ providedIn: 'root' })
 export class CustomComponentService {
@@ -63,8 +63,8 @@ export class CustomComponentService {
   private readonly wireRepair = inject(WireRepairService);
   private readonly toast = inject(ToastService);
   private readonly translation = inject(TranslationService);
+  private readonly bindings = inject(DefinitionBindingService);
 
-  private readonly _bindings = new Map<Project, DefinitionBinding>();
   // Snapshot type id -> its open read-only view tab, so viewing the same
   // embedded custom twice focuses one tab instead of opening a second copy.
   private readonly _snapshotViews = new Map<number, Project>();
@@ -211,7 +211,7 @@ export class CustomComponentService {
    * document, so every read-only suppression applies unchanged: saving is
    * refused, the File menu drops its save entry, dirty tracking is off, and the
    * wire-repair offer stays quiet on a circuit the viewer cannot fix. It carries
-   * no {@link DefinitionBinding} (there is no master to keep in sync) and no
+   * no `DefinitionBinding` (there is no master to keep in sync) and no
    * store id; closing it just disposes it. Viewing an already-open snapshot
    * focuses its tab. No-op for a type id that is not an embedded snapshot.
    */
@@ -366,10 +366,7 @@ export class CustomComponentService {
   private _openEditor(project: Project, masterTypeId: number): void {
     this.projectService.addOpenComponent(project);
     this.projectService.setActiveProject(project);
-    this._bindings.set(
-      project,
-      new DefinitionBinding(project, masterTypeId, this.registry)
-    );
+    this.bindings.bind(project, masterTypeId);
     // A master's circuit can carry the same wire corruption as a project's.
     this.wireRepair.offerRepairOnLoad(project);
   }
@@ -447,8 +444,7 @@ export class CustomComponentService {
   }
 
   private _disposeEditor(project: Project): void {
-    this._bindings.get(project)?.dispose();
-    this._bindings.delete(project);
+    this.bindings.release(project);
     for (const [typeId, view] of this._snapshotViews) {
       if (view === project) this._snapshotViews.delete(typeId);
     }

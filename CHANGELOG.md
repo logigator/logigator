@@ -5,6 +5,11 @@ listed first.
 
 ## [Unreleased]
 
+### ✨ Added
+
+- If a cloud project or component was changed in another tab or on another device,
+  saving now lets you keep your version as a copy, reload or overwrite.
+
 ### 🔄 Changed
 
 - The website's menu on phones is easier to use, with larger links, a button that

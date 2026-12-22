@@ -824,6 +824,24 @@ const en = {
     discard: 'Discard',
     cancel: 'Cancel'
   },
+  saveConflict: {
+    header: 'Changed somewhere else',
+    message:
+      '“{{name}}” was changed in another tab or on another device after you opened it, so your changes were not saved.',
+    copyHint:
+      'Saves your version as a new private document in your cloud library. You continue working on the copy.',
+    copy: 'Save as a copy',
+    reloadHint:
+      'Opens the version from the cloud. Your unsaved changes are lost.',
+    reload: 'Reload',
+    overwriteHint:
+      'Replaces the version in the cloud with yours. The changes made there are lost.',
+    overwrite: 'Overwrite',
+    overwriteConfirm:
+      'The version in the cloud is replaced and cannot be restored. Overwrite it?',
+    copySuffix: '(copy)',
+    copySaved: 'Saved as “{{name}}”. You are now working on the copy.'
+  },
   sourceIndicator: {
     cloudTitle: 'Saved in your cloud library',
     localTitle: 'Saved in this browser only',
@@ -966,8 +984,6 @@ const en = {
     createFailed: 'Could not create the project: {{detail}}',
     saveTooLarge:
       'This circuit is too large to save to the cloud. Remove some components and try again.',
-    versionMismatch:
-      'This project was changed somewhere else. Reload it before saving again.',
     storageFull:
       'Your cloud storage is full. Delete projects or components you no longer need to make room.',
     saveStorageFull:

@@ -5,6 +5,12 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### ✨ Ajouté
+
+- Si un projet ou un composant cloud a été modifié dans un autre onglet ou sur un
+  autre appareil, l'enregistrement vous propose maintenant de garder votre version
+  comme copie, de recharger ou d'écraser.
+
 ### 🔄 Modifié
 
 - Le menu du site sur téléphone est plus facile à utiliser, avec des liens plus

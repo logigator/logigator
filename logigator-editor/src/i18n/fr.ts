@@ -833,6 +833,25 @@ const fr: TranslationSchema = {
     discard: 'Abandonner',
     cancel: 'Annuler'
   },
+  saveConflict: {
+    header: 'Modifié ailleurs',
+    message:
+      '« {{name}} » a été modifié dans un autre onglet ou sur un autre appareil après son ouverture : vos modifications n’ont pas été enregistrées.',
+    copyHint:
+      'Enregistre votre version comme nouveau document privé dans votre bibliothèque cloud. Vous continuez dans la copie.',
+    copy: 'Enregistrer une copie',
+    reloadHint:
+      'Ouvre la version du cloud. Vos modifications non enregistrées sont perdues.',
+    reload: 'Recharger',
+    overwriteHint:
+      'Remplace la version du cloud par la vôtre. Les modifications faites là-bas sont perdues.',
+    overwrite: 'Écraser',
+    overwriteConfirm:
+      'La version du cloud est remplacée et ne peut pas être restaurée. L’écraser ?',
+    copySuffix: '(copie)',
+    copySaved:
+      'Enregistré sous « {{name}} ». Vous travaillez maintenant dans la copie.'
+  },
   sourceIndicator: {
     cloudTitle: 'Enregistré dans votre bibliothèque cloud',
     localTitle: 'Enregistré uniquement dans ce navigateur',
@@ -980,8 +999,6 @@ const fr: TranslationSchema = {
     createFailed: 'Impossible de créer le projet : {{detail}}',
     saveTooLarge:
       'Ce circuit est trop volumineux pour être enregistré dans le cloud. Supprimez des composants et réessayez.',
-    versionMismatch:
-      'Ce projet a été modifié ailleurs. Rechargez-le avant de l’enregistrer à nouveau.',
     storageFull:
       'Votre stockage cloud est plein. Supprimez des projets ou des composants dont vous n’avez plus besoin pour libérer de la place.',
     saveStorageFull:

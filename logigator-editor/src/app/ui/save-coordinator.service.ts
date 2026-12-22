@@ -9,6 +9,7 @@ import { isHandledSaveError } from '../persistence/persistence-errors';
 import { ProjectMetadataStore } from '../persistence/project-metadata.store';
 import { ToastService } from '../logging/toast.service';
 import { Project } from '../project/project';
+import { SaveConflictService } from './save-conflict.service';
 import { UploadCoordinatorService } from './upload/upload-coordinator.service';
 import {
   SaveProjectDialogComponent,
@@ -19,7 +20,7 @@ import {
  * Single entry point for the "Save" action. A never-saved draft — a browser
  * project with no id, i.e. a blank board — is prompted once for a name and
  * destination before its first write; everything already persisted goes
- * straight to {@link PersistenceService.saveProject}.
+ * straight to {@link SaveConflictService.save}.
  */
 @Injectable({ providedIn: 'root' })
 export class SaveCoordinatorService {
@@ -30,6 +31,7 @@ export class SaveCoordinatorService {
   private readonly translation = inject(TranslationService);
   private readonly toast = inject(ToastService);
   private readonly uploadCoordinator = inject(UploadCoordinatorService);
+  private readonly saveConflict = inject(SaveConflictService);
 
   async requestSave(project: Project): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project);
@@ -58,7 +60,7 @@ export class SaveCoordinatorService {
           });
           return;
         }
-        await this.persistence.saveProject(project);
+        await this.saveConflict.save(project);
         return;
       }
 

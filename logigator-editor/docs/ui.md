@@ -205,8 +205,14 @@ routes three ways:
   `UploadCoordinatorService` as `save-server` — a cloud document may only
   contain cloud components. An orphan (no `masterTypeId`) cannot be promoted,
   rides along as an embedded copy, and does not force the dialog.
-- Everything else already persisted goes straight to
-  `PersistenceService.saveProject`.
+- Everything else already persisted goes straight to `SaveConflictService.save`.
+
+`SaveConflictService` (`save-conflict.service.ts`) wraps
+`PersistenceService.saveProject` for every save of an open document, here and in
+the close-tab and logout flows. When the cloud refuses the save with
+`version_conflict`, it opens `SaveConflictDialogComponent`: save as a copy,
+reload, or overwrite after a second confirmation. One document has at most one
+such dialog, and an overwrite that meets yet another change asks again.
 
 Closing a dirty tab prompts Save / Discard / Cancel via
 `CloseTabDialogComponent`, whose Save branch runs the same promote-then-save.

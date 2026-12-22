@@ -5,6 +5,12 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+### ✨ Hinzugefügt
+
+- Wurde ein Cloud-Projekt oder eine Cloud-Komponente in einem anderen Tab oder auf
+  einem anderen Gerät geändert, kannst du beim Speichern jetzt deine Version als
+  Kopie behalten, neu laden oder überschreiben.
+
 ### 🔄 Geändert
 
 - Das Menü der Website ist auf dem Handy leichter zu bedienen, mit größeren Links,

@@ -20,8 +20,7 @@ import {
   type ProjectPage
 } from '@logigator/contract';
 import type { LgDocumentKind } from '@logigator/ui';
-import { CustomComponentRegistry } from '../components/custom/custom-component-registry.service';
-import { DefinitionBinding } from '../custom-component/definition-binding';
+import { DefinitionBindingService } from '../custom-component/definition-binding.service';
 import { buildProject } from './circuit-builder';
 import {
   AuthRequiredError,
@@ -73,7 +72,7 @@ export interface LoadAttemptOptions {
 export class PersistenceService {
   private readonly circuitFile = inject(CircuitFileService);
   private readonly browserStore = inject(BrowserProjectStore);
-  private readonly registry = inject(CustomComponentRegistry);
+  private readonly bindings = inject(DefinitionBindingService);
   private readonly metadataStore = inject(ProjectMetadataStore);
   private readonly projectService = inject(ProjectService);
   private readonly toast = inject(ToastService);
@@ -88,12 +87,6 @@ export class PersistenceService {
 
   private _mainLoadToken = 0;
   private readonly _saveInFlight = new WeakMap<Project, Promise<void>>();
-  // Bindings for component editors opened as main; tab-opened editors track
-  // their own in CustomComponentService. Disposed with the main slot.
-  private readonly _componentBindings = new WeakMap<
-    Project,
-    DefinitionBinding
-  >();
 
   // -- Public API ----------------------------------------------------------
 
@@ -106,8 +99,14 @@ export class PersistenceService {
    * never a save target, only an export. A fresh `'browser'` project with no id
    * is promoted into storage here (id generated, URL becomes `/local/:id`).
    * No-op for non-dirty projects and for read-only shares.
+   *
+   * `overwrite` saves a cloud document on top of whatever version the server
+   * holds by now instead of the one this editor read.
    */
-  async saveProject(project: Project): Promise<void> {
+  async saveProject(
+    project: Project,
+    opts?: { overwrite?: boolean }
+  ): Promise<void> {
     const existing = this._saveInFlight.get(project);
     if (existing) return existing;
 
@@ -117,18 +116,18 @@ export class PersistenceService {
     if (!metadata) return;
 
     if (metadata.source === 'server') {
-      this._assertCloudSavable(project, metadata.name);
+      this.assertCloudSavable(project, metadata.name);
     }
 
     let work: Promise<void> | undefined;
     if (metadata.type === 'comp') {
       if (metadata.source === 'server') {
-        work = this.server.saveComponent(project);
+        work = this.server.saveComponent(project, opts);
       } else if (metadata.source === 'browser') {
         work = this.browser.saveComponent(project);
       }
     } else if (metadata.source === 'server') {
-      work = this.server.saveProject(project);
+      work = this.server.saveProject(project, opts);
     } else if (metadata.source === 'browser') {
       work = this.browser.saveProject(project);
     }
@@ -589,10 +588,7 @@ export class PersistenceService {
       projectOf: ({ project }) => project,
       onLoaded: ({ project, masterTypeId }) => {
         this._replaceMainProject(project);
-        this._componentBindings.set(
-          project,
-          new DefinitionBinding(project, masterTypeId, this.registry)
-        );
+        this.bindings.bind(project, masterTypeId);
         this.logging.info(
           `Loaded component ${uuid} (server)`,
           'PersistenceService'
@@ -636,7 +632,7 @@ export class PersistenceService {
    * a document loaded under a different user. The single choke point, so it
    * toasts and throws a marker error the save flows read as already surfaced.
    */
-  private _assertCloudSavable(project: Project, name: string): void {
+  assertCloudSavable(project: Project, name: string): void {
     const verdict = this.cloudSession.verdict(project);
     if (verdict === 'ok') return;
     if (verdict === 'logged-out') {
@@ -675,8 +671,7 @@ export class PersistenceService {
   }
 
   private _disposeProject(project: Project): void {
-    this._componentBindings.get(project)?.dispose();
-    this._componentBindings.delete(project);
+    this.bindings.release(project);
     this.metadataStore.remove(project);
     project.destroy();
   }

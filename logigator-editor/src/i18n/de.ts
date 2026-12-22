@@ -835,6 +835,24 @@ const de: TranslationSchema = {
     discard: 'Verwerfen',
     cancel: 'Abbrechen'
   },
+  saveConflict: {
+    header: 'An anderer Stelle geändert',
+    message:
+      '„{{name}}“ wurde nach dem Öffnen in einem anderen Tab oder auf einem anderen Gerät geändert. Deine Änderungen wurden deshalb nicht gespeichert.',
+    copyHint:
+      'Speichert deine Version als neues privates Dokument in deiner Cloud-Bibliothek. Du arbeitest in der Kopie weiter.',
+    copy: 'Als Kopie speichern',
+    reloadHint:
+      'Öffnet die Version aus der Cloud. Deine ungespeicherten Änderungen gehen verloren.',
+    reload: 'Neu laden',
+    overwriteHint:
+      'Ersetzt die Version in der Cloud durch deine. Die dort gemachten Änderungen gehen verloren.',
+    overwrite: 'Überschreiben',
+    overwriteConfirm:
+      'Die Version in der Cloud wird ersetzt und lässt sich nicht wiederherstellen. Trotzdem überschreiben?',
+    copySuffix: '(Kopie)',
+    copySaved: 'Als „{{name}}“ gespeichert. Du arbeitest jetzt in der Kopie.'
+  },
   sourceIndicator: {
     cloudTitle: 'In deiner Cloud-Bibliothek gespeichert',
     localTitle: 'Nur in diesem Browser gespeichert',
@@ -985,8 +1003,6 @@ const de: TranslationSchema = {
     createFailed: 'Das Projekt konnte nicht erstellt werden: {{detail}}',
     saveTooLarge:
       'Diese Schaltung ist zu groß, um in der Cloud gespeichert zu werden. Entferne einige Komponenten und versuche es erneut.',
-    versionMismatch:
-      'Dieses Projekt wurde an anderer Stelle geändert. Lade es neu, bevor du erneut speicherst.',
     storageFull:
       'Dein Cloud-Speicher ist voll. Lösche Projekte oder Komponenten, die du nicht mehr brauchst, um Platz zu schaffen.',
     saveStorageFull:

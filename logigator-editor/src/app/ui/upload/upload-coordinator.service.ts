@@ -3,13 +3,13 @@ import { firstValueFrom } from 'rxjs';
 import { DialogService } from '@logigator/ui';
 import { DialogId } from '../../analytics/analytics.mapping';
 import { TranslationService } from '../../translation/translation.service';
-import { PersistenceService } from '../../persistence/persistence.service';
 import {
   LocalUploadDependency,
   PromotionService
 } from '../../persistence/promotion.service';
 import { isHandledSaveError } from '../../persistence/persistence-errors';
 import { ProjectMetadataStore } from '../../persistence/project-metadata.store';
+import { SaveConflictService } from '../save-conflict.service';
 import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
 import { ToastService } from '../../logging/toast.service';
 import { Project } from '../../project/project';
@@ -59,7 +59,7 @@ export type UploadTarget =
  */
 @Injectable({ providedIn: 'root' })
 export class UploadCoordinatorService {
-  private readonly persistence = inject(PersistenceService);
+  private readonly saveConflict = inject(SaveConflictService);
   private readonly promotion = inject(PromotionService);
   private readonly metadataStore = inject(ProjectMetadataStore);
   private readonly registry = inject(CustomComponentRegistry);
@@ -103,7 +103,7 @@ export class UploadCoordinatorService {
     }
 
     try {
-      await this._uploadTarget(target, visibility);
+      if (!(await this._uploadTarget(target, visibility))) return false;
     } catch (err) {
       // `saveProject` surfaces its own error, and a signed-out or
       // foreign-account rejection is already toasted at the guard; every other
@@ -146,8 +146,7 @@ export class UploadCoordinatorService {
       }
     }
     try {
-      await this.persistence.saveProject(project);
-      return true;
+      return await this.saveConflict.save(project);
     } catch {
       return false; // saveProject already surfaced the error
     }
@@ -276,34 +275,33 @@ export class UploadCoordinatorService {
     }
   }
 
-  private _uploadTarget(
+  /** Resolves `false` when a refused save was left unsaved by the user. */
+  private async _uploadTarget(
     target: UploadTarget,
     visibility: DocumentVisibility
-  ): Promise<void> {
+  ): Promise<boolean> {
     switch (target.kind) {
       case 'project':
-        return this.promotion.promoteProjectToServer(
-          target.project,
-          visibility
-        );
+        await this.promotion.promoteProjectToServer(target.project, visibility);
+        return true;
       case 'stored-project':
-        return this.promotion.uploadStoredProjectToServer(
-          target.id,
-          visibility
-        );
+        await this.promotion.uploadStoredProjectToServer(target.id, visibility);
+        return true;
       case 'component':
-        return this.promotion.promoteComponentToServer(
+        await this.promotion.promoteComponentToServer(
           target.masterTypeId,
           visibility
         );
+        return true;
       case 'draft-to-server':
-        return this.promotion.saveDraftAsServer(
+        await this.promotion.saveDraftAsServer(
           target.project,
           target.name,
           visibility
         );
+        return true;
       case 'save-server':
-        return this.persistence.saveProject(target.project);
+        return this.saveConflict.save(target.project);
     }
   }
 

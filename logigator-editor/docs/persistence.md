@@ -196,8 +196,9 @@ pixel and a cloned master may never be opened.
 Failures come back as `{ code, message, details? }`, which `ApiBaseService`
 turns into an `ApiRequestError`. The save path branches on `code`:
 `unauthorized` flips the editor to signed-out (the session expired under a
-still-true auth cookie), `version_conflict` asks the user to reload, anything
-else surfaces the server's own message. Responses are validated against their
+still-true auth cookie), `version_conflict` is left to `SaveConflictService`
+(see [`ui.md`](ui.md)), which asks the user, and anything else surfaces the
+server's own message. Responses are validated against their
 `@logigator/contract` schema on the way in, so a shape mismatch is a named
 boundary failure, not an `undefined` deep inside the decode.
 
@@ -406,9 +407,10 @@ Behavior beyond what the method names say:
 
 - **`saveProject`** is a no-op unless dirty, and always for `share` (read-only).
   Dispatch: `comp`+`browser` → `browser.saveComponent`; `server` → the server
-  gateway (PUT against the metadata `version`; a `version_conflict` toasts and
-  stays dirty); `browser` → `browser.saveProject`, promoting a fresh draft to
-  `/local/:id`. Every path runs under `withDirtyGuard`.
+  gateway (PUT against the metadata `version`; a `version_conflict` rejects and
+  stays dirty, and `overwrite` presents the server's current version instead);
+  `browser` → `browser.saveProject`, promoting a fresh draft to `/local/:id`.
+  Every path runs under `withDirtyGuard`.
 - **`saveDraftAsLocal`** bypasses the dirty guard so a pristine board can still
   be named and persisted.
 - **`createAndSetEmptyProject`** makes a blank `source:'browser'` project with
@@ -454,6 +456,13 @@ history survive; `promoteComponentToServer` does a server round-trip, then
 dialog. All uploads are **silent primitives** — `UploadCoordinatorService` owns
 the outcome toasts. See
 [`dependencies-and-promotion.md`](dependencies-and-promotion.md).
+
+**`ConflictResolutionService`** is what a refused cloud save can turn into:
+`saveAsCopy` creates a private document of the same kind and re-points the live
+editor at it, history included. A component copy is a new master, so its editor
+is re-bound and the original's definition is read back from the server, the old
+binding having written the edits into it. `reload` replaces the board, in the
+main slot or in its tab.
 
 **`ProjectDumpService`** builds debug dumps: the native document plus element
 ids and the serialized undo history.

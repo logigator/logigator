@@ -828,6 +828,24 @@ const es: TranslationSchema = {
     discard: 'Descartar',
     cancel: 'Cancelar'
   },
+  saveConflict: {
+    header: 'Modificado en otro sitio',
+    message:
+      '«{{name}}» se modificó en otra pestaña o en otro dispositivo después de que lo abrieras, así que tus cambios no se guardaron.',
+    copyHint:
+      'Guarda tu versión como un documento privado nuevo en tu biblioteca en la nube. Sigues trabajando en la copia.',
+    copy: 'Guardar como copia',
+    reloadHint:
+      'Abre la versión de la nube. Tus cambios sin guardar se pierden.',
+    reload: 'Recargar',
+    overwriteHint:
+      'Sustituye la versión de la nube por la tuya. Los cambios hechos allí se pierden.',
+    overwrite: 'Sobrescribir',
+    overwriteConfirm:
+      'La versión de la nube se sustituye y no se puede recuperar. ¿Sobrescribirla?',
+    copySuffix: '(copia)',
+    copySaved: 'Guardado como «{{name}}». Ahora trabajas en la copia.'
+  },
   sourceIndicator: {
     cloudTitle: 'Guardado en tu biblioteca en la nube',
     localTitle: 'Guardado solo en este navegador',
@@ -973,8 +991,6 @@ const es: TranslationSchema = {
     createFailed: 'No se pudo crear el proyecto: {{detail}}',
     saveTooLarge:
       'Este circuito es demasiado grande para guardarlo en la nube. Elimina algunos componentes e inténtalo de nuevo.',
-    versionMismatch:
-      'Este proyecto se modificó en otro sitio. Recárgalo antes de volver a guardarlo.',
     storageFull:
       'Tu almacenamiento en la nube está lleno. Elimina proyectos o componentes que ya no necesites para hacer sitio.',
     saveStorageFull:

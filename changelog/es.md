@@ -5,6 +5,12 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+### ✨ Añadido
+
+- Si un proyecto o componente en la nube se modificó en otra pestaña o en otro
+  dispositivo, al guardar ahora puedes conservar tu versión como copia, recargar o
+  sobrescribir.
+
 ### 🔄 Cambiado
 
 - El menú de la web en el móvil es más fácil de usar, con enlaces más grandes, un
