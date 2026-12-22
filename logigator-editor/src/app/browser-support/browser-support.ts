@@ -74,7 +74,8 @@ function detectBrowser(userAgent: string): DetectedBrowser | null {
   // Firefox and Edge identify themselves as `CriOS`/`FxiOS`/`EdgiOS` with their
   // own branded version and no `Version/` token at all, so the OS version is
   // the only thing that names the engine. iPadOS 13+ sends a desktop macOS user
-  // agent and lands on the Safari branch below, where `Version/` is accurate.
+  // agent, some with a `Mobile/` token, and lands on the Safari branch below,
+  // where `Version/` is accurate.
   const ios = /(?:iPhone|iPad|iPod)[^)]*?OS (\d+)[._](\d+)/.exec(userAgent);
   if (ios) {
     return { family: 'safari', major: Number(ios[1]), minor: Number(ios[2]) };
@@ -104,7 +105,8 @@ function detectBrowser(userAgent: string): DetectedBrowser | null {
     };
   }
 
-  const safari = /Version\/(\d+)\.(\d+)(?:\.\d+)? Safari\//.exec(userAgent);
+  const safari =
+    /Version\/(\d+)\.(\d+)(?:\.\d+)?(?: Mobile\/\w+)? Safari\//.exec(userAgent);
   if (safari) {
     return {
       family: 'safari',

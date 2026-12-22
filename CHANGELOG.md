@@ -38,6 +38,8 @@ listed first.
   error.
 - The Keyboard component's window no longer shows an error when the browser or an
   extension fills in text.
+- iPads with a current version of Safari are no longer told that their browser is
+  not supported.
 
 ## [2.3.1] - 2026-12-15
 

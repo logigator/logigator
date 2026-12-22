@@ -42,6 +42,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Browser-Erweiterung den Fehler verursacht.
 - Das Fenster der Tastatur zeigt keinen Fehler mehr, wenn der Browser oder eine
   Erweiterung Text einfügt.
+- iPads mit einer aktuellen Version von Safari bekommen nicht mehr gemeldet, dass
+  ihr Browser nicht unterstützt wird.
 
 ## [2.3.1] - 2026-12-15
 

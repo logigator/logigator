@@ -40,6 +40,8 @@ reciente se muestra primero.
   del navegador.
 - La ventana del teclado ya no muestra un error cuando el navegador o una
   extensión rellena texto.
+- Los iPad con una versión actual de Safari ya no reciben el aviso de que su
+  navegador no es compatible.
 
 ## [2.3.1] - 2026-12-15
 

@@ -41,6 +41,8 @@ la plus récente est indiquée en premier.
   du navigateur.
 - La fenêtre du clavier n'affiche plus d'erreur quand le navigateur ou une
   extension remplit du texte.
+- Les iPad avec une version récente de Safari n'affichent plus que leur navigateur
+  n'est pas pris en charge.
 
 ## [2.3.1] - 2026-12-15
 
