@@ -29,7 +29,7 @@ const attribute = (tag, name) =>
 
 const blocked = [];
 for (const [, tag, text] of html.matchAll(
-  /<script([^>]*)>([\s\S]*?)<\/script>/gi
+  /<script([^>]*)>([\s\S]*?)<\/script[^>]*>/gi
 )) {
   if (attribute(tag, 'src') !== undefined) continue;
   if (!EXECUTABLE.has(attribute(tag, 'type') ?? '')) continue;
@@ -42,9 +42,10 @@ for (const [, tag, text] of html.matchAll(
   }
 }
 // A handler attribute takes no nonce, and neither policy admits one.
-const markup = html.replace(/<script[\s\S]*?<\/script>/gi, '');
-for (const [handler] of markup.matchAll(/<[^>]*\son[a-z]+="[^"]*"/gi)) {
-  blocked.push(handler);
+for (const markup of html.split(/<script[\s\S]*?<\/script[^>]*>/i)) {
+  for (const [handler] of markup.matchAll(/<[^>]*\son[a-z]+="[^"]*"/gi)) {
+    blocked.push(handler);
+  }
 }
 
 for (const script of blocked) console.error(`Blocked: ${script}`);
