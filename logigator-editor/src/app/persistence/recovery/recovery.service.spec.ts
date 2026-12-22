@@ -34,6 +34,8 @@ describe('RecoveryService', () => {
   let service: RecoveryService;
   let store: RecoveryCopyStore;
   let metadataStore: ProjectMetadataStore;
+  /** Registered before the service attaches, as the startup board is. */
+  let openedEarly: Project;
 
   beforeEach(() => {
     idb = new FakeIndexedDb();
@@ -46,6 +48,7 @@ describe('RecoveryService', () => {
     metadataStore = TestBed.inject(ProjectMetadataStore);
     store = TestBed.inject(RecoveryCopyStore);
     service = TestBed.inject(RecoveryService);
+    openedEarly = open();
     service.attach();
   });
 
@@ -189,6 +192,14 @@ describe('RecoveryService', () => {
 
     project.actionManager.undo();
     expect(await flushed()).toHaveLength(1);
+  });
+
+  it('drops the copy of the startup board once everything is undone', async () => {
+    edit(openedEarly);
+    expect(await flushed()).toHaveLength(1);
+
+    openedEarly.actionManager.undo();
+    expect(await flushed()).toEqual([]);
   });
 
   it('keeps the copy through undo when the board changed outside the history', async () => {

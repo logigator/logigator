@@ -80,6 +80,10 @@ export class RecoveryService {
     this._attached = true;
 
     this.metadataStore.changes$.subscribe((change) => this._onChange(change));
+    // Documents opened before this have announced themselves already.
+    for (const { project } of this.metadataStore.getAllHandles()) {
+      this._onChange({ project, kind: 'registered' });
+    }
     // A tab that is discarded or killed gets no event later than these.
     const listeners = new AbortController();
     this.injector.get(DestroyRef).onDestroy(() => {
