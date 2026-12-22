@@ -988,6 +988,7 @@ const es: TranslationSchema = {
     projectUploaded: 'Proyecto subido a tu biblioteca en la nube.',
     projectCreated: 'Proyecto creado.',
     projectExported: 'Proyecto exportado a archivo.',
+    exportAsFile: 'Exportar como archivo',
     exportFailed: 'No se pudo exportar el proyecto a un archivo.',
     localSaveFailed:
       'No se pudo guardar el proyecto en el almacenamiento local.',

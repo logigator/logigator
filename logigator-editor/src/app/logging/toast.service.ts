@@ -46,9 +46,10 @@ export class ToastService {
   public errorWithAction(
     message: string,
     context: string,
-    action: ToastAction
+    action: ToastAction,
+    cause?: unknown
   ): void {
-    this.reportError(message, context);
+    this.reportError(message, context, cause);
     this.messageService.add({
       severity: 'danger',
       summary: this.translation.translate('logging.error'),

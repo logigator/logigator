@@ -8,7 +8,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TranslationService } from '../translation/translation.service';
 import { PersistenceService } from './persistence.service';
-import { AuthRequiredError, ForeignDocumentError } from './persistence-errors';
+import {
+  AuthRequiredError,
+  ForeignDocumentError,
+  isHandledSaveError
+} from './persistence-errors';
 import { ProjectMetadataStore } from './project-metadata.store';
 import { ProjectService } from '../project/project.service';
 import { Project } from '../project/project';
@@ -400,6 +404,24 @@ describe('PersistenceService', () => {
       expect(record).toBeDefined();
       expect(JSON.parse(record!.content).name).toBe('Local');
       expect(metadataStore.isDirty(project)).toBe(false);
+    });
+
+    it('offers a file and stays dirty when browser storage fails', async () => {
+      const project = service.createAndSetEmptyProject();
+      metadataStore.markDirty(project);
+      vi.spyOn(browserStore, 'save').mockRejectedValue(new Error('closing'));
+      const offer = vi.spyOn(TestBed.inject(ToastService), 'errorWithAction');
+      const exported = vi
+        .spyOn(service, 'exportProjectToFile')
+        .mockResolvedValue();
+
+      await expect(service.saveProject(project)).rejects.toSatisfy(
+        isHandledSaveError
+      );
+      offer.mock.calls[0][2].handler();
+
+      expect(metadataStore.isDirty(project)).toBe(true);
+      expect(exported).toHaveBeenCalledWith(project);
     });
 
     it('promotes a fresh browser draft: generates an id and updates the URL', async () => {

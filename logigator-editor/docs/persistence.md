@@ -412,7 +412,9 @@ Behavior beyond what the method names say:
   gateway (PUT against the metadata `version`; a `version_conflict` rejects and
   stays dirty, and `overwrite` presents the server's current version instead);
   `browser` → `browser.saveProject`, promoting a fresh draft to `/local/:id`.
-  Every path runs under `withDirtyGuard`.
+  Every path runs under `withDirtyGuard`. A failed browser write toasts with an
+  "Export as file" action and throws `LocalSaveError`, which
+  `isHandledSaveError` recognizes.
 - **`saveDraftAsLocal`** bypasses the dirty guard so a pristine board can still
   be named and persisted.
 - **`createAndSetEmptyProject`** makes a blank `source:'browser'` project with

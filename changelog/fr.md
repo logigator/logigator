@@ -34,6 +34,9 @@ la plus récente est indiquée en premier.
   bouton pour la suite. Ils couvrent ainsi moins le plan de travail sur tablette.
 - Sur téléphone, le texte d'une étiquette s'ouvre pour être modifié dès que vous la
   placez.
+- Lorsqu'un projet ne peut pas être enregistré dans le navigateur, le message
+  d'erreur propose maintenant de l'exporter dans un fichier pour ne pas perdre
+  votre travail.
 
 ### 🐛 Corrigé
 

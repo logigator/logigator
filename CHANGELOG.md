@@ -30,6 +30,8 @@ listed first.
 - The component settings show two lines of a long description, with a button for the
   rest, so they cover less of the board on tablets.
 - On phones, the text of a label opens for editing as soon as you place it.
+- When a project can't be saved in the browser, the error message now offers to
+  export it as a file, so your work isn't lost.
 
 ### 🐛 Fixed
 

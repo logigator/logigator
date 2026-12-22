@@ -11,7 +11,10 @@ import {
   BrowserComponentSummary,
   BrowserProjectSummary
 } from './browser/browser-project.types';
-import { ProjectMetadataStore } from './project-metadata.store';
+import {
+  type ProjectMetadata,
+  ProjectMetadataStore
+} from './project-metadata.store';
 import { ProjectService } from '../project/project.service';
 import { ToastService } from '../logging/toast.service';
 import { LoggingService } from '../logging/logging.service';
@@ -27,7 +30,8 @@ import { buildProject } from './circuit-builder';
 import {
   AuthRequiredError,
   ForeignDocumentError,
-  formatHttpError
+  formatHttpError,
+  LocalSaveError
 } from './persistence-errors';
 import { CloudSessionService } from '../user/cloud-session.service';
 import { ServerPersistenceGateway } from './server/server-persistence.gateway';
@@ -128,12 +132,12 @@ export class PersistenceService {
       if (metadata.source === 'server') {
         work = this.server.saveComponent(project, opts);
       } else if (metadata.source === 'browser') {
-        work = this.browser.saveComponent(project);
+        work = this._saveLocally(project, 'comp');
       }
     } else if (metadata.source === 'server') {
       work = this.server.saveProject(project, opts);
     } else if (metadata.source === 'browser') {
-      work = this.browser.saveProject(project);
+      work = this._saveLocally(project, 'project');
     }
     // Shares (and any unknown source) are read-only: nothing to save.
     if (!work) return;
@@ -249,7 +253,7 @@ export class PersistenceService {
    */
   async saveDraftAsLocal(project: Project, name: string): Promise<void> {
     this.metadataStore.update(project, { name });
-    await this.browser.saveProject(project);
+    await this._saveLocally(project, 'project');
     this.analytics.capture(AnalyticsEvent.ProjectSaved, {
       source: 'browser',
       type: this.metadataStore.getMetadata(project)?.type ?? 'project'
@@ -647,6 +651,53 @@ export class PersistenceService {
   }
 
   // -- Private helpers -----------------------------------------------------
+
+  /**
+   * Writes to the browser store. A failure offers the circuit as a file, since
+   * the store may stay broken, and throws a marker the save flows read as
+   * already surfaced.
+   */
+  private async _saveLocally(
+    project: Project,
+    type: ProjectMetadata['type']
+  ): Promise<void> {
+    try {
+      await (type === 'comp'
+        ? this.browser.saveComponent(project)
+        : this.browser.saveProject(project));
+    } catch (err) {
+      this.toast.errorWithAction(
+        this.translation.translate(
+          type === 'comp'
+            ? 'persistence.localComponentSaveFailed'
+            : 'persistence.localSaveFailed'
+        ),
+        'PersistenceService',
+        {
+          label: this.translation.translate('persistence.exportAsFile'),
+          handler: () => void this._exportAfterFailedSave(project)
+        },
+        err
+      );
+      throw new LocalSaveError(err);
+    }
+  }
+
+  private async _exportAfterFailedSave(project: Project): Promise<void> {
+    try {
+      // The toast outlives a project the user closes in the meantime.
+      if (!this.metadataStore.getMetadata(project)) {
+        throw new Error('The project is no longer open');
+      }
+      await this.exportProjectToFile(project);
+    } catch (err) {
+      this.toast.error(
+        this.translation.translate('persistence.exportFailed'),
+        'PersistenceService',
+        err
+      );
+    }
+  }
 
   /**
    * Rejects a cloud save that cannot land in the right account: signed out, or

@@ -983,6 +983,7 @@ const en = {
     projectUploaded: 'Project uploaded to your cloud library.',
     projectCreated: 'Project created.',
     projectExported: 'Project exported to file.',
+    exportAsFile: 'Export as file',
     exportFailed: 'Could not export the project to a file.',
     localSaveFailed: 'Could not save the project to local storage.',
     localComponentSaveFailed: 'Could not save the component to local storage.',
