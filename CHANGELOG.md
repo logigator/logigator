@@ -50,6 +50,8 @@ listed first.
   with a board that doesn't respond.
 - The Edit menu can no longer change a circuit while it is being simulated, which
   could make the simulation fail.
+- Tips in the editor wait until you have answered the cookie question, instead of
+  covering it on phones.
 
 ## [2.3.1] - 2026-12-15
 

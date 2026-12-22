@@ -54,6 +54,8 @@ aktuellste Veröffentlichung steht ganz oben.
   reagiert die Arbeitsfläche danach wieder normal.
 - Das Menü „Bearbeiten“ kann eine Schaltung nicht mehr verändern, während sie
   simuliert wird. Bisher konnte die Simulation daran scheitern.
+- Tipps im Editor warten, bis du die Cookie-Frage beantwortet hast, statt sie auf
+  dem Handy zu verdecken.
 
 ## [2.3.1] - 2026-12-15
 

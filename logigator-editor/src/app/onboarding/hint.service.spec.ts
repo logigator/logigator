@@ -5,6 +5,7 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { configureTestBed } from '../../testing/configure-test-bed';
 import { ProjectService } from '../project/project.service';
+import { ConsentService } from '../consent/consent.service';
 import { DocumentationService } from '../documentation/documentation.service';
 import { SimulationService } from '../simulation/simulation.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
@@ -58,6 +59,7 @@ describe('HintService', () => {
   let activeProject: WritableSignal<ReturnType<typeof makeFakeProject> | null>;
   let docsOpen: ReturnType<typeof vi.fn>;
   let conflictShown$: Subject<void>;
+  let consentPending: WritableSignal<boolean>;
 
   const tick = () => TestBed.inject(ApplicationRef).tick();
   const enterWireTool = () => {
@@ -92,6 +94,7 @@ describe('HintService', () => {
     localStorage.clear();
     activeProject = signal<ReturnType<typeof makeFakeProject> | null>(null);
     conflictShown$ = new Subject<void>();
+    consentPending = signal(false);
     configureTestBed([
       {
         provide: ProjectService,
@@ -101,7 +104,8 @@ describe('HintService', () => {
         provide: DocumentationService,
         useValue: { open: (docsOpen = vi.fn()) }
       },
-      { provide: SimulationService, useValue: { conflictShown$ } }
+      { provide: SimulationService, useValue: { conflictShown$ } },
+      { provide: ConsentService, useValue: { pending: consentPending } }
     ]);
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load('en'));
@@ -404,6 +408,30 @@ describe('HintService', () => {
     tick();
     expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(true);
     expect(popoverCount()).toBe(1);
+  });
+
+  it('holds a hint until the consent question is answered', () => {
+    consentPending.set(true);
+    enterWireTool();
+    expect(popover()).toBeNull();
+    expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(false);
+
+    consentPending.set(false);
+    tick();
+    expect(popover()).not.toBeNull();
+    expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(true);
+  });
+
+  it('drops a hint held for the consent question once its tool is left', () => {
+    consentPending.set(true);
+    enterWireTool();
+    workMode.setMode(WorkMode.PAN);
+    tick();
+
+    consentPending.set(false);
+    tick();
+    expect(popover()).toBeNull();
+    expect(onboarding.hasSeenHint('wire-tap-actions')).toBe(false);
   });
 
   it('opens the linked documentation page from the learn-more action', () => {

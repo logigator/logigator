@@ -53,6 +53,8 @@ la plus récente est indiquée en premier.
   plus un plan de travail qui ne répond pas.
 - Le menu Édition ne peut plus modifier un circuit pendant sa simulation, ce qui
   pouvait la faire échouer.
+- Les conseils de l'éditeur attendent votre réponse à la question sur les cookies,
+  au lieu de la masquer sur téléphone.
 
 ## [2.3.1] - 2026-12-15
 

@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { configureTestBed } from '../../testing/configure-test-bed';
+import { ConsentService } from '../consent/consent.service';
 import { ProjectService } from '../project/project.service';
 import { OnboardingService } from './onboarding.service';
 import { OnboardingNudgeComponent } from './onboarding-nudge.component';
@@ -13,6 +15,7 @@ const NUDGE_DISMISSED_KEY = 'logigator.onboarding.nudge-dismissed';
 describe('OnboardingNudgeComponent', () => {
   let fixture: ComponentFixture<OnboardingNudgeComponent>;
   let onboarding: OnboardingService;
+  let consentPending: WritableSignal<boolean>;
   let launch: ReturnType<typeof vi.fn>;
 
   const buttons = (): HTMLButtonElement[] =>
@@ -23,6 +26,7 @@ describe('OnboardingNudgeComponent', () => {
     // A non-empty project proves the nudge no longer gates on canvas contents.
     const project = { components: [{}] };
     launch = vi.fn();
+    consentPending = signal(false);
 
     configureTestBed(
       [
@@ -30,7 +34,8 @@ describe('OnboardingNudgeComponent', () => {
           provide: ProjectService,
           useValue: { mainProject: () => project, activeProject: () => project }
         },
-        { provide: TutorialRunnerService, useValue: { launch } }
+        { provide: TutorialRunnerService, useValue: { launch } },
+        { provide: ConsentService, useValue: { pending: consentPending } }
       ],
       [OnboardingNudgeComponent]
     );
@@ -67,6 +72,16 @@ describe('OnboardingNudgeComponent', () => {
     fixture.detectChanges();
     expect(buttons().length).toBe(0);
     onboarding.skipCurrent();
+  });
+
+  it('waits for the consent question to be answered', () => {
+    consentPending.set(true);
+    fixture.detectChanges();
+    expect(buttons().length).toBe(0);
+
+    consentPending.set(false);
+    fixture.detectChanges();
+    expect(buttons().length).toBe(2);
   });
 
   it('is hidden when tips are turned off', () => {

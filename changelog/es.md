@@ -52,6 +52,8 @@ reciente se muestra primero.
   tablero sin responder.
 - El menú Editar ya no puede cambiar un circuito mientras se simula, algo que podía
   hacer fallar la simulación.
+- Los consejos del editor esperan a que respondas a la pregunta sobre las cookies,
+  en lugar de taparla en el móvil.
 
 ## [2.3.1] - 2026-12-15
 
