@@ -32,9 +32,22 @@
               }}</lg-badge>
             </span>
           </ng-template>
-          <app-component-list-category
-            [components]="cat.components"
-          ></app-component-list-category>
+          @if (cat.components.length > 0) {
+            <app-component-list-category
+              [components]="cat.components"
+            ></app-component-list-category>
+          } @else {
+            <button
+              lgButton
+              class="w-full"
+              icon="ph ph-plus"
+              severity="secondary"
+              [outlined]="true"
+              (onClick)="newComponent()"
+            >
+              {{ t('titleBar.menuBar.file.items.newComponent.label') }}
+            </button>
+          }
         </lg-accordion-panel>
       }
     </lg-accordion>

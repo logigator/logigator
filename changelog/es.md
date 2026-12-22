@@ -5,6 +5,11 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+### 🔄 Cambiado
+
+- «Componentes del usuario» aparece siempre en la lista de componentes. Mientras no
+  tengas ninguno, un botón te permite crear allí el primero.
+
 ## [2.4.0-beta.1] - 2026-12-22
 
 ### ✨ Añadido

@@ -1,10 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
   ComponentListComponent,
   PALETTE_COLLAPSED_STORAGE_KEY
 } from './component-list.component';
+import { DialogService } from '@logigator/ui';
+import { NewComponentDialogComponent } from '../../dialogs/new-component-dialog/new-component-dialog.component';
+import { MobileUiService } from '../../../layout/mobile-ui.service';
 import { configureTestBed } from '../../../../testing/configure-test-bed';
 import { CustomComponentRegistry } from '../../../components/custom/custom-component-registry.service';
 import { BuiltInComponentType, ComponentCategory } from '@logigator/core';
@@ -12,9 +15,14 @@ import { BuiltInComponentType, ComponentCategory } from '@logigator/core';
 describe('ComponentListComponent', () => {
   let component: ComponentListComponent;
   let fixture: ComponentFixture<ComponentListComponent>;
+  const openDialog = vi.fn();
 
   beforeEach(() => {
-    configureTestBed([], [ComponentListComponent]);
+    openDialog.mockClear();
+    configureTestBed(
+      [{ provide: DialogService, useValue: { open: openDialog } }],
+      [ComponentListComponent]
+    );
 
     fixture = TestBed.createComponent(ComponentListComponent);
     component = fixture.componentInstance;
@@ -29,10 +37,9 @@ describe('ComponentListComponent', () => {
     return TestBed.createComponent(ComponentListComponent).componentInstance;
   }
 
-  it('shows non-empty categories with all panels open by default', () => {
+  it('opens all panels by default', () => {
     const cats = component.categories();
     expect(cats.length).toBeGreaterThan(0);
-    expect(cats.every((cat) => cat.components.length > 0)).toBe(true);
     // Not searching: open state follows the manual default (everything open).
     expect(component.searchActive()).toBe(false);
     for (const cat of cats) {
@@ -75,8 +82,36 @@ describe('ComponentListComponent', () => {
         key: ComponentCategory.MEMORY,
         types: [T.D_FF, T.JK_FF, T.SR_FF, T.ROM, T.RAM]
       },
-      { key: ComponentCategory.TIMING, types: [T.CLOCK, T.DELAY, T.RNG] }
+      { key: ComponentCategory.TIMING, types: [T.CLOCK, T.DELAY, T.RNG] },
+      { key: ComponentCategory.USER, types: [] }
     ]);
+  });
+
+  const newComponentButton = (): HTMLButtonElement | null =>
+    fixture.nativeElement.querySelector('button[lgButton]');
+
+  it('offers to create a component while there are none', async () => {
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(newComponentButton()).not.toBeNull();
+    });
+    const mobileUi = TestBed.inject(MobileUiService);
+    mobileUi.open('palette');
+
+    newComponentButton()!.click();
+
+    expect(openDialog).toHaveBeenCalledWith(
+      NewComponentDialogComponent,
+      expect.anything()
+    );
+    expect(mobileUi.activeSheet()).toBeNull();
+
+    TestBed.inject(CustomComponentRegistry).createMaster(
+      { symbol: 'A', name: 'A' },
+      'browser'
+    );
+    fixture.detectChanges();
+    expect(newComponentButton()).toBeNull();
   });
 
   it('drops every category when the search matches nothing', () => {

@@ -5,6 +5,11 @@ listed first.
 
 ## [Unreleased]
 
+### 🔄 Changed
+
+- User Components is always in the component list. While you have none, a button
+  there creates your first one.
+
 ## [2.4.0-beta.1] - 2026-12-22
 
 ### ✨ Added

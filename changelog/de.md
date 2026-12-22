@@ -5,6 +5,11 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+### 🔄 Geändert
+
+- „Benutzerdefiniert“ steht jetzt immer in der Komponentenliste. Solange du noch
+  keine eigene Komponente hast, erstellst du dort per Knopfdruck deine erste.
+
 ## [2.4.0-beta.1] - 2026-12-22
 
 ### ✨ Hinzugefügt

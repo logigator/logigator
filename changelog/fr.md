@@ -5,6 +5,11 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### 🔄 Modifié
+
+- « Composants utilisateur » figure toujours dans la liste des composants. Tant que
+  vous n'en avez aucun, un bouton vous permet d'y créer le premier.
+
 ## [2.4.0-beta.1] - 2026-12-22
 
 ### ✨ Ajouté

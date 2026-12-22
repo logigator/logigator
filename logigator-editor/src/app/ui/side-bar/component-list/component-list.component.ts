@@ -1,15 +1,20 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  DialogService,
   LgAccordion,
   LgAccordionPanel,
   LgBadge,
+  LgButton,
   LgCard,
   LgIconField,
   LgInputIcon,
   LgInputText
 } from '@logigator/ui';
 import { ComponentCategory } from '@logigator/core';
+import { DialogId } from '../../../analytics/analytics.mapping';
+import { MobileUiService } from '../../../layout/mobile-ui.service';
+import { NewComponentDialogComponent } from '../../dialogs/new-component-dialog/new-component-dialog.component';
 import { TranslationService } from '../../../translation/translation.service';
 import { ComponentProviderService } from '../../../components/component-provider.service';
 import { ComponentListCategoryComponent } from '../component-list-category/component-list-category.component';
@@ -35,7 +40,7 @@ const BUILT_IN_PALETTE_CATEGORIES = [
 
 /**
  * The folded category keys. Folded rather than open, so a category the user
- * has never seen (a new built-in, or User Components on first creation) opens.
+ * has never seen (one added by an update) opens.
  */
 export const PALETTE_COLLAPSED_STORAGE_KEY = 'logigator.palette.collapsed';
 
@@ -63,6 +68,7 @@ interface PaletteCategory {
     LgAccordion,
     LgAccordionPanel,
     LgBadge,
+    LgButton,
     LgCard,
     ComponentListCategoryComponent,
     TranslateDirective
@@ -75,6 +81,8 @@ export class ComponentListComponent {
   private readonly metadataStore = inject(ProjectMetadataStore);
   private readonly registry = inject(CustomComponentRegistry);
   private readonly translation = inject(TranslationService);
+  private readonly dialogService = inject(DialogService);
+  private readonly mobileUi = inject(MobileUiService);
 
   public readonly searchText = signal('');
 
@@ -83,8 +91,9 @@ export class ComponentListComponent {
   );
 
   /**
-   * All categories, filtered by the current search. Categories with no matches
-   * are dropped so the palette never shows an empty section.
+   * All categories, filtered by the current search, which drops those with no
+   * matches. Without a search, User Components stays even when empty: its
+   * section then offers to create one.
    */
   public readonly categories = computed<PaletteCategory[]>(() => {
     const search = this.searchText().trim().toLowerCase();
@@ -110,7 +119,11 @@ export class ComponentListComponent {
           ? cat.components.filter((comp) => this.matches(comp, search))
           : cat.components
       }))
-      .filter((cat) => cat.components.length > 0);
+      .filter(
+        (cat) =>
+          cat.components.length > 0 ||
+          (!search && cat.key === ComponentCategory.USER)
+      );
   });
 
   /** Panel keys, honored when not searching. */
@@ -162,6 +175,20 @@ export class ComponentListComponent {
 
     return this.sortByLastEdited(visible);
   });
+
+  protected newComponent(): void {
+    // On mobile the palette is a sheet, which would cover the new board.
+    this.mobileUi.close();
+    this.dialogService.open(NewComponentDialogComponent, {
+      header: this.translation.translate(
+        'titleBar.menuBar.file.items.newComponent.label'
+      ),
+      width: '40rem',
+      modal: true,
+      closable: true,
+      telemetryId: DialogId.NewComponent
+    });
+  }
 
   private matches(config: ComponentConfig, search: string): boolean {
     return this.name(config).toLowerCase().includes(search);
