@@ -15,3 +15,20 @@
 .cdk-overlay-container {
   z-index: var(--lg-z-overlay);
 }
+
+/* An anchored overlay sits in an empty box that CDK lays out over the whole
+   viewport, then shrinks a frame later. Hidden, the box doesn't count as a
+   large layout shift every time a tooltip or menu opens. */
+.cdk-overlay-connected-position-bounding-box {
+  visibility: hidden;
+}
+
+.cdk-overlay-connected-position-bounding-box > * {
+  visibility: visible;
+}
+
+/* The same frame shows a tooltip unplaced in the corner. Only a tooltip can be
+   hidden for it: a menu takes the focus before it is placed. */
+.cdk-overlay-connected-position-bounding-box:not([style]) > .lg-tooltip {
+  visibility: hidden;
+}
