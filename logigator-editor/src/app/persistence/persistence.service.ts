@@ -4,7 +4,8 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { TranslationService } from '../translation/translation.service';
 import { TranslationKey } from '../translation/translation-key.model';
 import { CircuitFileService } from './file/circuit-file.service';
-import { toImportError } from './file/import-error';
+import { fileKind } from './file/file-kind';
+import { ImportError, toImportError } from './file/import-error';
 import { BrowserProjectStore } from './browser/browser-project.store';
 import {
   BrowserComponentSummary,
@@ -339,7 +340,12 @@ export class PersistenceService {
     try {
       circuit = this.circuitFile.fromJson(text ?? (await decodeLgix(bytes)));
     } catch (err) {
-      throw toImportError(err, text);
+      const error = toImportError(err, text);
+      this.analytics.capture(AnalyticsEvent.ProjectImportFailed, {
+        reason: error instanceof ImportError ? error.failure : 'unexpected',
+        fileKind: fileKind(bytes)
+      });
+      throw error;
     }
     const project = await this.importCircuit(circuit);
     this.analytics.capture(AnalyticsEvent.ProjectImported, {

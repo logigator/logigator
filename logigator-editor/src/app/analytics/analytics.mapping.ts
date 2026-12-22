@@ -13,6 +13,7 @@ export const AnalyticsEvent = {
   ProjectSaved: 'project_saved',
   ProjectLoaded: 'project_loaded',
   ProjectImported: 'project_imported',
+  ProjectImportFailed: 'project_import_failed',
   ProjectExported: 'project_exported',
   ProjectUploaded: 'project_uploaded',
   CustomComponentCreated: 'custom_component_created',
