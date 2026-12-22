@@ -5,6 +5,14 @@ export interface LgFileSelectEvent {
   files: File[];
 }
 
+/** iPadOS reports itself as a Mac; no real Mac has a touchscreen. */
+function isIos(): boolean {
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
+  );
+}
+
 /**
  * A file drop zone fronting a hidden native `<input type="file">`. Projected
  * content is a muted hint line under `chooseLabel`; dropped files are filtered
@@ -22,9 +30,9 @@ export interface LgFileSelectEvent {
       tabindex="0"
       [attr.aria-label]="chooseLabel() ?? null"
       [class]="zoneClasses()"
-      (click)="picker.click()"
-      (keydown.enter)="picker.click()"
-      (keydown.space)="picker.click(); $event.preventDefault()"
+      (click)="openPicker(picker)"
+      (keydown.enter)="openPicker(picker)"
+      (keydown.space)="openPicker(picker); $event.preventDefault()"
       (dragover)="onDragOver($event)"
       (dragleave)="dragOver.set(false)"
       (drop)="onDrop($event)"
@@ -42,7 +50,6 @@ export interface LgFileSelectEvent {
       #picker
       type="file"
       class="hidden"
-      [accept]="accept()"
       [multiple]="fileLimit() !== 1"
       (change)="onChange(picker)"
     />
@@ -77,6 +84,11 @@ export class LgFileUpload {
       }`
   );
 
+  protected openPicker(el: HTMLInputElement): void {
+    el.accept = this.pickerAccept();
+    el.click();
+  }
+
   protected onDragOver(event: DragEvent): void {
     event.preventDefault();
     this.dragOver.set(true);
@@ -104,7 +116,23 @@ export class LgFileUpload {
     }
   }
 
-  /** Mirrors the picker's `accept` filter for dropped files. */
+  /**
+   * The `accept` the native picker gets. iOS drops extensions it has no type for
+   * and greys those files out, so a list naming an extension also admits generic
+   * binary data there. An empty `accept` would admit them too, but makes Safari
+   * offer the photo library and camera first.
+   */
+  private pickerAccept(): string {
+    const accept = this.accept() ?? '';
+    const namesExtension = accept
+      .split(',')
+      .some((token) => token.trim().startsWith('.'));
+    return namesExtension && isIos()
+      ? `${accept},application/octet-stream`
+      : accept;
+  }
+
+  /** Applies `accept` to dropped files, which the browser does not filter. */
   private accepts(file: File): boolean {
     const accept = this.accept();
     if (!accept) {

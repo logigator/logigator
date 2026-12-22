@@ -5,6 +5,11 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+### 🐛 Behoben
+
+- Dateien mit der Endung .lgix lassen sich auf iPads und iPhones jetzt auswählen,
+  wenn du ein Projekt aus einer Datei öffnest.
+
 ## [2.4.0] - 2026-12-22
 
 ### ✨ Hinzugefügt

@@ -5,6 +5,11 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### 🐛 Corrigé
+
+- Les fichiers .lgix peuvent maintenant être sélectionnés sur iPad et iPhone quand
+  vous ouvrez un projet depuis un fichier.
+
 ## [2.4.0] - 2026-12-22
 
 ### ✨ Ajouté

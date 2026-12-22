@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { LgFileUpload, LgFileSelectEvent } from './file-upload';
 
@@ -66,6 +66,47 @@ describe('LgFileUpload', () => {
     );
     expect(events).toHaveLength(1);
     expect(events[0].files.map((f) => f.name)).toEqual(['a.json']);
+  });
+
+  describe('the native picker filter', () => {
+    const MAC_UA =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15';
+    const IPHONE_UA =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1';
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    function acceptWhenOpened(
+      accept: string,
+      device: { userAgent: string; platform: string; maxTouchPoints: number }
+    ): string | undefined {
+      const { zone, input } = setup({ accept });
+      vi.stubGlobal('navigator', device);
+      let opened: string | undefined;
+      input.click = () => (opened = input.accept);
+      zone.click();
+      return opened;
+    }
+
+    const mac = { userAgent: MAC_UA, platform: 'MacIntel', maxTouchPoints: 0 };
+    const ipad = { ...mac, maxTouchPoints: 5 };
+    const iphone = {
+      userAgent: IPHONE_UA,
+      platform: 'iPhone',
+      maxTouchPoints: 5
+    };
+
+    it('admits generic binary files on iOS when it names an extension', () => {
+      const accept = 'application/json, .lgix';
+      const widened = `${accept},application/octet-stream`;
+      expect(acceptWhenOpened(accept, ipad)).toBe(widened);
+      expect(acceptWhenOpened(accept, iphone)).toBe(widened);
+      expect(acceptWhenOpened(accept, mac)).toBe(accept);
+    });
+
+    it('is kept on iOS when it names only MIME types', () => {
+      expect(acceptWhenOpened('image/*', ipad)).toBe('image/*');
+    });
   });
 
   it('highlights while a drag hovers the zone', () => {

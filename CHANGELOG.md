@@ -5,6 +5,11 @@ listed first.
 
 ## [Unreleased]
 
+### 🐛 Fixed
+
+- Files ending in .lgix can now be picked on iPads and iPhones when you open a
+  project from a file.
+
 ## [2.4.0] - 2026-12-22
 
 ### ✨ Added
