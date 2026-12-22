@@ -28,6 +28,7 @@ import { LogLevel } from '../logging/log-level.enum';
 import { ToastService } from '../logging/toast.service';
 import { ProjectDumpService } from './dump/project-dump.service';
 import { ComponentLibraryService } from '../custom-component/component-library.service';
+import { CustomComponentService } from '../custom-component/custom-component.service';
 import { PromotionService } from './promotion.service';
 import { BrowserProjectStore } from './browser/browser-project.store';
 import { BrowserComponentStore } from './browser/browser-component.store';
@@ -1802,6 +1803,36 @@ describe('PersistenceService', () => {
       // one.
       expect(metadata.version).toBe(3);
     });
+
+    it('keeps the held version when somebody else saved before the rename', async () => {
+      const project = new Project();
+      metadataStore.register(project, {
+        id: uuid('srv-1'),
+        name: 'Before',
+        type: 'project',
+        source: 'server',
+        version: 2,
+        visibility: 'unlisted'
+      });
+
+      const promise = firstValueFrom(
+        service.renameProject(uuid('srv-1'), 'After')
+      );
+      httpMock.expectOne(PROJECT_URL(uuid('srv-1'))).flush(
+        projectSummaryResponse({
+          id: uuid('srv-1'),
+          name: 'After',
+          version: 4
+        })
+      );
+      await promise;
+
+      // The next save has to be refused rather than overwrite their circuit.
+      expect(metadataStore.getMetadata(project)).toMatchObject({
+        name: 'After',
+        version: 2
+      });
+    });
   });
 
   describe('renameOpenProject', () => {
@@ -2663,6 +2694,78 @@ describe('PersistenceService', () => {
       get.flush(componentDetailResponse({ id: uuid('srv-inv'), version: 2 }));
       const { project: reopened } = await reopen;
       expect(metadataStore.getMetadata(reopened)!.version).toBe(2);
+    });
+
+    describe('after a details edit', () => {
+      const id = uuid('srv-details');
+      const tick = () => new Promise((r) => setTimeout(r, 0));
+      let masterTypeId: number;
+
+      beforeEach(async () => {
+        masterTypeId = registry.createMaster(
+          { id, version: 3, symbol: 'C', name: 'C' },
+          'server'
+        );
+        const ensure = library.ensureServerMasterCircuit(masterTypeId);
+        await tick();
+        httpMock
+          .expectOne(COMPONENT_URL(id))
+          .flush(componentDetailResponse({ id, version: 3 }));
+        await ensure;
+      });
+
+      async function editDetails(answeredVersion: number): Promise<void> {
+        const edit = TestBed.inject(
+          CustomComponentService
+        ).updateComponentDetails(masterTypeId, {
+          name: 'Renamed',
+          symbol: 'R',
+          description: ''
+        });
+        await tick();
+        const patch = httpMock.expectOne(COMPONENT_URL(id));
+        expect(patch.request.method).toBe('PATCH');
+        patch.flush(componentSummaryResponse({ id, version: answeredVersion }));
+        await edit;
+      }
+
+      async function savedVersion(editor: Project): Promise<number> {
+        metadataStore.markDirty(editor);
+        const save = service.saveProject(editor);
+        const put = await expectGzipped(httpMock, COMPONENT_URL(id));
+        const { version } = await gzippedBody(put);
+        put.flush(componentSummaryResponse({ id, version: version + 1 }));
+        await save;
+        return version;
+      }
+
+      it('an open editor saves against the version the edit produced', async () => {
+        const { project } = await service.loadServerComponentForEdit(id);
+
+        await editDetails(4);
+
+        expect(await savedVersion(project)).toBe(4);
+      });
+
+      it('an editor opened later saves against the version the edit produced', async () => {
+        await editDetails(4);
+
+        const open = service.loadServerComponentForEdit(id);
+        await tick();
+        httpMock
+          .expectOne(COMPONENT_URL(id))
+          .flush(componentDetailResponse({ id, version: 4 }));
+
+        expect(await savedVersion((await open).project)).toBe(4);
+      });
+
+      it('an open editor keeps its version when somebody else saved in between', async () => {
+        const { project } = await service.loadServerComponentForEdit(id);
+
+        await editDetails(5);
+
+        expect(await savedVersion(project)).toBe(3);
+      });
     });
 
     it('preloadServerMasters is a silent no-op when signed out (list 401s)', async () => {

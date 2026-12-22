@@ -25,6 +25,8 @@ la plus récente est indiquée en premier.
   composant peuvent de nouveau être enregistrés et téléversés.
 - La simulation démarre maintenant aussi sur les ordinateurs anciens dont le
   processeur était trop vieux pour elle.
+- Après la modification du nom, du symbole ou de la description d'un composant
+  cloud, son enregistrement n'affirme plus qu'il a été modifié ailleurs.
 
 ## [2.3.1] - 2026-12-15
 

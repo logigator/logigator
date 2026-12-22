@@ -24,6 +24,8 @@ listed first.
   be saved and uploaded again.
 - The simulation now also starts on older computers whose processor used to be too
   old for it.
+- After you edit the name, symbol or description of a cloud component, saving it no
+  longer claims that it was changed somewhere else.
 
 ## [2.3.1] - 2026-12-15
 

@@ -24,6 +24,8 @@ reciente se muestra primero.
   componente se pueden volver a guardar y subir.
 - La simulación ahora también se inicia en ordenadores antiguos cuyo procesador
   era demasiado viejo para ella.
+- Tras editar el nombre, el símbolo o la descripción de un componente en la nube,
+  al guardarlo ya no se dice que se modificó en otro sitio.
 
 ## [2.3.1] - 2026-12-15
 

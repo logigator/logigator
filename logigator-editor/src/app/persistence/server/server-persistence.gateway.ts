@@ -280,13 +280,19 @@ export class ServerPersistenceGateway {
   /**
    * Name, symbol and description travel in placed snapshots, so the server
    * bumps `version` and re-stamps the edit time; both are emitted for the
-   * registry to mirror, which is what offers older instances an update.
+   * registry to mirror, which is what offers older instances an update. The
+   * cached circuit goes, as an editor opened from it would present the version
+   * it was fetched at.
    */
   updateComponentDetails(
     uuid: string,
     details: CustomComponentDetails
   ): Observable<{ version?: number; lastEdited?: number }> {
     return this.componentApi.update(uuid, details).pipe(
+      tap((summary) => {
+        this._masterCircuitCache.delete(uuid);
+        this._syncOpenDetails(uuid, details.name, summary.version);
+      }),
       map((summary) => ({
         version: summary.version,
         lastEdited: isoToEpoch(summary.lastEditedAt)
@@ -294,26 +300,28 @@ export class ServerPersistenceGateway {
     );
   }
 
-  /**
-   * A rename is content the server stamps, so it bumps `version`; an open
-   * project's metadata is synced so the next save presents the new one.
-   */
+  /** A rename is content the server stamps, so it bumps `version`. */
   renameProject(uuid: string, name: string): Observable<void> {
     return this.projectApi.update(uuid, { name }).pipe(
-      tap((summary) => {
-        const handle = this.metadataStore.getHandleById(uuid);
-        if (
-          handle?.metadata.source === 'server' &&
-          handle.metadata.type === 'project'
-        ) {
-          this.metadataStore.update(handle.project, {
-            name,
-            version: summary.version
-          });
-        }
-      }),
+      tap((summary) => this._syncOpenDetails(uuid, name, summary.version)),
       map(() => undefined)
     );
+  }
+
+  /**
+   * Mirrors a details edit into the open editors of the document, so their next
+   * save presents the version it produced. Only the bump of this one edit is
+   * adopted: a larger step means somebody else saved in between, and taking it
+   * over would let the next save overwrite their circuit unnoticed.
+   */
+  private _syncOpenDetails(uuid: string, name: string, version: number): void {
+    for (const { project, metadata } of this.metadataStore.getAllHandles()) {
+      if (metadata.source !== 'server' || metadata.id !== uuid) continue;
+      this.metadataStore.update(
+        project,
+        version === (metadata.version ?? 0) + 1 ? { name, version } : { name }
+      );
+    }
   }
 
   /**

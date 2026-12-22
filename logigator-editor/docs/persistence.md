@@ -143,8 +143,10 @@ gateway adopts the version the response returns; the editor never invents one.
 A counter rather than a hash of the stored bytes, precisely because a format
 bump rewrites every stored document and must not read as a conflict. Metadata
 edits bump it too: a rename (and a component's symbol or description) is content
-the server stamps, so those `PATCH`es answer with a version to adopt. Visibility
-and a regenerated share link do not bump it.
+the server stamps, so those `PATCH`es answer with a version to adopt, which an
+open editor does only when it is exactly one above the version it holds: a
+larger step means somebody else saved in between. Visibility and a regenerated
+share link do not bump it.
 
 ### What the server owns, not the client
 
@@ -202,7 +204,7 @@ boundary failure, not an `undefined` deep inside the decode.
 `GET /api/components` is paged and capped, so `preloadServerMasters` walks until
 it has the whole library. None of those requests carries a circuit: a master's
 body is fetched lazily on first placement or edit-open and cached per session
-(`_masterCircuitCache`, invalidated by a save). The cache holds the clean
+(`_masterCircuitCache`, invalidated by a save or a details edit). The cache holds the clean
 persisted body, never the live working copy, so discarded edits are not
 resurrected on reopen.
 

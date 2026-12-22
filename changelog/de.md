@@ -26,6 +26,8 @@ aktuellste Veröffentlichung steht ganz oben.
   stecken, lassen sich wieder speichern und hochladen.
 - Die Simulation startet jetzt auch auf älteren Computern, deren Prozessor dafür
   bisher zu alt war.
+- Wenn du Name, Symbol oder Beschreibung einer Cloud-Komponente bearbeitet hast,
+  heißt es beim Speichern nicht mehr, sie sei an anderer Stelle geändert worden.
 
 ## [2.3.1] - 2026-12-15
 
