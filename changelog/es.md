@@ -48,6 +48,8 @@ reciente se muestra primero.
   ahora aparece un aviso con un botón para iniciarla en lugar de un error.
 - Buscar un texto muy largo en la comunidad o en tus proyectos ya no lleva a una
   página de error.
+- Abrir otro proyecto mientras los elementos pegados aún flotan ya no deja el
+  tablero sin responder.
 
 ## [2.3.1] - 2026-12-15
 

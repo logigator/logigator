@@ -46,6 +46,8 @@ listed first.
   button to sign in, instead of an error.
 - Searching the community or your own projects for a very long text no longer ends
   on an error page.
+- Opening another project while pasted parts are still floating no longer leaves you
+  with a board that doesn't respond.
 
 ## [2.3.1] - 2026-12-15
 

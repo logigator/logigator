@@ -50,6 +50,8 @@ aktuellste Veröffentlichung steht ganz oben.
   erscheint jetzt ein Hinweis mit einem Button zum Anmelden statt eines Fehlers.
 - Wer in der Community oder in den eigenen Projekten nach einem sehr langen Text
   sucht, landet nicht mehr auf einer Fehlerseite.
+- Wenn du ein anderes Projekt öffnest, während eingefügte Teile noch schweben,
+  reagiert die Arbeitsfläche danach wieder normal.
 
 ## [2.3.1] - 2026-12-15
 

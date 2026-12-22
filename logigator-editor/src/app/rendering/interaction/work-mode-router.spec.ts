@@ -1947,6 +1947,86 @@ describe('WorkModeRouter paste placement', () => {
   });
 });
 
+describe('WorkModeRouter when the open project is destroyed', () => {
+  let project: Project;
+  let next: Project;
+  let router: WorkModeRouter;
+
+  beforeEach(() => {
+    configureTestBed();
+    project = new Project();
+    next = new Project();
+    router = new WorkModeRouter();
+    router.setProject(project);
+  });
+
+  afterEach(() => {
+    router.destroy();
+    next.destroy({ children: true });
+  });
+
+  /** The new board takes input: a paste opens a session and commits. */
+  function expectNextBoardWorks(): void {
+    router.setProject(next);
+    expect(router.project).toBe(next);
+    next.startPasteSession([makeAnd()], []);
+    expect(router.hasActiveSession).toBe(true);
+    router.cancel();
+  }
+
+  it('drops a floating paste', () => {
+    project.startPasteSession(
+      [makeAnd()],
+      [makeWire(5, 3, WireDirection.HORIZONTAL)]
+    );
+    expect(router.hasActiveSession).toBe(true);
+
+    project.destroy();
+
+    expect(router.hasActiveSession).toBe(false);
+    expectNextBoardWorks();
+  });
+
+  it('drops a selection being moved', () => {
+    const and = makeAnd(2, undefined, 2, 2);
+    project.addComponent(and);
+    router.setMode(WorkMode.SELECT);
+    project.selectionManager.select([and], []);
+    router.down(makeInput(3, 3));
+    router.move(makeInput(8, 8));
+    expect(router.hasActiveSession).toBe(true);
+
+    project.destroy();
+
+    expect(router.hasActiveSession).toBe(false);
+    expectNextBoardWorks();
+  });
+
+  it('drops an erase sweep', () => {
+    project.addComponent(makeAnd(2, undefined, 2, 2));
+    router.setMode(WorkMode.ERASE);
+    router.down(makeInput(3, 3));
+    expect(project.componentCount).toBe(0);
+
+    project.destroy();
+
+    expect(router.hasActiveSession).toBe(false);
+    expectNextBoardWorks();
+  });
+
+  it('drops the hover ghost of an armed placement', () => {
+    router.setMode(WorkMode.COMPONENT_PLACEMENT);
+    router.componentToPlace = andComponentConfig;
+    router.hover(makeInput(3, 3));
+
+    project.destroy();
+    router.setProject(next);
+    router.hover(makeInput(4, 4));
+
+    expect(next.floatingLayer.dragLayer.children).toHaveLength(1);
+  });
+});
+
 describe('WorkModeRouter session retirement', () => {
   let project: Project;
   let router: WorkModeRouter;

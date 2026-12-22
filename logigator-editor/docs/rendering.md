@@ -64,7 +64,7 @@ Project (stage root)                            ← the render root, carries pan
 
 `Project` owns camera control (`viewport`), wire topology (`topology`) and the
 element maps — see `project.md`. Toward rendering it exposes `ticker$` /
-`triggerTicker` and `pasteRequest$` / `rotateRequest$`.
+`triggerTicker` and `pasteRequest$` / `rotateRequest$` / `cancelRequest$`.
 
 ### Ticker signals
 

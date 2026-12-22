@@ -49,6 +49,8 @@ la plus récente est indiquée en premier.
   maintenant un message avec un bouton de connexion au lieu d'une erreur.
 - Rechercher un texte très long dans la communauté ou dans vos projets n'aboutit
   plus à une page d'erreur.
+- Ouvrir un autre projet pendant que des éléments collés flottent encore ne laisse
+  plus un plan de travail qui ne répond pas.
 
 ## [2.3.1] - 2026-12-15
 
