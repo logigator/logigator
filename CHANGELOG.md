@@ -12,6 +12,8 @@ listed first.
 - Help → Start Tutorial starts the tutorial whenever you like. On phones it's in the
   project menu.
 - The first time you add a negation bubble to a port, a tip explains what it does.
+- Tapping a port of a custom component with the Wire tool now tells you that these
+  ports can't have negation bubbles.
 
 ### 🔄 Changed
 

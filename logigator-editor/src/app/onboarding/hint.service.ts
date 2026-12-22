@@ -174,7 +174,8 @@ export class HintService {
       .pipe(switchMap((project) => project?.pasteRequest$ ?? EMPTY))
       .subscribe(() => this.fire(hintForTrigger({ kind: 'paste' })));
 
-    // First negation bubble — it reads as a mark unless someone says it inverts.
+    // First negation bubble, which reads as a mark unless someone says it
+    // inverts, and first tap on a port that takes none.
     this.activeProject$
       .pipe(switchMap((project) => project?.portTap$ ?? EMPTY))
       .subscribe((outcome) =>

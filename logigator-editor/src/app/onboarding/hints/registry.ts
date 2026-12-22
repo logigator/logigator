@@ -58,6 +58,12 @@ export const HINTS: readonly Hint[] = [
     docs: { page: 'components-and-options', anchor: 'negating-a-port' }
   },
   {
+    id: 'custom-port-negation',
+    trigger: { kind: 'portTap', outcome: 'custom-refused' },
+    text: 'onboarding.hints.customPortNegation',
+    docs: { page: 'components-and-options', anchor: 'negating-a-port' }
+  },
+  {
     id: 'selection-actions',
     trigger: { kind: 'select' },
     // Desktop-only: the payload is keyboard shortcuts, and arrow-key move has

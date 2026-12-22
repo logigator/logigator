@@ -1224,6 +1224,8 @@ const fr: TranslationSchema = {
         '<strong>Couper les fils</strong> coupe chaque fil au bord du cadre de sélection.',
       portNegated:
         'La <strong>bulle d’inversion</strong> inverse le signal sur ce port. Une porte NON avec une bulle sur sa sortie inverse deux fois : sa sortie est donc égale à son entrée. Touchez de nouveau le port pour retirer la bulle.',
+      customPortNegation:
+        'Les ports d’un <strong>composant personnalisé</strong> ne peuvent pas avoir de bulle d’inversion. Reliez plutôt une porte NON au port, ou ajoutez la bulle à l’intérieur du composant.',
       eraser: "Faites glisser sur n'importe quel élément pour le supprimer.",
       simControls:
         'L’édition est verrouillée pendant la simulation. Ces boutons la mettent en pause, la font avancer pas à pas et règlent sa vitesse. Les interrupteurs et boutons du plan de travail réagissent toujours.',

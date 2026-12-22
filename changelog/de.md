@@ -14,6 +14,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Handy findest du es im Projektmenü.
 - Wenn du zum ersten Mal eine Negationsblase an einen Anschluss setzt, erklärt ein
   Tipp, was sie bewirkt.
+- Tippst du mit dem Leitungswerkzeug auf einen Anschluss einer benutzerdefinierten
+  Komponente, erfährst du jetzt, dass er keine Negationsblase haben kann.
 
 ### 🔄 Geändert
 

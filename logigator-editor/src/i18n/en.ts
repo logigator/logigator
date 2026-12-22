@@ -1205,6 +1205,8 @@ const en = {
         '<strong>Cut wires</strong> cuts every wire at the edge of the selection box.',
       portNegated:
         'The <strong>negation bubble</strong> inverts the signal at this port. A NOT gate with a bubble on its output inverts twice, so its output equals its input. Tap the port again to remove the bubble.',
+      customPortNegation:
+        "The ports of a <strong>custom component</strong> can't have negation bubbles. Connect a NOT gate to the port instead, or add the bubble inside the component.",
       eraser: 'Drag across anything to delete it.',
       simControls:
         'Editing is locked while the simulation runs. These buttons pause it, step it and set its speed. Switches and buttons on the board still respond.',

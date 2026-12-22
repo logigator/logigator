@@ -1230,6 +1230,8 @@ const de: TranslationSchema = {
         '<strong>Leitungen schneiden</strong> schneidet jede Leitung an der Kante des Auswahlrahmens.',
       portNegated:
         'Die <strong>Negationsblase</strong> invertiert das Signal an diesem Anschluss. Ein NICHT-Gatter mit einer Blase am Ausgang invertiert zweimal, sein Ausgang gleicht also dem Eingang. Tippe erneut auf den Anschluss, um die Blase zu entfernen.',
+      customPortNegation:
+        'Die Anschlüsse einer <strong>benutzerdefinierten Komponente</strong> können keine Negationsblasen haben. Schließe stattdessen ein NICHT-Gatter an den Anschluss an, oder füge die Blase innerhalb der Komponente hinzu.',
       eraser: 'Ziehe über etwas, um es zu löschen.',
       simControls:
         'Während die Simulation läuft, ist die Bearbeitung gesperrt. Diese Schaltflächen pausieren sie, führen einen Schritt aus und stellen die Geschwindigkeit ein. Schalter und Taster auf der Arbeitsfläche reagieren weiterhin.',

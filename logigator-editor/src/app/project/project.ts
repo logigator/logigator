@@ -40,8 +40,11 @@ export interface UserInputEvent {
   readonly slot: number;
 }
 
-/** What a tap on a port did, for the surfaces that explain it. */
-export type PortTapOutcome = 'negated';
+/**
+ * What a tap on a port did, for the surfaces that explain it: added a bubble,
+ * or met a custom component's port, which takes none.
+ */
+export type PortTapOutcome = 'negated' | 'custom-refused';
 
 export class Project extends Container {
   public readonly actionManager = new ActionManager(this);

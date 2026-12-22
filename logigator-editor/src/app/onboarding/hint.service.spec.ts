@@ -324,6 +324,27 @@ describe('HintService', () => {
     expect(onboarding.hasSeenHint('port-negated')).toBe(true);
   });
 
+  it('says once that a custom component takes no bubble, until tips are reset', () => {
+    onboarding.markHintSeen('wire-tap-actions');
+    const project = makeFakeProject();
+    activeProject.set(project);
+    enterWireTool();
+    const tapPort = () => {
+      project.portTap$.next('custom-refused');
+      tick();
+      const shown = popover() !== null;
+      pressEscape();
+      tick();
+      return shown;
+    };
+
+    expect(tapPort()).toBe(true);
+    expect(tapPort()).toBe(false);
+    onboarding.showTipsAgain();
+    expect(tapPort()).toBe(true);
+    expect(onboarding.hasSeenHint('port-negated')).toBe(false);
+  });
+
   it('floats the conflict hint the first time the board shows a conflict', () => {
     conflictShown$.next();
     tick();

@@ -14,6 +14,8 @@ la plus récente est indiquée en premier.
   téléphone, il se trouve dans le menu du projet.
 - La première fois que vous ajoutez une bulle d'inversion à un port, un conseil
   explique son effet.
+- Toucher un port d'un composant personnalisé avec l'outil fil vous indique
+  maintenant que ces ports ne peuvent pas avoir de bulle d'inversion.
 
 ### 🔄 Modifié
 

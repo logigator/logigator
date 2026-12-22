@@ -14,6 +14,8 @@ reciente se muestra primero.
   el menú del proyecto.
 - La primera vez que añades una burbuja de negación a un puerto, un consejo explica
   qué hace.
+- Al tocar un puerto de un componente personalizado con la herramienta de cable, un
+  consejo te dice que esos puertos no admiten burbujas de negación.
 
 ### 🔄 Cambiado
 

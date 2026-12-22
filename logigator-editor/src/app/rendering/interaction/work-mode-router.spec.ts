@@ -29,6 +29,8 @@ import { andComponentConfig } from '../../components/component-types/and/and.con
 import { notComponentConfig } from '../../components/component-types/not/not.config';
 import { tunnelComponentConfig } from '../../components/component-types/tunnel/tunnel.config';
 import { inputComponentConfig } from '../../components/component-types/input/input.config';
+import { ComponentProviderService } from '../../components/component-provider.service';
+import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
 import { CustomComponentService } from '../../custom-component/custom-component.service';
 import { WorkModeService } from '../../work-mode/work-mode.service';
 import { EditorSettingsService } from '../../settings/editor-settings.service';
@@ -1283,6 +1285,38 @@ describe('WorkModeRouter wire-tool taps (WIRE_TOOL mode)', () => {
     tap(router, port.x, port.y);
     expect(comp.isPortNegated('in', 0)).toBe(false);
     expect(taps).toEqual(['negated']);
+  });
+
+  it('reports a tap on a port of a custom component, which takes no bubble', () => {
+    const taps: string[] = [];
+    project.portTap$.subscribe((outcome) => taps.push(outcome));
+    const type = TestBed.inject(CustomComponentRegistry).registerSnapshot({
+      kind: 'snapshot',
+      source: 'browser',
+      name: 'Custom',
+      symbol: 'C',
+      description: '',
+      numInputs: 1,
+      numOutputs: 0,
+      labels: ['A'],
+      circuit: { components: [], wires: [] }
+    });
+    const custom = Component.deserialize(
+      { pos: [2, 2], options: {} },
+      TestBed.inject(ComponentProviderService).getComponent(type)!
+    );
+    project.addComponent(custom);
+    const port = custom.connectionPoints[0];
+
+    tap(router, port.x, port.y);
+    expect(custom.isPortNegated('in', 0)).toBe(false);
+    expect(taps).toEqual(['custom-refused']);
+
+    // Its body and the empty board are no ports.
+    tap(router, port.x + 1.5, port.y);
+    tap(router, 40, 40);
+    withAdditiveKey(() => tap(router, port.x, port.y));
+    expect(taps).toEqual(['custom-refused']);
   });
 
   it('negates the tapped port instead of selecting it', () => {
