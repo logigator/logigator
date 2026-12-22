@@ -278,7 +278,7 @@ describe('RecoveryService', () => {
     edit(open({ id: 'doc', source: 'server', version: 3 }));
     const [copy] = await flushed();
     // The tab that wrote it is gone.
-    await store.handOver(copy.id, copy.tabId, 'closed-tab');
+    await store.handOver(copy.id, copy.tabId, { tabId: 'closed-tab' });
 
     expect(await service.listAbandoned()).toHaveLength(1);
     user.set(makeUser('user-2'));
@@ -308,17 +308,32 @@ describe('RecoveryService', () => {
 
     const claims = await Promise.all([
       service.claim(offer),
-      store.handOver(offer.id, offer.tabId, 'faster-tab')
+      store.handOver(offer.id, offer.tabId, { tabId: 'faster-tab' })
     ]);
 
     expect(claims.filter(Boolean)).toHaveLength(1);
+  });
+
+  it('treats a claimed copy as new until it is given back', async () => {
+    const offer = copyOf('closed-tab', {
+      postponed: true,
+      lastEdited: Date.now() - 29 * DAY_MS
+    });
+    await store.write(offer);
+
+    const claimed = await service.claim(offer);
+    expect(claimed!.postponed).toBe(false);
+    expect(claimed!.lastEdited).toBeGreaterThan(Date.now() - DAY_MS);
+
+    await service.release(offer);
+    expect(await store.list()).toEqual([offer]);
   });
 
   it('starts a new copy when another tab took its own over', async () => {
     const project = open();
     edit(project);
     const [copy] = await flushed();
-    await store.handOver(copy.id, copy.tabId, 'other-tab');
+    await store.handOver(copy.id, copy.tabId, { tabId: 'other-tab' });
 
     edit(project);
     const copies = await flushed();

@@ -144,16 +144,30 @@ export class RecoveryService {
 
   /**
    * Takes an abandoned copy over, so no other tab restores it as well.
-   * `undefined` if it is gone or another tab was faster.
+   * `undefined` if it is gone or another tab was faster. It counts as new from
+   * here on: if this tab ends without another edit, it is offered again.
    */
-  claim(copy: RecoveryCopy): Promise<RecoveryCopy | undefined> {
+  claim(offer: RecoveryCopy): Promise<RecoveryCopy | undefined> {
     this.tabs.announce();
-    return this.copies.handOver(copy.id, copy.tabId, this.tabs.tabId);
+    return this.copies.handOver(offer.id, offer.tabId, {
+      tabId: this.tabs.tabId,
+      postponed: false,
+      lastEdited: Date.now()
+    });
   }
 
-  /** Gives a claimed copy back after a restore that failed. */
-  async release(copy: RecoveryCopy, previousTabId: string): Promise<void> {
-    await this.copies.handOver(copy.id, this.tabs.tabId, previousTabId);
+  /** Puts a claimed copy back as it was offered, after a restore that failed. */
+  async release({
+    id,
+    tabId,
+    postponed,
+    lastEdited
+  }: RecoveryCopy): Promise<void> {
+    await this.copies.handOver(id, this.tabs.tabId, {
+      tabId,
+      postponed,
+      lastEdited
+    });
     this._withdrawIfDone();
   }
 

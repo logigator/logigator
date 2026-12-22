@@ -54,15 +54,16 @@ export class RecoveryCopyStore {
     );
   }
 
-  /** Moves a copy from one tab to another; `undefined` if it was gone. */
+  /** Moves a copy of tab `from` to another; `undefined` if it was gone. */
   async handOver(
     id: string,
     from: string,
-    to: string
+    to: Pick<RecoveryCopy, 'tabId'> &
+      Partial<Pick<RecoveryCopy, 'postponed' | 'lastEdited'>>
   ): Promise<RecoveryCopy | undefined> {
     let taken: RecoveryCopy | undefined;
     await this._store.update(id, (current) => {
-      taken = current?.tabId === from ? { ...current, tabId: to } : undefined;
+      taken = current?.tabId === from ? { ...current, ...to } : undefined;
       return taken;
     });
     return taken;

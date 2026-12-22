@@ -121,7 +121,7 @@ describe('RecoveryCoordinatorService', () => {
     recovery.flush();
     await settle();
     const [copy] = await copies.list();
-    await copies.handOver(copy.id, copy.tabId, 'closed-tab');
+    await copies.handOver(copy.id, copy.tabId, { tabId: 'closed-tab' });
     metadataStore.remove(project);
     await settle();
     return (await copies.list())[0];

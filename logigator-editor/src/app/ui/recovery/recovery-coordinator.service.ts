@@ -149,7 +149,7 @@ export class RecoveryCoordinatorService {
     } catch (err) {
       if (copy) {
         await this.recovery
-          .release(copy, offer.tabId)
+          .release(offer)
           .catch(() => undefined /* the store failed, as reported below */);
       }
       this.toast.error(
