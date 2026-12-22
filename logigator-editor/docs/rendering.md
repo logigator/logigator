@@ -688,7 +688,8 @@ keeps the atlas white, so a `BitmapText`'s `fill` acts as a per-instance tint.
 The FontFace is registered under the bake-only family `Roboto Mono Canvas`, not
 `Roboto Mono`: the Google Fonts stylesheet registers lazy same-named faces, and
 resolving the bake to a still-unloaded one would rasterize a fallback into the
-atlas.
+atlas. A face that still fails after PixiJS's retries is baked from the
+browser's `monospace` font, with a warning, so the board always starts.
 
 `BoardComponent.ngOnInit` awaits `init()` before acquiring the renderer lease, so
 the atlas exists before scene construction creates any `BitmapText`.

@@ -76,6 +76,8 @@ la plus récente est indiquée en premier.
   page lorsque le navigateur a fermé son stockage en arrière-plan.
 - Un composant téléversé dans un autre onglet s'ouvre maintenant depuis le cloud,
   et un composant supprimé disparaît de la liste.
+- L'éditeur démarre maintenant même si l'une de ses polices ne peut pas être
+  chargée.
 
 ## [2.3.1] - 2026-12-15
 

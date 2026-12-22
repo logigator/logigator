@@ -76,6 +76,8 @@ aktuellste Veröffentlichung steht ganz oben.
   wenn der Browser seinen Speicher im Hintergrund geschlossen hat.
 - Eine Komponente, die du in einem anderen Tab hochgeladen hast, öffnet sich jetzt
   aus der Cloud, und eine gelöschte verschwindet aus der Liste.
+- Der Editor startet jetzt auch dann, wenn eine seiner Schriftarten nicht geladen
+  werden kann.
 
 ## [2.3.1] - 2026-12-15
 

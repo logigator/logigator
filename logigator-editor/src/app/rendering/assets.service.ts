@@ -24,6 +24,10 @@ const BAKE_FONT_FAMILY = 'Roboto Mono Canvas';
 const BAKE_SEGMENT_7_FAMILY = 'DSEG7 Canvas';
 const BAKE_SEGMENT_14_FAMILY = 'DSEG14 Canvas';
 
+/** Baked instead of a face that failed to load; `_install` relies on every
+ * face being monospaced. */
+const FALLBACK_FAMILY = 'monospace';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -46,21 +50,21 @@ export class AssetsService {
   }
 
   async init() {
-    // The FontFaces must load before the installs rasterize the atlases, or
-    // the glyphs get baked from a fallback font.
-    try {
-      await Assets.load([
-        BAKE_FONT_FAMILY,
-        BAKE_SEGMENT_7_FAMILY,
-        BAKE_SEGMENT_14_FAMILY
-      ]);
-    } catch (err) {
-      this.toast.error(
+    // Every FontFace must settle before the installs rasterize the atlases, or
+    // glyphs of a face that is still loading get baked from the fallback font.
+    // Loaded one by one, since a joint load rejects on the first failure.
+    const loads = await Promise.allSettled(
+      [BAKE_FONT_FAMILY, BAKE_SEGMENT_7_FAMILY, BAKE_SEGMENT_14_FAMILY].map(
+        (alias) => Assets.load(alias, { strategy: 'retry' })
+      )
+    );
+    const failed = loads.find((load) => load.status === 'rejected');
+    if (failed) {
+      this.toast.warn(
         this.translation.translate('editor.fontLoadFailed'),
         'AssetsService',
-        err
+        failed.reason
       );
-      throw err;
     }
 
     // All canvas text is BitmapText from these atlases, so zooming only
@@ -69,7 +73,11 @@ export class AssetsService {
     // only the free-text component at large font sizes goes soft. dynamicFill
     // keeps the atlas white so a BitmapText's fill acts as a tint.
     this._install(CANVAS_FONT_FAMILY, {
-      style: { fontFamily: BAKE_FONT_FAMILY, fontSize: 48, fill: 0xffffff },
+      style: {
+        fontFamily: [BAKE_FONT_FAMILY, FALLBACK_FAMILY],
+        fontSize: 48,
+        fill: 0xffffff
+      },
       chars: CANVAS_FONT_CHARS
     });
     // Digits only (DSEG7), digits + hex (DSEG14). The woff2 outlines are
@@ -77,7 +85,7 @@ export class AssetsService {
     // bake requests the default style too.
     this._install(SEGMENT_FONT_7, {
       style: {
-        fontFamily: BAKE_SEGMENT_7_FAMILY,
+        fontFamily: [BAKE_SEGMENT_7_FAMILY, FALLBACK_FAMILY],
         fontSize: 48,
         fill: 0xffffff
       },
@@ -85,7 +93,7 @@ export class AssetsService {
     });
     this._install(SEGMENT_FONT_14, {
       style: {
-        fontFamily: BAKE_SEGMENT_14_FAMILY,
+        fontFamily: [BAKE_SEGMENT_14_FAMILY, FALLBACK_FAMILY],
         fontSize: 48,
         fill: 0xffffff
       },

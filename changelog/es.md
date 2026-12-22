@@ -73,6 +73,7 @@ reciente se muestra primero.
   ha cerrado su almacenamiento en segundo plano.
 - Un componente que subiste en otra pestaña ahora se abre desde la nube, y uno que
   ya no existe desaparece de la lista.
+- El editor ahora se inicia aunque no se pueda cargar una de sus fuentes.
 
 ## [2.3.1] - 2026-12-15
 
