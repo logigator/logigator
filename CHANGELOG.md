@@ -60,6 +60,8 @@ listed first.
   could make the simulation fail.
 - Tips in the editor wait until you have answered the cookie question, instead of
   covering it on phones.
+- Saving in the browser no longer fails until you reload the page when the browser
+  has closed its storage in the background.
 
 ## [2.3.1] - 2026-12-15
 

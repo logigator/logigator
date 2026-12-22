@@ -65,6 +65,8 @@ la plus récente est indiquée en premier.
   pouvait la faire échouer.
 - Les conseils de l'éditeur attendent votre réponse à la question sur les cookies,
   au lieu de la masquer sur téléphone.
+- L'enregistrement dans le navigateur n'échoue plus jusqu'au rechargement de la
+  page lorsque le navigateur a fermé son stockage en arrière-plan.
 
 ## [2.3.1] - 2026-12-15
 

@@ -63,6 +63,8 @@ reciente se muestra primero.
   hacer fallar la simulación.
 - Los consejos del editor esperan a que respondas a la pregunta sobre las cookies,
   en lugar de taparla en el móvil.
+- Guardar en el navegador ya no falla hasta recargar la página cuando el navegador
+  ha cerrado su almacenamiento en segundo plano.
 
 ## [2.3.1] - 2026-12-15
 

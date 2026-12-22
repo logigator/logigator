@@ -33,39 +33,83 @@ let dbPromise: Promise<IDBDatabase> | undefined;
  * create stores; it migrates no records.
  */
 function openDatabase(): Promise<IDBDatabase> {
-  if (!dbPromise) {
-    dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        for (const name of [
-          PROJECTS_STORE,
-          COMPONENTS_STORE,
-          COMPONENT_ID_MAP_STORE
-        ]) {
-          if (!db.objectStoreNames.contains(name)) {
-            const store = db.createObjectStore(name, { keyPath: 'id' });
-            store.createIndex(LAST_EDITED_INDEX, 'lastEdited');
-            tryLogging()?.debug(
-              `Creating IndexedDB store '${name}' (db v${DB_VERSION})`,
-              'IndexedDbStore'
-            );
-          }
+  if (dbPromise) return dbPromise;
+
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
+    // Drops the cached promise so the next call opens a new connection.
+    const forget = () => {
+      if (dbPromise === opening) dbPromise = undefined;
+    };
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      for (const name of [
+        PROJECTS_STORE,
+        COMPONENTS_STORE,
+        COMPONENT_ID_MAP_STORE
+      ]) {
+        if (!db.objectStoreNames.contains(name)) {
+          const store = db.createObjectStore(name, { keyPath: 'id' });
+          store.createIndex(LAST_EDITED_INDEX, 'lastEdited');
+          tryLogging()?.debug(
+            `Creating IndexedDB store '${name}' (db v${DB_VERSION})`,
+            'IndexedDbStore'
+          );
         }
+      }
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onclose = forget;
+      // Another tab wants to upgrade or delete the database, which waits for
+      // every open connection.
+      db.onversionchange = () => {
+        forget();
+        db.close();
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => {
-        tryLogging()?.debug(
-          `Failed to open IndexedDB '${DB_NAME}': ${request.error?.message}`,
-          'IndexedDbStore'
-        );
-        // Drop the cached rejection so a later call can retry the open.
-        dbPromise = undefined;
-        reject(request.error);
-      };
-    });
+      resolve(db);
+    };
+    request.onerror = () => {
+      tryLogging()?.debug(
+        `Failed to open IndexedDB '${DB_NAME}': ${request.error?.message}`,
+        'IndexedDbStore'
+      );
+      forget();
+      reject(request.error);
+    };
+  });
+  dbPromise = opening;
+  return opening;
+}
+
+/**
+ * Runs `op` on the shared connection, once more on a new one if the browser
+ * closed the first: Safari does so without always firing `close`. Every `op`
+ * has to be safe to repeat.
+ */
+async function withDatabase<R>(
+  op: (db: IDBDatabase) => Promise<R>
+): Promise<R> {
+  const opening = openDatabase();
+  const db = await opening;
+  try {
+    return await op(db);
+  } catch (err) {
+    const closed = dbPromise !== opening;
+    if (!closed && !isConnectionError(err)) throw err;
+    if (!closed) {
+      dbPromise = undefined;
+      db.close();
+    }
+    tryLogging()?.debug('Reopening IndexedDB', 'IndexedDbStore');
+    return op(await openDatabase());
   }
-  return dbPromise;
+}
+
+/** `UnknownError` is what Safari raises when its database process went away. */
+function isConnectionError(err: unknown): boolean {
+  const name = (err as { name?: unknown } | null)?.name;
+  return name === 'InvalidStateError' || name === 'UnknownError';
 }
 
 /**
@@ -77,33 +121,36 @@ export class IndexedDbStore<T extends { id: string; lastEdited: number }> {
   constructor(private readonly storeName: string) {}
 
   async get(id: string): Promise<T | undefined> {
-    const db = await openDatabase();
-    const result = await this._run<T | undefined>(db, 'readonly', (store) =>
+    const result = await this._run<T | undefined>('readonly', (store) =>
       store.get(id)
     );
     return result ?? undefined;
   }
 
   async put(record: T): Promise<void> {
-    const db = await openDatabase();
-    await this._run(db, 'readwrite', (store) => store.put(record));
+    await this._run('readwrite', (store) => store.put(record));
   }
 
   async delete(id: string): Promise<void> {
-    const db = await openDatabase();
-    await this._run(db, 'readwrite', (store) => store.delete(id));
+    await this._run('readwrite', (store) => store.delete(id));
   }
 
   /** Every stored record, newest `lastEdited` first. */
   async listByLastEdited(): Promise<T[]> {
-    const db = await openDatabase();
-    const all = await this._run<T[]>(db, 'readonly', (store) =>
+    const all = await this._run<T[]>('readonly', (store) =>
       store.index(LAST_EDITED_INDEX).getAll()
     );
     return all.sort((a, b) => b.lastEdited - a.lastEdited);
   }
 
   private _run<R>(
+    mode: IDBTransactionMode,
+    op: (store: IDBObjectStore) => IDBRequest
+  ): Promise<R> {
+    return withDatabase((db) => this._transact<R>(db, mode, op));
+  }
+
+  private _transact<R>(
     db: IDBDatabase,
     mode: IDBTransactionMode,
     op: (store: IDBObjectStore) => IDBRequest
@@ -114,11 +161,13 @@ export class IndexedDbStore<T extends { id: string; lastEdited: number }> {
       // Completion, not request success, so the write is durable first.
       tx.oncomplete = () => resolve(request.result as R);
       const fail = () => {
+        // A failed request reports before the transaction has its error.
+        const error = tx.error ?? request.error;
         tryLogging()?.debug(
-          `IndexedDB ${mode} transaction on '${this.storeName}' failed: ${tx.error?.message}`,
+          `IndexedDB ${mode} transaction on '${this.storeName}' failed: ${error?.message}`,
           'IndexedDbStore'
         );
-        reject(tx.error);
+        reject(error);
       };
       tx.onerror = fail;
       tx.onabort = fail;

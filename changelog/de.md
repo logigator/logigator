@@ -66,6 +66,8 @@ aktuellste Veröffentlichung steht ganz oben.
   simuliert wird. Bisher konnte die Simulation daran scheitern.
 - Tipps im Editor warten, bis du die Cookie-Frage beantwortet hast, statt sie auf
   dem Handy zu verdecken.
+- Das Speichern im Browser schlägt nicht mehr bis zum Neuladen der Seite fehl,
+  wenn der Browser seinen Speicher im Hintergrund geschlossen hat.
 
 ## [2.3.1] - 2026-12-15
 
