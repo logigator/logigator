@@ -1,6 +1,7 @@
 import { ErrorHandler, Injectable, Injector, inject } from '@angular/core';
 import { v4 as uuidv4 } from 'uuid';
 import { TranslationService } from '../translation/translation.service';
+import { isForeignError } from './foreign-error';
 import { LoggingService } from './logging.service';
 import { ToastService } from './toast.service';
 import { BugReportService } from '../bug-report/bug-report.service';
@@ -19,6 +20,9 @@ import { AnalyticsService } from '../analytics/analytics.service';
  * One correlation id per error goes to both the PostHog `$exception` and the
  * bug report, so an issue can be traced to the full report — project dump
  * included — on our own backend.
+ *
+ * An error of a script that isn't the editor's ({@link isForeignError}) is
+ * logged and nothing more: nobody here can fix it, and the board is unharmed.
  */
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
@@ -35,6 +39,8 @@ export class GlobalErrorHandler implements ErrorHandler {
       // eslint-disable-next-line no-console
       console.error('[GlobalErrorHandler]', error);
     }
+
+    if (isForeignError(error)) return;
 
     const correlationId = uuidv4();
 

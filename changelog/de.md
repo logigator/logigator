@@ -38,6 +38,8 @@ aktuellste Veröffentlichung steht ganz oben.
   das nicht mehr wiederholt, und der Speichern-Dialog öffnet sich nur einmal.
 - Schlägt das Speichern in der Cloud fehl, erscheint nur noch eine Meldung mit dem
   Grund statt zwei.
+- Der Editor bittet nicht mehr um einen Fehlerbericht, wenn eine
+  Browser-Erweiterung den Fehler verursacht.
 
 ## [2.3.1] - 2026-12-15
 

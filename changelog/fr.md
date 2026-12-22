@@ -37,6 +37,8 @@ la plus récente est indiquée en premier.
   l'action, et la boîte de dialogue d'enregistrement ne s'ouvre qu'une fois.
 - Un enregistrement cloud qui échoue affiche un seul message avec la raison, au
   lieu de deux.
+- L'éditeur ne demande plus de rapport de bug quand l'erreur vient d'une extension
+  du navigateur.
 
 ## [2.3.1] - 2026-12-15
 

@@ -36,6 +36,8 @@ reciente se muestra primero.
   acción, y el diálogo de guardar se abre una sola vez.
 - Cuando falla el guardado en la nube, aparece un solo mensaje con el motivo en
   lugar de dos.
+- El editor ya no pide un informe de error cuando el fallo lo causa una extensión
+  del navegador.
 
 ## [2.3.1] - 2026-12-15
 

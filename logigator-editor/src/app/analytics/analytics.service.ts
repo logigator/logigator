@@ -204,6 +204,8 @@ export class AnalyticsService {
       ui_host: environment.analytics.posthogUiHost,
       person_profiles: 'identified_only',
       autocapture: false,
+      // `GlobalErrorHandler` decides what is reported, under an id of its own.
+      capture_exceptions: false,
       // HTTPS-only identity cookie.
       secure_cookie: true,
       // No feature flags / experiments are used, so skip the /flags request.
