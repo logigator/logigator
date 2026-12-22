@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import posthog, { type CaptureResult } from 'posthog-js';
-import { of } from 'rxjs';
 import { MetaApiService } from '../api/services/meta-api.service';
 import { ConsentService } from '../consent/consent.service';
 import { TranslationService } from '../translation/translation.service';
@@ -14,7 +13,7 @@ describe('AnalyticsService', () => {
       providers: [
         {
           provide: MetaApiService,
-          useValue: { get: () => of({ posthogKey: 'key' }) }
+          useValue: { getShared: () => Promise.resolve({ posthogKey: 'key' }) }
         },
         {
           provide: TranslationService,

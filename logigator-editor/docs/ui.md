@@ -157,7 +157,7 @@ a dialog lands on an uncovered board.
 
 `dialogs/` holds the `DialogService` contents (About, Changelog, Close Tab,
 Documentation, Edit Component Details, Export Image, Logout, New Component,
-Open Project, Save Project, Share, Upload), each with its own doc comment. The
+Open Project, Reload, Save Project, Share, Upload), each with its own doc comment. The
 convention throughout: a dialog **collects input only** and closes with a typed
 result or `undefined`, leaving the work to the caller, and dismissing is always
 the safe default.
@@ -192,6 +192,15 @@ The shell hosts two confirm targets: the keyless `<lg-confirm-dialog />` is the
 generic modal confirm, `<lg-confirm-popup key="inline" />` the anchored one —
 callers opt into the popup with `confirm({ key: 'inline', target })`.
 `DiscardChangesService` gates anything that replaces the main project.
+
+## New versions and missing chunks
+
+`app-version/` compares the build's version with `GET /api/meta` at startup and
+when the tab becomes visible again, and offers a reload once per server version
+and tab. The offer waits until no gesture, simulation or other dialog is in the
+way. A failed `import()` goes to `LoadFailuresService.report`: a page from before
+a deploy gets that offer, any other failure a message with a reload button. The
+dialog stays in the main bundle, since lazy chunks are what may be missing.
 
 ## `SaveCoordinatorService`
 

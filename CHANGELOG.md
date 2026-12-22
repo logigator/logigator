@@ -16,6 +16,8 @@ listed first.
   ports can't have negation bubbles.
 - **Unsaved circuits can be restored.** If the tab closes or crashes before you
   save, the editor offers your unsaved work the next time you open it.
+- When a new version of Logigator is out, the editor tells you and offers to
+  reload, saving your work first if you like.
 
 ### 🔄 Changed
 

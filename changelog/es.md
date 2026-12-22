@@ -18,6 +18,8 @@ reciente se muestra primero.
   consejo te dice que esos puertos no admiten burbujas de negación.
 - **Restaura circuitos sin guardar.** Si la pestaña se cierra o falla antes de
   guardar, el editor te ofrece tu trabajo la próxima vez que lo abras.
+- Cuando hay una nueva versión de Logigator, el editor te avisa y te ofrece
+  recargar la página, guardando antes tu trabajo si quieres.
 
 ### 🔄 Cambiado
 

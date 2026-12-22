@@ -1055,7 +1055,21 @@ const es: TranslationSchema = {
     unsupported:
       'Este navegador no es compatible, así que partes del editor pueden no funcionar. Si tienes problemas, prueba a actualizarlo.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'Nueva versión disponible',
+      message:
+        'Logigator se ha actualizado. Recarga la página para usar la nueva versión.'
+    },
+    unsaved: 'Tienes cambios sin guardar. ¿Guardarlos antes de recargar?',
+    reload: 'Recargar',
+    save: 'Guardar y recargar',
+    discard: 'Recargar sin guardar',
+    later: 'Más tarde'
+  },
   editor: {
+    partLoadFailed:
+      'No se pudo cargar una parte del editor. Comprueba tu conexión o recarga la página.',
     rendererInitFailed:
       'No se pudo iniciar el renderizador de gráficos. Puede que tu navegador o GPU no sean compatibles.',
     fontLoadFailed:

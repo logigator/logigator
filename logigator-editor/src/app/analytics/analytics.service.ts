@@ -8,7 +8,6 @@ import {
   untracked
 } from '@angular/core';
 import type { CaptureResult, PostHog } from 'posthog-js';
-import { firstValueFrom } from 'rxjs';
 import { MetaApiService } from '../api/services/meta-api.service';
 import { TranslationService } from '../translation/translation.service';
 import { ConsentService } from '../consent/consent.service';
@@ -70,8 +69,6 @@ export class AnalyticsService {
   private posthog: PostHog | null = null;
   /** In-flight (or settled) import, so concurrent consent events share one. */
   private posthogLoad: Promise<PostHog> | null = null;
-  /** In-flight (or settled) read of the deployment's key, shared likewise. */
-  private posthogKey: Promise<string | null> | null = null;
   /** Resolved in {@link init}, like the language source. */
   private consent: ConsentService | null = null;
   /** Mirrored so {@link registerSuperProperties} can restamp it whenever
@@ -279,22 +276,19 @@ export class AnalyticsService {
   }
 
   /**
-   * The deployment's PostHog key from `GET /api/meta`, asked once. The API
+   * The deployment's PostHog key from the shared `GET /api/meta`. The API
    * service is looked up here rather than injected, so constructing this sink
    * stays dependency-free. An unreachable API reads as no key and is asked
    * again on the next grant: the editor works offline, analytics need not.
    */
   private resolvePosthogKey(): Promise<string | null> {
-    this.posthogKey ??= firstValueFrom(
-      this.injector.get(MetaApiService).get()
-    ).then(
-      (meta) => meta.posthogKey,
-      () => {
-        this.posthogKey = null;
-        return null;
-      }
-    );
-    return this.posthogKey;
+    return this.injector
+      .get(MetaApiService)
+      .getShared()
+      .then(
+        (meta) => meta.posthogKey,
+        () => null
+      );
   }
 
   /** Imports `posthog-js` once, sharing the promise across concurrent calls. */

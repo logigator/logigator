@@ -1047,7 +1047,21 @@ const en = {
     unsupported:
       'This browser is not supported, so parts of the editor may not work. If you run into problems, try updating it.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'New version available',
+      message:
+        'Logigator has been updated. Reload the page to use the new version.'
+    },
+    unsaved: 'You have unsaved changes. Save them before you reload?',
+    reload: 'Reload',
+    save: 'Save & Reload',
+    discard: 'Reload without Saving',
+    later: 'Later'
+  },
   editor: {
+    partLoadFailed:
+      'A part of the editor could not be loaded. Check your connection or reload the page.',
     rendererInitFailed:
       'Could not start the graphics renderer. Your browser or GPU may be unsupported.',
     fontLoadFailed:

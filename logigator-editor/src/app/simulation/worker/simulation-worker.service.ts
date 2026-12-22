@@ -7,6 +7,7 @@ import {
 } from '../../components/component-inspection';
 import { TranslationService } from '../../translation/translation.service';
 import { AnalyticsService } from '../../analytics/analytics.service';
+import { LoadFailuresService } from '../../app-version/load-failures.service';
 import { LoggingService } from '../../logging/logging.service';
 import { BoardDescriptor } from '../compiler/compiled-board.model';
 import { SnapshotApplier } from '../state/link-state-applier';
@@ -141,6 +142,7 @@ export class SimulationWorkerService {
   private readonly logging = inject(LoggingService);
   private readonly translation = inject(TranslationService);
   private readonly analytics = inject(AnalyticsService);
+  private readonly loadFailures = inject(LoadFailuresService);
 
   private worker: Worker | null = null;
   /** True between the `init` ack and {@link endSession} — the window in which
@@ -661,6 +663,7 @@ export class SimulationWorkerService {
         this._fail(this.translation.translate('simulation.workerLoadFailed'), {
           source: 'workerLoad'
         });
+        this.loadFailures.reportExplained(event, 'SimulationWorkerService');
       }
     };
     // A message that can't be deserialized never reaches onmessage.

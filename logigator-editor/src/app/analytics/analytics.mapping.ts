@@ -62,6 +62,7 @@ export const DialogId = {
   Logout: 'logout',
   NameMapEditor: 'name-map-editor',
   NewComponent: 'new-component',
+  NewVersion: 'new-version',
   OpenProject: 'open-project',
   Recovery: 'recovery',
   RomDataEditor: 'rom-data-editor',

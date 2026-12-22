@@ -18,6 +18,8 @@ la plus récente est indiquée en premier.
   maintenant que ces ports ne peuvent pas avoir de bulle d'inversion.
 - **Restaurez les circuits non enregistrés.** Si l'onglet se ferme ou plante avant
   l'enregistrement, l'éditeur propose votre travail à la prochaine ouverture.
+- Quand une nouvelle version de Logigator est disponible, l'éditeur vous prévient et
+  propose de recharger la page, en enregistrant d'abord votre travail.
 
 ### 🔄 Modifié
 

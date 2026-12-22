@@ -1070,7 +1070,21 @@ const de: TranslationSchema = {
     unsupported:
       'Dieser Browser wird nicht unterstützt, daher funktionieren Teile des Editors möglicherweise nicht. Versuche bei Problemen, ihn zu aktualisieren.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'Neue Version verfügbar',
+      message:
+        'Logigator wurde aktualisiert. Lade die Seite neu, um die neue Version zu verwenden.'
+    },
+    unsaved: 'Du hast ungespeicherte Änderungen. Vor dem Neuladen speichern?',
+    reload: 'Neu laden',
+    save: 'Speichern & neu laden',
+    discard: 'Ohne Speichern neu laden',
+    later: 'Später'
+  },
   editor: {
+    partLoadFailed:
+      'Ein Teil des Editors konnte nicht geladen werden. Prüfe deine Verbindung oder lade die Seite neu.',
     rendererInitFailed:
       'Der Grafik-Renderer konnte nicht gestartet werden. Dein Browser oder deine GPU wird möglicherweise nicht unterstützt.',
     fontLoadFailed:

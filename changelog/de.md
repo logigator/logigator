@@ -18,6 +18,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Komponente, erfährst du jetzt, dass er keine Negationsblase haben kann.
 - **Ungespeicherte Schaltungen wiederherstellen.** Schließt sich der Tab vor dem
   Speichern oder stürzt ab, bietet dir der Editor deine Arbeit danach wieder an.
+- Gibt es eine neue Version von Logigator, sagt dir der Editor Bescheid und bietet
+  dir an, neu zu laden und vorher deine Arbeit zu speichern.
 
 ### 🔄 Geändert
 

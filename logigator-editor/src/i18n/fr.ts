@@ -1064,7 +1064,22 @@ const fr: TranslationSchema = {
     unsupported:
       'Ce navigateur n’est pas pris en charge, certaines parties de l’éditeur peuvent donc ne pas fonctionner. Si vous rencontrez des problèmes, essayez de le mettre à jour.'
   },
+  reloadDialog: {
+    newVersion: {
+      header: 'Nouvelle version disponible',
+      message:
+        'Logigator a été mis à jour. Rechargez la page pour utiliser la nouvelle version.'
+    },
+    unsaved:
+      'Vous avez des modifications non enregistrées. Les enregistrer avant de recharger ?',
+    reload: 'Recharger',
+    save: 'Enregistrer et recharger',
+    discard: 'Recharger sans enregistrer',
+    later: 'Plus tard'
+  },
   editor: {
+    partLoadFailed:
+      'Impossible de charger une partie de l’éditeur. Vérifiez votre connexion ou rechargez la page.',
     rendererInitFailed:
       "Impossible de démarrer le moteur de rendu graphique. Votre navigateur ou votre GPU n'est peut-être pas pris en charge.",
     fontLoadFailed:
