@@ -22,6 +22,8 @@ reciente se muestra primero.
 
 - Los proyectos y componentes en la nube que contienen dos versiones del mismo
   componente se pueden volver a guardar y subir.
+- La simulación ahora también se inicia en ordenadores antiguos cuyo procesador
+  era demasiado viejo para ella.
 
 ## [2.3.1] - 2026-12-15
 

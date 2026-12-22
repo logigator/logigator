@@ -24,6 +24,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 - Cloud-Projekte und -Komponenten, in denen zwei Versionen derselben Komponente
   stecken, lassen sich wieder speichern und hochladen.
+- Die Simulation startet jetzt auch auf älteren Computern, deren Prozessor dafür
+  bisher zu alt war.
 
 ## [2.3.1] - 2026-12-15
 

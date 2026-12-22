@@ -2115,58 +2115,58 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@logigator/sim-darwin-arm64@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim-darwin-arm64@npm:0.7.0"
+"@logigator/sim-darwin-arm64@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim-darwin-arm64@npm:0.7.1"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@logigator/sim-darwin-x64@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim-darwin-x64@npm:0.7.0"
+"@logigator/sim-darwin-x64@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim-darwin-x64@npm:0.7.1"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@logigator/sim-linux-arm64-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim-linux-arm64-gnu@npm:0.7.0"
+"@logigator/sim-linux-arm64-gnu@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim-linux-arm64-gnu@npm:0.7.1"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@logigator/sim-linux-x64-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim-linux-x64-gnu@npm:0.7.0"
+"@logigator/sim-linux-x64-gnu@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim-linux-x64-gnu@npm:0.7.1"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@logigator/sim-linux-x64-musl@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim-linux-x64-musl@npm:0.7.0"
+"@logigator/sim-linux-x64-musl@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim-linux-x64-musl@npm:0.7.1"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@logigator/sim-win32-x64-msvc@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim-win32-x64-msvc@npm:0.7.0"
+"@logigator/sim-win32-x64-msvc@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim-win32-x64-msvc@npm:0.7.1"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@logigator/sim@npm:^0.7.0":
-  version: 0.7.0
-  resolution: "@logigator/sim@npm:0.7.0"
+"@logigator/sim@npm:^0.7.1":
+  version: 0.7.1
+  resolution: "@logigator/sim@npm:0.7.1"
   dependencies:
-    "@logigator/sim-darwin-arm64": "npm:0.7.0"
-    "@logigator/sim-darwin-x64": "npm:0.7.0"
-    "@logigator/sim-linux-arm64-gnu": "npm:0.7.0"
-    "@logigator/sim-linux-x64-gnu": "npm:0.7.0"
-    "@logigator/sim-linux-x64-musl": "npm:0.7.0"
-    "@logigator/sim-win32-x64-msvc": "npm:0.7.0"
+    "@logigator/sim-darwin-arm64": "npm:0.7.1"
+    "@logigator/sim-darwin-x64": "npm:0.7.1"
+    "@logigator/sim-linux-arm64-gnu": "npm:0.7.1"
+    "@logigator/sim-linux-x64-gnu": "npm:0.7.1"
+    "@logigator/sim-linux-x64-musl": "npm:0.7.1"
+    "@logigator/sim-win32-x64-msvc": "npm:0.7.1"
   dependenciesMeta:
     "@logigator/sim-darwin-arm64":
       optional: true
@@ -2182,7 +2182,7 @@ __metadata:
       optional: true
   bin:
     logigator-sim: bin/sim.js
-  checksum: 10c0/805257177b3df33141b7ce0fc298d201d14f12044a0c55bf78b40ad6b7addb665d0358ab315895016fd5161702d3c847233baf5a50a7a3610f90f2a94d3cb1a4
+  checksum: 10c0/3d7b25f9800efe18c7d27440b8fb826ca08c27f2e1c953f8c4eeb3d1b07fd5c52f3e271447f5274c141854ce1bde1756d5d5b5df7263561ba0821172c5726091
   languageName: node
   linkType: hard
 
@@ -7732,7 +7732,7 @@ __metadata:
     "@jsverse/transloco": "npm:^8.4.0"
     "@jsverse/transloco-persist-lang": "npm:^8.4.0"
     "@jsverse/utils": "npm:1.0.0-beta.5"
-    "@logigator/sim": "npm:^0.7.0"
+    "@logigator/sim": "npm:^0.7.1"
     "@milkdown/kit": "npm:^7.23.0"
     "@phosphor-icons/web": "npm:^2.1.2"
     "@tailwindcss/postcss": "npm:^4.3.3"

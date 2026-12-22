@@ -24,7 +24,7 @@
     "@jsverse/transloco": "^8.4.0",
     "@jsverse/transloco-persist-lang": "^8.4.0",
     "@jsverse/utils": "1.0.0-beta.5",
-    "@logigator/sim": "^0.7.0",
+    "@logigator/sim": "^0.7.1",
     "@milkdown/kit": "^7.23.0",
     "katex": "^0.18.11",
     "marked": "^18.1.2",

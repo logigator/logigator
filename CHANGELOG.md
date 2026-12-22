@@ -22,6 +22,8 @@ listed first.
 
 - Cloud projects and components that contain two versions of the same component can
   be saved and uploaded again.
+- The simulation now also starts on older computers whose processor used to be too
+  old for it.
 
 ## [2.3.1] - 2026-12-15
 

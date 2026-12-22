@@ -23,6 +23,8 @@ la plus récente est indiquée en premier.
 
 - Les projets et composants dans le cloud qui contiennent deux versions d'un même
   composant peuvent de nouveau être enregistrés et téléversés.
+- La simulation démarre maintenant aussi sur les ordinateurs anciens dont le
+  processeur était trop vieux pour elle.
 
 ## [2.3.1] - 2026-12-15
 
