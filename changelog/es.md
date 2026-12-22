@@ -38,6 +38,8 @@ reciente se muestra primero.
   lugar de dos.
 - El editor ya no pide un informe de error cuando el fallo lo causa una extensión
   del navegador.
+- La ventana del teclado ya no muestra un error cuando el navegador o una
+  extensión rellena texto.
 
 ## [2.3.1] - 2026-12-15
 

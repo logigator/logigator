@@ -40,6 +40,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Grund statt zwei.
 - Der Editor bittet nicht mehr um einen Fehlerbericht, wenn eine
   Browser-Erweiterung den Fehler verursacht.
+- Das Fenster der Tastatur zeigt keinen Fehler mehr, wenn der Browser oder eine
+  Erweiterung Text einfügt.
 
 ## [2.3.1] - 2026-12-15
 

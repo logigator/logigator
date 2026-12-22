@@ -36,6 +36,8 @@ listed first.
 - A failed cloud save shows one message with the reason instead of two.
 - The editor no longer asks for a bug report when a browser extension causes the
   error.
+- The Keyboard component's window no longer shows an error when the browser or an
+  extension fills in text.
 
 ## [2.3.1] - 2026-12-15
 

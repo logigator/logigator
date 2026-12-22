@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { ApplicationRef, signal } from '@angular/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApplicationRef, ErrorHandler, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { configureTestBed } from '../../../../testing/configure-test-bed';
@@ -112,5 +112,13 @@ describe('KeyboardInspectionComponent focus by layout', () => {
     field.click();
     expect(field.selectionStart).toBe(field.value.length);
     expect(field.value.length).toBeGreaterThan(0);
+  });
+
+  it('ignores a keydown that is no keyboard event, as autofill sends', () => {
+    open({ compact: false, touch: false });
+    const handleError = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError');
+    field.dispatchEvent(new Event('keydown', { bubbles: true }));
+    expect(handleError).not.toHaveBeenCalled();
+    expect(keyboard.heldKey()).toBeNull();
   });
 });

@@ -39,6 +39,8 @@ la plus récente est indiquée en premier.
   lieu de deux.
 - L'éditeur ne demande plus de rapport de bug quand l'erreur vient d'une extension
   du navigateur.
+- La fenêtre du clavier n'affiche plus d'erreur quand le navigateur ou une
+  extension remplit du texte.
 
 ## [2.3.1] - 2026-12-15
 
