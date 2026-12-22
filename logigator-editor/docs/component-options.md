@@ -85,7 +85,7 @@ option, eliding the back edge at runtime — no cycle, no `forwardRef`.
 | `SelectButtonComponentOption<T>`   | `lg-select-button` row of `{ value, label?, icon? }` toggles         |
 | `SelectDropdownComponentOption<T>` | `lg-select` — same data shape, for lists too long for inline buttons |
 | `TextInputComponentOption`         | inline `input[lgInputText]`; `maxLength` + `forbiddenChars` per use  |
-| `TextAreaComponentOption`          | button opening an `lg-dialog` textarea with draft/save/cancel        |
+| `TextAreaComponentOption`          | button opening `TextAreaDialogComponent` (draft/save/cancel)         |
 | `MemoryDataComponentOption`        | button opening `HexEditorComponent` in a dynamic dialog              |
 | `NameMapComponentOption`           | button opening the owner's names editor in a dynamic dialog          |
 

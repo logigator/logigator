@@ -32,6 +32,8 @@ la plus récente est indiquée en premier.
   recevoir une réponse.
 - Les paramètres du composant affichent deux lignes des longues descriptions et un
   bouton pour la suite. Ils couvrent ainsi moins le plan de travail sur tablette.
+- Sur téléphone, le texte d'une étiquette s'ouvre pour être modifié dès que vous la
+  placez.
 
 ### 🐛 Corrigé
 

@@ -10,7 +10,7 @@ Cuando la ventana mide 1024 px de ancho o menos, el editor cambia a una vista t�
 - Tocar el nombre del proyecto abre el menú del proyecto: Nuevo proyecto, Nuevo componente, Abrir, Subir a la nube o Compartir, Exportar a archivo, Generar imagen, Reparar cables, Ajustes del editor y las entradas del menú Ayuda.
 - Deshacer, Rehacer, Guardar e Iniciar simulación son botones arriba a la derecha.
 - Una píldora en la esquina superior derecha muestra la indicación de la herramienta activa y la posición en la cuadrícula.
-- La barra de abajo contiene las cinco herramientas y un botón + que abre el panel Componentes. Mientras editas un componente personalizado, se añade un botón Puertos.
+- La barra de abajo contiene las cinco herramientas y un botón + que abre el panel Componentes. Mientras editas un componente personalizado, se añade un botón Puertos. Al colocar una etiqueta con la herramienta Texto, su texto se abre enseguida para editarlo.
 - Los botones de zoom, el botón del insecto y el minimapa están en el borde derecho. El minimapa empieza plegado.
 
 Esta vista no tiene barra de estado, así que faltan el indicador «Guardado» / «Cambios sin guardar» y la etiqueta de almacenamiento junto al nombre del proyecto. Los atajos de teclado siguen funcionando con un teclado conectado, pero solo puedes cambiarlos en la vista ancha.

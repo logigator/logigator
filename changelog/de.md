@@ -33,6 +33,8 @@ aktuellste Veröffentlichung steht ganz oben.
   angeben.
 - Die Komponenteneinstellungen zeigen von langen Beschreibungen zwei Zeilen und
   einen Button für den Rest. So verdecken sie auf Tablets weniger Arbeitsfläche.
+- Auf dem Handy öffnet sich der Text einer Beschriftung zum Bearbeiten, sobald du
+  sie platzierst.
 
 ### 🐛 Behoben
 

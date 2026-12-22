@@ -65,6 +65,7 @@ import { ChangelogService } from './changelog/changelog.service';
 import { BrowserSupportService } from './browser-support/browser-support.service';
 import { TutorialRunnerService } from './onboarding/tutorial-runner.service';
 import { HintService } from './onboarding/hint.service';
+import { PlacedTextEditorComponent } from './ui/placed-text-editor/placed-text-editor.component';
 import { OnboardingNudgeComponent } from './onboarding/onboarding-nudge.component';
 import { OnboardTargetDirective } from './onboarding/onboard-target.directive';
 import { AutomationApiService } from './automation/automation-api.service';
@@ -103,6 +104,7 @@ import { TranslateDirective } from './translation/translate.directive';
     MobileProjectMenuComponent,
     UserSettingsPanelComponent,
     OnboardingNudgeComponent,
+    PlacedTextEditorComponent,
     OnboardTargetDirective,
     CdkScrollable
   ],

@@ -88,6 +88,7 @@ export class Project extends Container {
   // Inspectable components tapped during simulation.
   private readonly _inspectRequest$ = new Subject<Component>();
 
+  private readonly _componentPlaced$ = new Subject<Component>();
   private readonly _portTap$ = new Subject<PortTapOutcome>();
 
   private readonly _connectionPoints = new ConnectionPointManager(
@@ -358,6 +359,15 @@ export class Project extends Container {
 
   public emitInspectRequest(component: Component): void {
     this._inspectRequest$.next(component);
+  }
+
+  /** A component the user placed by hand; no paste, load or redo. */
+  public get componentPlaced$(): Observable<Component> {
+    return this._componentPlaced$.asObservable();
+  }
+
+  public emitComponentPlaced(component: Component): void {
+    this._componentPlaced$.next(component);
   }
 
   public get portTap$(): Observable<PortTapOutcome> {
@@ -686,6 +696,7 @@ export class Project extends Container {
     this._userInput$.complete();
     this._inspectRequest$.complete();
     this._portTap$.complete();
+    this._componentPlaced$.complete();
     this.actionManager.destroy();
     for (const sub of this._portsChangeSubs.values()) {
       sub.unsubscribe();

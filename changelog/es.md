@@ -31,6 +31,7 @@ reciente se muestra primero.
   qué salió mal, y puedes dejar un correo electrónico si quieres una respuesta.
 - Los ajustes del componente muestran dos líneas de las descripciones largas y un
   botón para ver el resto, y así tapan menos el tablero en las tabletas.
+- En el móvil, el texto de una etiqueta se abre para editarlo en cuanto la colocas.
 
 ### 🐛 Arreglado
 

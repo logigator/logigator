@@ -119,7 +119,8 @@ switches the menu on.
 `ToolHudComponent` (every tool plus Parts and, in a component editor, Ports),
 `SelectionActionBarComponent` (clipboard actions, staying up in a paste-only
 form while the clipboard holds something), `MobileStatusComponent`,
-`ZoomFabComponent`, and `MobileProjectMenuComponent` — the flat editor action
+`ZoomFabComponent`, `PlacedTextEditorComponent` (opens a label's text dialog
+right after it is placed), and `MobileProjectMenuComponent` — the flat editor action
 list, wrapped in `withSheetClose` so every command dismisses its sheet first and
 a dialog lands on an uncovered board.
 
