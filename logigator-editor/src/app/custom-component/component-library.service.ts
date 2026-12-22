@@ -226,6 +226,12 @@ export class ComponentLibraryService {
       def.id,
       details
     );
+    const editor = this.metadataStore.getHandleById(def.id);
+    if (editor) {
+      this.metadataStore.update(editor.project, {
+        storedAt: record.lastEdited
+      });
+    }
     return { version: record.version, lastEdited: record.lastEdited };
   }
 

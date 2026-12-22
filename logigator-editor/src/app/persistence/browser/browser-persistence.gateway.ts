@@ -54,6 +54,7 @@ export class BrowserPersistenceGateway {
       name,
       type: 'project',
       source: 'browser',
+      storedAt: record.lastEdited,
       visibility: 'private',
       attribution
     });
@@ -107,6 +108,7 @@ export class BrowserPersistenceGateway {
       name: record.name,
       type: 'comp',
       source: 'browser',
+      storedAt: record.lastEdited,
       visibility: 'private'
     });
 
@@ -133,6 +135,7 @@ export class BrowserPersistenceGateway {
         content
       });
 
+      this.metadataStore.update(project, { storedAt: record.lastEdited });
       if (metadata.id !== record.id) {
         this.metadataStore.updateId(project, record.id);
         this.location.go(`/local/${record.id}`);
@@ -177,6 +180,8 @@ export class BrowserPersistenceGateway {
         content
       });
 
+      this.metadataStore.update(project, { storedAt: record.lastEdited });
+
       // Adopting the bump also invalidates the placement snapshot cache; the
       // re-stamped save time re-sorts the palette.
       if (masterTypeId !== undefined) {
@@ -198,7 +203,7 @@ export class BrowserPersistenceGateway {
   async renameProject(id: string, name: string): Promise<void> {
     const record = await this.projectStore.get(id);
     if (!record) throw new Error(`No browser project with id ${id}`);
-    await this.projectStore.save({
+    const renamed = await this.projectStore.save({
       id,
       name,
       content: this._withRenamedContent(record.content, name)
@@ -208,7 +213,13 @@ export class BrowserPersistenceGateway {
       handle?.metadata.source === 'browser' &&
       handle.metadata.type === 'project'
     ) {
-      this.metadataStore.update(handle.project, { name });
+      this.metadataStore.update(handle.project, {
+        name,
+        // A tab behind the record stays behind it.
+        ...(handle.metadata.storedAt === record.lastEdited
+          ? { storedAt: renamed.lastEdited }
+          : {})
+      });
     }
   }
 

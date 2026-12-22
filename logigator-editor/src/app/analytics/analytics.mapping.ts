@@ -63,6 +63,7 @@ export const DialogId = {
   NameMapEditor: 'name-map-editor',
   NewComponent: 'new-component',
   OpenProject: 'open-project',
+  Recovery: 'recovery',
   RomDataEditor: 'rom-data-editor',
   SaveConflict: 'save-conflict',
   SaveProject: 'save-project',

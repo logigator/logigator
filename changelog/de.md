@@ -16,6 +16,8 @@ aktuellste Veröffentlichung steht ganz oben.
   Tipp, was sie bewirkt.
 - Tippst du mit dem Leitungswerkzeug auf einen Anschluss einer benutzerdefinierten
   Komponente, erfährst du jetzt, dass er keine Negationsblase haben kann.
+- **Ungespeicherte Schaltungen wiederherstellen.** Schließt sich der Tab vor dem
+  Speichern oder stürzt ab, bietet dir der Editor deine Arbeit danach wieder an.
 
 ### 🔄 Geändert
 

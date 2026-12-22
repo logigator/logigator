@@ -16,6 +16,8 @@ la plus récente est indiquée en premier.
   explique son effet.
 - Toucher un port d'un composant personnalisé avec l'outil fil vous indique
   maintenant que ces ports ne peuvent pas avoir de bulle d'inversion.
+- **Restaurez les circuits non enregistrés.** Si l'onglet se ferme ou plante avant
+  l'enregistrement, l'éditeur propose votre travail à la prochaine ouverture.
 
 ### 🔄 Modifié
 

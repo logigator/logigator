@@ -29,6 +29,8 @@ import { ComponentLibraryService } from './custom-component/component-library.se
 import { EditorSettingsService } from './settings/editor-settings.service';
 import { RendererService } from './rendering/renderer.service';
 import { UnsavedChangesGuard } from './persistence/unsaved-changes.guard';
+import { RecoveryService } from './persistence/recovery/recovery.service';
+import { RecoveryCoordinatorService } from './ui/recovery/recovery-coordinator.service';
 import {
   LgConfirmDialog,
   LgConfirmPopup,
@@ -118,6 +120,8 @@ export class AppComponent {
   private readonly componentLibrary = inject(ComponentLibraryService);
   protected readonly projectService = inject(ProjectService);
   private readonly unsavedChangesGuard = inject(UnsavedChangesGuard);
+  private readonly recoveryService = inject(RecoveryService);
+  private readonly recoveryCoordinator = inject(RecoveryCoordinatorService);
   // Injected for its side effects: follows the signed-in user from the first
   // cookie read on.
   private readonly sessionLifecycleService = inject(SessionLifecycleService);
@@ -224,7 +228,7 @@ export class AppComponent {
     // and snapshots embedded before a promotion resolve through the alias.
     // Cloud masters follow the signed-in user, so the session lifecycle owns
     // their preload and teardown.
-    void (async () => {
+    const libraryLoaded = (async () => {
       try {
         await this.componentLibrary.preloadComponentIdAliases();
         await this.componentLibrary.preloadBrowserMasters();
@@ -244,9 +248,14 @@ export class AppComponent {
       this.persistenceService.createAndSetEmptyProject();
     }
 
-    void this.routerService.processCurrentRoute();
+    const documentLoaded = this.routerService.processCurrentRoute();
 
     this.unsavedChangesGuard.attach();
+    this.recoveryService.attach();
+    // Restoring needs the library, and compares with the open document.
+    void Promise.allSettled([libraryLoaded, documentLoaded]).then(() =>
+      this.recoveryCoordinator.start()
+    );
 
     // The tutorial never auto-starts; its only entry is the first-run nudge.
     this.changelogService.maybeAutoOpen();

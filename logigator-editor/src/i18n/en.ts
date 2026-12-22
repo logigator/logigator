@@ -497,6 +497,9 @@ const en = {
           open: {
             label: 'Open'
           },
+          restoreUnsaved: {
+            label: 'Restore Unsaved Circuits'
+          },
           save: {
             label: 'Save'
           },
@@ -821,6 +824,31 @@ const en = {
       'Your cloud storage is full, so “{{name}}” stays in local storage. Delete projects or components you no longer need to make room.',
     draftStorageFull:
       'Your cloud storage is full, so “{{name}}” was not saved. Save it locally instead, or delete projects or components you no longer need.'
+  },
+  recoveryDialog: {
+    header: 'Restore unsaved circuit',
+    message: 'The editor was closed before these changes were saved.',
+    edited: 'Last changed {{relative}}',
+    restore: 'Restore',
+    restoreNamed: 'Restore “{{name}}”',
+    discard: 'Discard',
+    discardNamed: 'Discard “{{name}}”',
+    later: 'Decide later',
+    laterHint:
+      "If you decide later, you'll find them under File → Restore Unsaved Circuits. They stay in this browser for 30 days.",
+    discardHeader: 'Discard unsaved circuit?',
+    discardMessage:
+      'The unsaved changes to “{{name}}” will be deleted. This cannot be undone.',
+    discardFailed: 'Could not discard the unsaved circuit.',
+    restored: 'Unsaved circuit restored. Save it to keep the changes.',
+    restoredAsNewProject:
+      'The project was changed or deleted in the meantime, so your unsaved circuit was restored as a new project. Save it to keep it.',
+    restoredAsNewComponent:
+      'The component was changed or deleted in the meantime, so your unsaved circuit was restored as a new local component.',
+    restoreFailed: 'Could not restore the unsaved circuit.',
+    gone: 'This circuit was already restored or discarded in another tab.',
+    componentOpen:
+      'This component is already open with unsaved changes. Save or close it first.'
   },
   closeTab: {
     header: 'Unsaved changes',

@@ -16,6 +16,8 @@ reciente se muestra primero.
   qué hace.
 - Al tocar un puerto de un componente personalizado con la herramienta de cable, un
   consejo te dice que esos puertos no admiten burbujas de negación.
+- **Restaura circuitos sin guardar.** Si la pestaña se cierra o falla antes de
+  guardar, el editor te ofrece tu trabajo la próxima vez que lo abras.
 
 ### 🔄 Cambiado
 

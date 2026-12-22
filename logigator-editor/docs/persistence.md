@@ -394,6 +394,45 @@ id map written on component promotion.
 
 ---
 
+## Recovery copies (`persistence/recovery/`)
+
+Every document with unsaved changes (drafts, local and cloud documents, component
+editors) has a copy in IndexedDB, so a tab that crashes or is discarded by the
+system loses at most the last seconds. `RecoveryService` writes the copies,
+`RecoveryCoordinatorService` (`ui/recovery/`) offers and restores them.
+
+- **When.** About two seconds after an edit, at the latest after 15 while edits
+  keep coming, and at once when the page is hidden. The delay grows with the last
+  serialization's duration. A drag session postpones the write (its elements are
+  off the board), and an unchanged state is never written twice.
+- **What.** The native document as in any other store, plus the
+  `ProjectMetadata` and, for a component, its symbol and description. Written on
+  the way out it is bare JSON, since there is no time to compress.
+- **Until when.** Saving, closing or replacing the document in the editor, and
+  undoing to the saved state, delete the copy. Leaving the page through the
+  browser's prompt does not: that prompt doesn't say what was meant to happen to
+  the work. Copies of closed tabs are purged after 30 days.
+- **Which tab.** A copy names the tab that writes it. `TabPresenceService` holds a
+  Web Lock per tab with unsaved work (a `BroadcastChannel` question where there
+  are no Web Locks), so a copy is on offer only once its tab is gone. Every write,
+  take-over and deletion checks that name inside its own transaction; two tabs
+  cannot both restore one copy.
+- **Whose.** A cloud document's copy records the account and is listed for that
+  account only. Local work is visible to everyone using the browser, like local
+  projects.
+- **Onto what.** A cloud document comes back with the `version` it was based on, so
+  a save conflicts if it has moved on. A browser record has no such check, so
+  `ProjectMetadata.storedAt` remembers the `lastEdited` this tab knew: a record
+  changed or deleted since, or a cloud document deleted since, gets the circuit
+  back as a new draft or a new local component instead.
+- **Failures** are logged once per session and never shown.
+
+The copies have **a database of their own** (`logigator-editor-recovery`). In the
+projects' database a new object store would need a version bump, which an open tab
+with an older editor blocks and a rolled-back release could not open.
+
+---
+
 ## `PersistenceService`
 
 **File:** `persistence/persistence.service.ts`
@@ -499,7 +538,7 @@ tab) touches nothing but the library.
 **File:** `persistence/project-metadata.store.ts`
 
 Holds what a bare `Project` lacks: `{ id, name, type, source, version?,
-visibility, link?, attribution? }`. `id` is the identifier **within the
+storedAt?, visibility, link?, attribution? }`. `id` is the identifier **within the
 project's store**: the server uuid for `'server'`/`'share'`, the IndexedDB id
 for `'browser'`, or `''` for a browser project not yet written to storage.
 `version` is server-only — a browser record is the sole writer of its own blob
@@ -511,6 +550,8 @@ export → import → upload.
 - `register(project, metadata, trackDirty = true)` subscribes to
   `project.actionManager.actionChange$` to auto-mark dirty; shares register with
   `trackDirty: false`.
+- `changes$` — every registration, edit, save, metadata update and removal, fired
+  synchronously.
 - `dirtyVersion` — a monotonic counter bumped on every `markDirty`, even when
   already dirty.
 - `withDirtyGuard(project, fn)` — runs an async save step (which must include

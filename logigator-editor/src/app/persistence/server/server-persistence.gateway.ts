@@ -161,6 +161,23 @@ export class ServerPersistenceGateway {
   }
 
   /**
+   * Whether the server has definitely no such document. Any other failure,
+   * being offline above all, says nothing about it and answers `false`.
+   */
+  async isDeleted(kind: 'project' | 'comp', uuid: string): Promise<boolean> {
+    try {
+      await firstValueFrom<unknown>(
+        kind === 'project'
+          ? this.projectApi.open(uuid)
+          : this.componentApi.open(uuid)
+      );
+      return false;
+    } catch (err) {
+      return isApiError(err, 'not_found');
+    }
+  }
+
+  /**
    * An absent visibility is left absent: the API's own default for one is
    * `unlisted`, a link that resolves and is in no listing.
    */

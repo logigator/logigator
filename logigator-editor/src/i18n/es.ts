@@ -501,6 +501,9 @@ const es: TranslationSchema = {
           open: {
             label: 'Abrir'
           },
+          restoreUnsaved: {
+            label: 'Restaurar circuitos sin guardar'
+          },
           save: {
             label: 'Guardar'
           },
@@ -824,6 +827,32 @@ const es: TranslationSchema = {
       'Tu almacenamiento en la nube está lleno, así que «{{name}}» se queda en el almacenamiento local. Elimina proyectos o componentes que ya no necesites para hacer sitio.',
     draftStorageFull:
       'Tu almacenamiento en la nube está lleno, así que «{{name}}» no se guardó. Guárdalo en local o elimina proyectos o componentes que ya no necesites.'
+  },
+  recoveryDialog: {
+    header: 'Restaurar circuito sin guardar',
+    message: 'El editor se cerró antes de guardar estos cambios.',
+    edited: 'Último cambio: {{relative}}',
+    restore: 'Restaurar',
+    restoreNamed: 'Restaurar «{{name}}»',
+    discard: 'Descartar',
+    discardNamed: 'Descartar «{{name}}»',
+    later: 'Decidir más tarde',
+    laterHint:
+      'Si decides más tarde, los encontrarás en Archivo → Restaurar circuitos sin guardar. Se conservan en este navegador durante 30 días.',
+    discardHeader: '¿Descartar el circuito sin guardar?',
+    discardMessage:
+      'Los cambios sin guardar de «{{name}}» se eliminarán. Esta acción no se puede deshacer.',
+    discardFailed: 'No se pudo descartar el circuito sin guardar.',
+    restored:
+      'Circuito sin guardar restaurado. Guárdalo para conservar los cambios.',
+    restoredAsNewProject:
+      'El proyecto se modificó o eliminó entretanto, así que tu circuito sin guardar se restauró como proyecto nuevo. Guárdalo para conservarlo.',
+    restoredAsNewComponent:
+      'El componente se modificó o eliminó entretanto, así que tu circuito sin guardar se restauró como componente local nuevo.',
+    restoreFailed: 'No se pudo restaurar el circuito sin guardar.',
+    gone: 'Este circuito ya se restauró o descartó en otra pestaña.',
+    componentOpen:
+      'Este componente ya está abierto con cambios sin guardar. Guárdalo o ciérralo primero.'
   },
   closeTab: {
     header: 'Cambios sin guardar',

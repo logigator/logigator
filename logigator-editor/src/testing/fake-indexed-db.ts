@@ -123,14 +123,22 @@ export class FakeConnection {
 
 /**
  * An in-memory `indexedDB` with just what `IndexedDbStore` uses. Install it
- * with `vi.stubGlobal('indexedDB', new FakeIndexedDb())` before the module
- * under test opens its first connection.
+ * with `vi.stubGlobal('indexedDB', new FakeIndexedDb())` and `disconnect` it
+ * after each test: the connection is cached for the life of the module.
  */
 export class FakeIndexedDb {
   readonly connections: FakeConnection[] = [];
   /** Makes every `put` fail as a full disk does. */
   full = false;
   private readonly _databases = new Map<string, Map<string, Records>>();
+
+  /** Closes every connection as the browser does, with the event. */
+  disconnect(): void {
+    for (const connection of this.connections) {
+      connection.closed = true;
+      connection.onclose?.();
+    }
+  }
 
   open(name: string): FakeRequest {
     const request = new FakeRequest();

@@ -10,6 +10,7 @@ import { ShortcutService } from '../shortcuts/shortcut.service';
 import { ShortcutActionEnum } from '../shortcuts/shortcut-action.enum';
 import { SaveCoordinatorService } from './save-coordinator.service';
 import { DiscardChangesService } from './discard-changes.service';
+import { RecoveryCoordinatorService } from './recovery/recovery-coordinator.service';
 import { UploadCoordinatorService } from './upload/upload-coordinator.service';
 import { OpenProjectDialogComponent } from './dialogs/open-project-dialog/open-project-dialog.component';
 import { NewComponentDialogComponent } from './dialogs/new-component-dialog/new-component-dialog.component';
@@ -56,6 +57,7 @@ export class EditorMenuService {
   private readonly shortcutService = inject(ShortcutService);
   private readonly saveCoordinator = inject(SaveCoordinatorService);
   private readonly uploadCoordinator = inject(UploadCoordinatorService);
+  private readonly recovery = inject(RecoveryCoordinatorService);
   private readonly injector = inject(Injector);
   private readonly toastService = inject(ToastService);
   private readonly consentService = inject(ConsentService);
@@ -89,6 +91,7 @@ export class EditorMenuService {
             separator: true
           },
           this.openItem(),
+          ...this.restoreItems(),
           ...this.saveItems(),
           ...this.cloudItems(),
           ...this.exportFileItems(),
@@ -229,6 +232,7 @@ export class EditorMenuService {
       this.newProjectItem(),
       this.newComponentItem(),
       this.openItem(),
+      ...this.restoreItems(),
       {
         separator: true
       },
@@ -288,6 +292,20 @@ export class EditorMenuService {
       shortcut: this.shortcutService.binding(ShortcutActionEnum.OPEN)(),
       command: () => this.openProject()
     };
+  }
+
+  /** Present only while there are unsaved circuits to restore. */
+  private restoreItems(): MenuItem[] {
+    if (this.recovery.offers().length === 0) return [];
+    return [
+      {
+        label: this.translation.translate(
+          'titleBar.menuBar.file.items.restoreUnsaved.label'
+        ),
+        icon: 'ph ph-clock-counter-clockwise',
+        command: () => this.recovery.openDialog()
+      }
+    ];
   }
 
   /**

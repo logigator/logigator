@@ -14,6 +14,8 @@ listed first.
 - The first time you add a negation bubble to a port, a tip explains what it does.
 - Tapping a port of a custom component with the Wire tool now tells you that these
   ports can't have negation bubbles.
+- **Unsaved circuits can be restored.** If the tab closes or crashes before you
+  save, the editor offers your unsaved work the next time you open it.
 
 ### 🔄 Changed
 

@@ -3,7 +3,10 @@ import { Project } from '../project/project';
 import { ProjectService } from '../project/project.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
 import { WorkMode } from '../work-mode/work-mode.enum';
-import { ProjectMetadataStore } from '../persistence/project-metadata.store';
+import {
+  type ProjectMetadata,
+  ProjectMetadataStore
+} from '../persistence/project-metadata.store';
 import { PersistenceService } from '../persistence/persistence.service';
 import { buildProject, instantiateBody } from '../persistence/circuit-builder';
 import { ComponentLibraryService } from './component-library.service';
@@ -360,6 +363,22 @@ export class CustomComponentService {
     ) {
       this.workModeService.setMode(WorkMode.PAN);
     }
+  }
+
+  /**
+   * Opens a component restored from a recovery copy in a tab, with unsaved
+   * changes. An editor already open for that master is replaced.
+   */
+  public openRestoredEditor(
+    project: Project,
+    metadata: ProjectMetadata,
+    masterTypeId: number
+  ): void {
+    const open = this._findOpenEditor(metadata.id);
+    if (open) this._disposeEditor(open);
+    this.metadataStore.register(project, metadata);
+    this.metadataStore.markDirty(project);
+    this._openEditor(project, masterTypeId);
   }
 
   /** Adds the editor as a tab, focuses it, and attaches its definition binding. */

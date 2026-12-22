@@ -505,6 +505,9 @@ const fr: TranslationSchema = {
           open: {
             label: 'Ouvrir'
           },
+          restoreUnsaved: {
+            label: 'Restaurer les circuits non enregistrés'
+          },
           save: {
             label: 'Enregistrer'
           },
@@ -829,6 +832,33 @@ const fr: TranslationSchema = {
       'Votre stockage cloud est plein : « {{name}} » reste dans le stockage local. Supprimez des projets ou des composants dont vous n’avez plus besoin pour libérer de la place.',
     draftStorageFull:
       'Votre stockage cloud est plein : « {{name}} » n’a pas été enregistré. Enregistrez-le plutôt en local, ou supprimez des projets ou des composants dont vous n’avez plus besoin.'
+  },
+  recoveryDialog: {
+    header: 'Restaurer un circuit non enregistré',
+    message:
+      "L'éditeur a été fermé avant l'enregistrement de ces modifications.",
+    edited: 'Dernière modification : {{relative}}',
+    restore: 'Restaurer',
+    restoreNamed: 'Restaurer « {{name}} »',
+    discard: 'Abandonner',
+    discardNamed: 'Abandonner « {{name}} »',
+    later: 'Décider plus tard',
+    laterHint:
+      'Si vous décidez plus tard, vous les trouverez sous Fichier → Restaurer les circuits non enregistrés. Ils restent 30 jours dans ce navigateur.',
+    discardHeader: 'Abandonner le circuit non enregistré ?',
+    discardMessage:
+      'Les modifications non enregistrées de « {{name}} » seront supprimées. Cette action est irréversible.',
+    discardFailed: "Impossible d'abandonner le circuit non enregistré.",
+    restored:
+      'Circuit non enregistré restauré. Enregistrez-le pour conserver les modifications.',
+    restoredAsNewProject:
+      'Le projet a été modifié ou supprimé entre-temps, votre circuit non enregistré a donc été restauré comme nouveau projet. Enregistrez-le pour le conserver.',
+    restoredAsNewComponent:
+      'Le composant a été modifié ou supprimé entre-temps, votre circuit non enregistré a donc été restauré comme nouveau composant local.',
+    restoreFailed: 'Impossible de restaurer le circuit non enregistré.',
+    gone: 'Ce circuit a déjà été restauré ou abandonné dans un autre onglet.',
+    componentOpen:
+      "Ce composant est déjà ouvert avec des modifications non enregistrées. Enregistrez-le ou fermez-le d'abord."
   },
   closeTab: {
     header: 'Modifications non enregistrées',

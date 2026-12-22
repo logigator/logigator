@@ -1,8 +1,6 @@
 import { getStaticDI } from '../utils/get-di';
 import { LoggingService } from '../logging/logging.service';
 
-const DB_NAME = 'logigator-editor';
-const DB_VERSION = 3;
 const LAST_EDITED_INDEX = 'lastEdited';
 
 /** Guarded so a diagnostic can never mask the real IndexedDB rejection. */
@@ -24,87 +22,109 @@ export const COMPONENTS_STORE = 'components';
  */
 export const COMPONENT_ID_MAP_STORE = 'componentIdMap';
 
-let dbPromise: Promise<IDBDatabase> | undefined;
+/** Object store holding recovery copies (`RecoveryCopy`). */
+export const RECOVERY_STORE = 'recoveryCopies';
 
 /**
- * Opens the shared editor database, creating every object store on demand. The
- * promise is cached module-wide, so all {@link IndexedDbStore} instances share
- * one connection and one `onupgradeneeded` pass. The version is bumped only to
- * create stores; it migrates no records.
+ * One IndexedDB database and its cached connection, which all its
+ * {@link IndexedDbStore}s share. Every object store is created on demand; the
+ * version is bumped only to create stores and migrates no records.
  */
-function openDatabase(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise;
+class EditorDatabase {
+  private _connection: Promise<IDBDatabase> | undefined;
 
-  const opening = new Promise<IDBDatabase>((resolve, reject) => {
-    // Drops the cached promise so the next call opens a new connection.
-    const forget = () => {
-      if (dbPromise === opening) dbPromise = undefined;
-    };
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      for (const name of [
-        PROJECTS_STORE,
-        COMPONENTS_STORE,
-        COMPONENT_ID_MAP_STORE
-      ]) {
-        if (!db.objectStoreNames.contains(name)) {
-          const store = db.createObjectStore(name, { keyPath: 'id' });
-          store.createIndex(LAST_EDITED_INDEX, 'lastEdited');
-          tryLogging()?.debug(
-            `Creating IndexedDB store '${name}' (db v${DB_VERSION})`,
-            'IndexedDbStore'
-          );
-        }
-      }
-    };
-    request.onsuccess = () => {
-      const db = request.result;
-      db.onclose = forget;
-      // Another tab wants to upgrade or delete the database, which waits for
-      // every open connection.
-      db.onversionchange = () => {
-        forget();
+  constructor(
+    private readonly name: string,
+    private readonly version: number,
+    private readonly stores: readonly string[]
+  ) {}
+
+  /**
+   * Runs `op` on the shared connection, once more on a new one if the browser
+   * closed the first: Safari does so without always firing `close`. Every `op`
+   * has to be safe to repeat.
+   */
+  async run<R>(op: (db: IDBDatabase) => Promise<R>): Promise<R> {
+    const opening = this._open();
+    const db = await opening;
+    try {
+      return await op(db);
+    } catch (err) {
+      const closed = this._connection !== opening;
+      if (!closed && !isConnectionError(err)) throw err;
+      if (!closed) {
+        this._connection = undefined;
         db.close();
-      };
-      resolve(db);
-    };
-    request.onerror = () => {
+      }
       tryLogging()?.debug(
-        `Failed to open IndexedDB '${DB_NAME}': ${request.error?.message}`,
+        `Reopening IndexedDB '${this.name}'`,
         'IndexedDbStore'
       );
-      forget();
-      reject(request.error);
-    };
-  });
-  dbPromise = opening;
-  return opening;
-}
-
-/**
- * Runs `op` on the shared connection, once more on a new one if the browser
- * closed the first: Safari does so without always firing `close`. Every `op`
- * has to be safe to repeat.
- */
-async function withDatabase<R>(
-  op: (db: IDBDatabase) => Promise<R>
-): Promise<R> {
-  const opening = openDatabase();
-  const db = await opening;
-  try {
-    return await op(db);
-  } catch (err) {
-    const closed = dbPromise !== opening;
-    if (!closed && !isConnectionError(err)) throw err;
-    if (!closed) {
-      dbPromise = undefined;
-      db.close();
+      return op(await this._open());
     }
-    tryLogging()?.debug('Reopening IndexedDB', 'IndexedDbStore');
-    return op(await openDatabase());
+  }
+
+  private _open(): Promise<IDBDatabase> {
+    if (this._connection) return this._connection;
+
+    const opening = new Promise<IDBDatabase>((resolve, reject) => {
+      // Drops the cached promise so the next call opens a new connection.
+      const forget = () => {
+        if (this._connection === opening) this._connection = undefined;
+      };
+      const request = indexedDB.open(this.name, this.version);
+      request.onupgradeneeded = () => this._createStores(request.result);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onclose = forget;
+        // Another tab wants to upgrade or delete the database, which waits for
+        // every open connection.
+        db.onversionchange = () => {
+          forget();
+          db.close();
+        };
+        resolve(db);
+      };
+      request.onerror = () => {
+        tryLogging()?.debug(
+          `Failed to open IndexedDB '${this.name}': ${request.error?.message}`,
+          'IndexedDbStore'
+        );
+        forget();
+        reject(request.error);
+      };
+    });
+    this._connection = opening;
+    return opening;
+  }
+
+  private _createStores(db: IDBDatabase): void {
+    for (const name of this.stores) {
+      if (db.objectStoreNames.contains(name)) continue;
+      const store = db.createObjectStore(name, { keyPath: 'id' });
+      store.createIndex(LAST_EDITED_INDEX, 'lastEdited');
+      tryLogging()?.debug(
+        `Creating IndexedDB store '${name}' (db v${this.version})`,
+        'IndexedDbStore'
+      );
+    }
   }
 }
+
+const EDITOR_DB = new EditorDatabase('logigator-editor', 3, [
+  PROJECTS_STORE,
+  COMPONENTS_STORE,
+  COMPONENT_ID_MAP_STORE
+]);
+
+/**
+ * A database of its own, so that neither a tab still running an older editor
+ * nor a rolled-back release meets a newer version of the one holding the
+ * user's projects: the first would block the upgrade, the second fail to open.
+ */
+const RECOVERY_DB = new EditorDatabase('logigator-editor-recovery', 1, [
+  RECOVERY_STORE
+]);
 
 /** `UnknownError` is what Safari raises when its database process went away. */
 function isConnectionError(err: unknown): boolean {
@@ -118,7 +138,11 @@ function isConnectionError(err: unknown): boolean {
  * timestamps and the record shape belong to the typed stores that compose it.
  */
 export class IndexedDbStore<T extends { id: string; lastEdited: number }> {
-  constructor(private readonly storeName: string) {}
+  private readonly _db: EditorDatabase;
+
+  constructor(private readonly storeName: string) {
+    this._db = storeName === RECOVERY_STORE ? RECOVERY_DB : EDITOR_DB;
+  }
 
   async get(id: string): Promise<T | undefined> {
     const result = await this._run<T | undefined>('readonly', (store) =>
@@ -135,6 +159,30 @@ export class IndexedDbStore<T extends { id: string; lastEdited: number }> {
     await this._run('readwrite', (store) => store.delete(id));
   }
 
+  /**
+   * Changes one record in a single transaction, so no other tab can get in
+   * between. `change` gets the stored record and answers its replacement,
+   * `null` to delete it or `undefined` to leave it. Resolves whether it changed
+   * anything.
+   */
+  async update(
+    id: string,
+    change: (current: T | undefined) => T | null | undefined
+  ): Promise<boolean> {
+    let changed = false;
+    await this._run('readwrite', (store) => {
+      const request = store.get(id) as IDBRequest<T | undefined>;
+      request.onsuccess = () => {
+        const next = change(request.result);
+        changed = next !== undefined;
+        if (next === null) store.delete(id);
+        else if (next !== undefined) store.put(next);
+      };
+      return request;
+    });
+    return changed;
+  }
+
   /** Every stored record, newest `lastEdited` first. */
   async listByLastEdited(): Promise<T[]> {
     const all = await this._run<T[]>('readonly', (store) =>
@@ -147,7 +195,7 @@ export class IndexedDbStore<T extends { id: string; lastEdited: number }> {
     mode: IDBTransactionMode,
     op: (store: IDBObjectStore) => IDBRequest
   ): Promise<R> {
-    return withDatabase((db) => this._transact<R>(db, mode, op));
+    return this._db.run((db) => this._transact<R>(db, mode, op));
   }
 
   private _transact<R>(

@@ -507,6 +507,9 @@ const de: TranslationSchema = {
           open: {
             label: 'Öffnen'
           },
+          restoreUnsaved: {
+            label: 'Ungespeicherte Schaltungen wiederherstellen'
+          },
           save: {
             label: 'Speichern'
           },
@@ -831,6 +834,35 @@ const de: TranslationSchema = {
       'Dein Cloud-Speicher ist voll, deshalb bleibt „{{name}}“ im lokalen Speicher. Lösche Projekte oder Komponenten, die du nicht mehr brauchst, um Platz zu schaffen.',
     draftStorageFull:
       'Dein Cloud-Speicher ist voll, deshalb wurde „{{name}}“ nicht gespeichert. Speichere es stattdessen lokal oder lösche Projekte oder Komponenten, die du nicht mehr brauchst.'
+  },
+  recoveryDialog: {
+    header: 'Ungespeicherte Schaltung wiederherstellen',
+    message:
+      'Der Editor wurde geschlossen, bevor diese Änderungen gespeichert waren.',
+    edited: 'Zuletzt geändert {{relative}}',
+    restore: 'Wiederherstellen',
+    restoreNamed: '„{{name}}“ wiederherstellen',
+    discard: 'Verwerfen',
+    discardNamed: '„{{name}}“ verwerfen',
+    later: 'Später entscheiden',
+    laterHint:
+      'Wenn du später entscheidest, findest du sie unter Datei → Ungespeicherte Schaltungen wiederherstellen. Sie bleiben 30 Tage in diesem Browser.',
+    discardHeader: 'Ungespeicherte Schaltung verwerfen?',
+    discardMessage:
+      'Die ungespeicherten Änderungen an „{{name}}“ werden gelöscht. Das lässt sich nicht rückgängig machen.',
+    discardFailed:
+      'Die ungespeicherte Schaltung konnte nicht verworfen werden.',
+    restored:
+      'Ungespeicherte Schaltung wiederhergestellt. Speichere sie, um die Änderungen zu behalten.',
+    restoredAsNewProject:
+      'Das Projekt wurde inzwischen geändert oder gelöscht, daher wurde deine ungespeicherte Schaltung als neues Projekt wiederhergestellt. Speichere es, um es zu behalten.',
+    restoredAsNewComponent:
+      'Die Komponente wurde inzwischen geändert oder gelöscht, daher wurde deine ungespeicherte Schaltung als neue lokale Komponente wiederhergestellt.',
+    restoreFailed:
+      'Die ungespeicherte Schaltung konnte nicht wiederhergestellt werden.',
+    gone: 'Diese Schaltung wurde bereits in einem anderen Tab wiederhergestellt oder verworfen.',
+    componentOpen:
+      'Diese Komponente ist bereits mit ungespeicherten Änderungen geöffnet. Speichere oder schließe sie zuerst.'
   },
   closeTab: {
     header: 'Ungespeicherte Änderungen',

@@ -1,0 +1,54 @@
+<div *appTranslate="let t" class="flex flex-col gap-4">
+  <p>{{ t('recoveryDialog.message') }}</p>
+
+  <lg-list>
+    @for (copy of data.offers(); track copy.id) {
+      <lg-list-item
+        [leadingIcon]="
+          copy.metadata.type === 'comp' ? 'ph ph-circuitry' : 'ph ph-file'
+        "
+      >
+        {{ copy.metadata.name }}
+        <ng-template #subtitle>
+          {{
+            t('recoveryDialog.edited', {
+              relative: copy.lastEdited | relativeTime
+            })
+          }}
+        </ng-template>
+        <ng-template #trailing>
+          <div class="flex gap-2">
+            <button
+              lgButton
+              severity="danger"
+              [outlined]="true"
+              [attr.aria-label]="
+                t('recoveryDialog.discardNamed', { name: copy.metadata.name })
+              "
+              (onClick)="data.discard(copy)"
+            >
+              {{ t('recoveryDialog.discard') }}
+            </button>
+            <button
+              lgButton
+              [attr.aria-label]="
+                t('recoveryDialog.restoreNamed', { name: copy.metadata.name })
+              "
+              (onClick)="data.restore(copy)"
+            >
+              {{ t('recoveryDialog.restore') }}
+            </button>
+          </div>
+        </ng-template>
+      </lg-list-item>
+    }
+  </lg-list>
+
+  <p class="text-sm text-muted">{{ t('recoveryDialog.laterHint') }}</p>
+
+  <div class="flex justify-end">
+    <button lgButton severity="secondary" [outlined]="true" (onClick)="close()">
+      {{ t('recoveryDialog.later') }}
+    </button>
+  </div>
+</div>

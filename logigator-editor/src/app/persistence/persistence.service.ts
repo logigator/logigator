@@ -418,7 +418,10 @@ export class PersistenceService {
       name,
       content: this.circuitFile.toJson(project, name, attribution)
     });
-    this.metadataStore.updateId(project, record.id);
+    this.metadataStore.update(project, {
+      id: record.id,
+      storedAt: record.lastEdited
+    });
 
     this._replaceMainProject(project);
     this.location.go(`/local/${record.id}`);
@@ -648,6 +651,32 @@ export class PersistenceService {
       failureMessageKey: 'persistence.loadFailed',
       failureDetail: `Failed to load browser project ${id}`
     });
+  }
+
+  /**
+   * Puts a project restored from a recovery copy into the main slot, with
+   * unsaved changes. A component editor brings its master's type id.
+   */
+  openRestoredAsMain(
+    project: Project,
+    metadata: ProjectMetadata,
+    masterTypeId?: number
+  ): void {
+    // A document still loading would replace this one when it arrives.
+    this._mainLoadToken++;
+    this.metadataStore.register(project, metadata);
+    this.metadataStore.markDirty(project);
+    this._replaceMainProject(project);
+    if (masterTypeId !== undefined) this.bindings.bind(project, masterTypeId);
+    const path = !metadata.id
+      ? '/'
+      : metadata.type === 'comp'
+        ? `/component/${metadata.id}`
+        : metadata.source === 'server'
+          ? `/project/${metadata.id}`
+          : `/local/${metadata.id}`;
+    if (!this.location.isCurrentPathEqualTo(path)) this.location.go(path);
+    this.wireRepair.offerRepairOnLoad(project);
   }
 
   // -- Private helpers -----------------------------------------------------
