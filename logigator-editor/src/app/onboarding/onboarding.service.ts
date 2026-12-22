@@ -49,8 +49,8 @@ export class OnboardingService {
   );
   /**
    * Whether the first-run "take the tutorial" nudge has been dismissed. It
-   * never returns by itself once dismissed or once the tutorial starts; the
-   * menu keeps offering the tutorial.
+   * never returns once dismissed or once the tutorial starts; the menu keeps
+   * offering the tutorial.
    */
   public readonly nudgeDismissed = this._nudgeDismissed.asReadonly();
 
@@ -80,8 +80,8 @@ export class OnboardingService {
   }
 
   /**
-   * Re-enables tips and forgets every seen hint, completed tutorial and the
-   * nudge dismissal, so the whole surface can be met again.
+   * Re-enables tips and forgets every seen hint, and every completed tutorial,
+   * since that suppresses hints too. The nudge stays gone.
    */
   public showTipsAgain(): void {
     this.logging.debug('show tips again (reset)', 'OnboardingService');
@@ -89,8 +89,8 @@ export class OnboardingService {
     this.saveSet(SEEN_HINTS_KEY, this._seenHints);
     this._completedTutorials.clear();
     this.saveSet(COMPLETED_TUTORIALS_KEY, this._completedTutorials);
-    this._nudgeDismissed.set(false);
-    this.saveBool(NUDGE_DISMISSED_KEY, false);
+    // Someone who turned the tips off with the nudge still up is done with it.
+    if (!this.tipsEnabled()) this.dismissNudge();
     this.settings.onboardingTips.set(true);
   }
 

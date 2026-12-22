@@ -26,7 +26,7 @@ Lors de votre première visite, une carte au-dessus du plan de travail propose u
 La première fois que vous utilisez certains outils, comme l'outil fil ou la découpe au bord de la sélection, un court conseil les explique. Un autre conseil explique le fil orange la première fois qu'un [conflit](docs:simulation#conflicting-signals) apparaît pendant la simulation. Chaque conseil n'apparaît qu'une fois.
 
 - « Désactiver tous les conseils », dans n'importe quel conseil, les coupe tous. Désactiver le paramètre « Afficher les conseils d'intégration » fait de même.
-- Aide → Afficher à nouveau les conseils les réactive, réaffiche ceux déjà vus et fait revenir la carte du tutoriel.
+- Aide → Afficher à nouveau les conseils les réactive et réaffiche ceux déjà vus.
 
 ## Le menu Aide {#help-menu}
 

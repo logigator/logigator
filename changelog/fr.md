@@ -10,8 +10,9 @@ la plus récente est indiquée en premier.
 - Si un projet ou un composant cloud a été modifié dans un autre onglet ou sur un
   autre appareil, l'enregistrement vous propose maintenant de garder votre version
   comme copie, de recharger ou d'écraser.
-- Aide → Démarrer le tutoriel lance le tutoriel quand vous le souhaitez. Sur
-  téléphone, il se trouve dans le menu du projet.
+- Aide → Démarrer le tutoriel lance le tutoriel quand vous le souhaitez, sur téléphone
+  depuis le menu du projet. « Afficher à nouveau les conseils » ne fait plus revenir
+  que les conseils.
 - La première fois que vous ajoutez une bulle d'inversion à un port, un conseil
   explique son effet.
 - Toucher un port d'un composant personnalisé avec l'outil fil vous indique

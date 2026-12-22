@@ -26,7 +26,7 @@ On your first visit, a card over the board offers a tutorial that builds an AND 
 The first time you use certain tools, such as the Wire tool or scissor select, a short tip explains them. Another tip explains the orange wire the first time a [conflict](docs:simulation#conflicting-signals) appears during simulation. Each tip appears once.
 
 - Turn off all tips, in any tip, stops them all. So does switching off the Show onboarding tips setting.
-- Help → Show Tips Again turns them back on, shows the ones you have already seen again, and brings back the tutorial card.
+- Help → Show Tips Again turns them back on and shows the ones you have already seen again.
 
 ## Help menu {#help-menu}
 

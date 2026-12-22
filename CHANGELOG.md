@@ -9,8 +9,8 @@ listed first.
 
 - If a cloud project or component was changed in another tab or on another device,
   saving now lets you keep your version as a copy, reload or overwrite.
-- Help → Start Tutorial starts the tutorial whenever you like. On phones it's in the
-  project menu.
+- Help → Start Tutorial starts the tutorial whenever you like, on phones from the
+  project menu. Show Tips Again now only brings back the tips.
 - The first time you add a negation bubble to a port, a tip explains what it does.
 - Tapping a port of a custom component with the Wire tool now tells you that these
   ports can't have negation bubbles.

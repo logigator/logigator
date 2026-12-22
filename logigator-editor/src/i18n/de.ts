@@ -1363,9 +1363,9 @@ const de: TranslationSchema = {
           complete: {
             title: 'Deine Schaltung funktioniert',
             textDesktop:
-              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tipps erneut anzeigen“ im Menü <strong>Hilfe</strong>. Dort findest du auch die Dokumentation.',
+              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tutorial starten“ im Menü <strong>Hilfe</strong>. Dort findest du auch die Dokumentation.',
             textCompact:
-              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tipps erneut anzeigen“ im <strong>Menü</strong>. Dort findest du auch die Dokumentation.'
+              'Die LED leuchtet nur, solange beide Schalter an sind: Ein UND-Gatter gibt nur HIGH aus, wenn alle Eingänge HIGH sind.<br><br>Um dieses Tutorial noch einmal zu machen, wähle „Tutorial starten“ im <strong>Menü</strong>. Dort findest du auch die Dokumentation.'
           }
         }
       }

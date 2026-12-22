@@ -10,8 +10,8 @@ aktuellste Veröffentlichung steht ganz oben.
 - Wurde ein Cloud-Projekt oder eine Cloud-Komponente in einem anderen Tab oder auf
   einem anderen Gerät geändert, kannst du beim Speichern jetzt deine Version als
   Kopie behalten, neu laden oder überschreiben.
-- Hilfe → Tutorial starten startet das Tutorial, wann immer du möchtest. Auf dem
-  Handy findest du es im Projektmenü.
+- Hilfe → Tutorial starten startet das Tutorial, wann immer du möchtest, auf dem
+  Handy im Projektmenü. „Tipps erneut anzeigen“ holt jetzt nur noch die Tipps zurück.
 - Wenn du zum ersten Mal eine Negationsblase an einen Anschluss setzt, erklärt ein
   Tipp, was sie bewirkt.
 - Tippst du mit dem Leitungswerkzeug auf einen Anschluss einer benutzerdefinierten

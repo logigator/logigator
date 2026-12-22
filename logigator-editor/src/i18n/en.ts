@@ -1333,9 +1333,9 @@ const en = {
           complete: {
             title: 'Your circuit works',
             textDesktop:
-              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Show Tips Again” in the <strong>Help</strong> menu. The documentation is in the same menu.',
+              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Start Tutorial” in the <strong>Help</strong> menu. The documentation is in the same menu.',
             textCompact:
-              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Show Tips Again” in the <strong>menu</strong>. The documentation is in the same menu.'
+              'The LED is on only while both switches are on: an AND gate outputs HIGH only when every input is HIGH.<br><br>To take this tutorial again, choose “Start Tutorial” in the <strong>menu</strong>. The documentation is in the same menu.'
           }
         }
       }

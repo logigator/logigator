@@ -26,7 +26,7 @@ En tu primera visita, una tarjeta sobre el tablero ofrece un tutorial en el que 
 La primera vez que usas ciertas herramientas, como la herramienta de cable o el corte en el borde de la selección, un breve consejo las explica. Otro consejo explica el cable naranja la primera vez que aparece un [conflicto](docs:simulation#conflicting-signals) durante la simulación. Cada consejo aparece una sola vez.
 
 - «Desactivar todos los consejos», en cualquier consejo, los apaga todos. Lo mismo hace desactivar el ajuste «Mostrar consejos de introducción».
-- Ayuda → Mostrar los consejos de nuevo los vuelve a activar, muestra otra vez los que ya viste y recupera la tarjeta del tutorial.
+- Ayuda → Mostrar los consejos de nuevo los vuelve a activar y muestra otra vez los que ya viste.
 
 ## El menú Ayuda {#help-menu}
 

@@ -1356,9 +1356,9 @@ const fr: TranslationSchema = {
           complete: {
             title: 'Votre circuit fonctionne',
             textDesktop:
-              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Afficher à nouveau les conseils » dans le menu <strong>Aide</strong>. La documentation se trouve dans le même menu.',
+              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Démarrer le tutoriel » dans le menu <strong>Aide</strong>. La documentation se trouve dans le même menu.',
             textCompact:
-              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Afficher à nouveau les conseils » dans le <strong>menu</strong>. La documentation se trouve dans le même menu.'
+              'La LED n’est allumée que lorsque les deux interrupteurs le sont : une porte ET ne donne HIGH que si toutes ses entrées sont à HIGH.<br><br>Pour refaire ce tutoriel, choisissez « Démarrer le tutoriel » dans le <strong>menu</strong>. La documentation se trouve dans le même menu.'
           }
         }
       }

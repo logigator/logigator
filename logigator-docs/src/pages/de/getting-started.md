@@ -26,7 +26,7 @@ Beim ersten Besuch bietet eine Karte über der Arbeitsfläche ein Tutorial an, i
 Wenn du bestimmte Werkzeuge zum ersten Mal benutzt, etwa das Leitungswerkzeug oder das Schneiden an der Auswahlkante, erklärt ein kurzer Tipp sie. Ein weiterer Tipp erklärt die orangefarbene Leitung, wenn in der Simulation zum ersten Mal ein [Konflikt](docs:simulation#conflicting-signals) auftritt. Jeder Tipp erscheint einmal.
 
 - „Alle Tipps deaktivieren“ in einem Tipp schaltet sie alle ab. Ebenso das Abschalten der Einstellung „Einführungstipps anzeigen“.
-- Hilfe → Tipps erneut anzeigen schaltet sie wieder ein, zeigt auch die schon gesehenen noch einmal und bringt die Tutorial-Karte zurück.
+- Hilfe → Tipps erneut anzeigen schaltet sie wieder ein und zeigt auch die schon gesehenen noch einmal.
 
 ## Das Hilfe-Menü {#help-menu}
 

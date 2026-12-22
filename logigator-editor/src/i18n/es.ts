@@ -1346,9 +1346,9 @@ const es: TranslationSchema = {
           complete: {
             title: 'Tu circuito funciona',
             textDesktop:
-              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Mostrar los consejos de nuevo» en el menú <strong>Ayuda</strong>. La documentación está en el mismo menú.',
+              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Empezar el tutorial» en el menú <strong>Ayuda</strong>. La documentación está en el mismo menú.',
             textCompact:
-              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Mostrar los consejos de nuevo» en el <strong>menú</strong>. La documentación está en el mismo menú.'
+              'El LED solo se enciende mientras ambos interruptores están encendidos: una puerta Y da ALTO solo cuando todas sus entradas están en ALTO.<br><br>Para volver a hacer este tutorial, elige «Empezar el tutorial» en el <strong>menú</strong>. La documentación está en el mismo menú.'
           }
         }
       }
