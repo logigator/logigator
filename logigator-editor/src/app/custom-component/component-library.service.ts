@@ -247,12 +247,14 @@ export class ComponentLibraryService {
         this.server.updateComponentDetails(def.id, details)
       );
     }
+    const before = await this.browserComponentStore.get(def.id);
     const record = await this.browserComponentStore.updateDetails(
       def.id,
       details
     );
     const editor = this.metadataStore.getHandleById(def.id);
-    if (editor) {
+    // An editor behind the record stays behind it.
+    if (editor && editor.metadata.storedAt === before?.lastEdited) {
       this.metadataStore.update(editor.project, {
         storedAt: record.lastEdited
       });

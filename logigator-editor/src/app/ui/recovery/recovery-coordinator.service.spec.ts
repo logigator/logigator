@@ -10,6 +10,7 @@ import { AddComponentsAction } from '../../actions/actions/add-components.action
 import { ComponentProviderService } from '../../components/component-provider.service';
 import { CustomComponent } from '../../components/custom/custom-component';
 import { CustomComponentRegistry } from '../../components/custom/custom-component-registry.service';
+import { ComponentLibraryService } from '../../custom-component/component-library.service';
 import { BrowserComponentStore } from '../../persistence/browser/browser-component.store';
 import { BrowserProjectStore } from '../../persistence/browser/browser-project.store';
 import { ComponentIdMapStore } from '../../persistence/browser/component-id-map.store';
@@ -261,6 +262,50 @@ describe('RecoveryCoordinatorService', () => {
 
     await persistence.saveProject(editor);
     expect(components.records.get(record.id)!.version).toBe(3);
+  });
+
+  it('keeps the newer circuit of a component whose details an outdated tab edited', async () => {
+    const content = {
+      version: 1,
+      name: 'Adder',
+      symbol: 'A',
+      description: '',
+      numInputs: 0,
+      numOutputs: 0,
+      labels: []
+    };
+    const { id, lastEdited } = await components.save({
+      ...content,
+      content: 'old'
+    });
+    const masterTypeId = registry.createMaster(
+      { id, name: 'Adder', symbol: 'A' },
+      'browser'
+    );
+    const outdated = new Project();
+    metadataStore.register(outdated, {
+      id,
+      name: 'Adder',
+      type: 'comp',
+      source: 'browser',
+      visibility: 'private',
+      storedAt: lastEdited
+    });
+    await components.save({ ...content, id, version: 2, content: 'newer' });
+    await TestBed.inject(ComponentLibraryService).updatePersistentMasterDetails(
+      registry.getDefinition(masterTypeId)!,
+      { name: 'Adder', symbol: 'A', description: 'Edited' }
+    );
+    const { storedAt } = metadataStore.getMetadata(outdated)!;
+    metadataStore.remove(outdated);
+
+    await coordinator.restore(
+      await leaveBehind({ id, name: 'Adder', type: 'comp', storedAt })
+    );
+    await settle();
+
+    expect(components.records.get(id)!.content).toBe('newer');
+    expect(components.records.size).toBe(2);
   });
 
   it('restores a component deleted since as a new library entry', async () => {
