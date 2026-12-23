@@ -9,6 +9,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 - Dateien mit der Endung .lgix lassen sich auf iPads und iPhones jetzt auswählen,
   wenn du ein Projekt aus einer Datei öffnest.
+- Beim Ziehen auf dem Board springt in Chrome und Brave auf dem Mac beim Loslassen
+  nichts mehr zufällig zurück.
 
 ## [2.4.0] - 2026-12-22
 

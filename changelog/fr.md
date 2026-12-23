@@ -9,6 +9,8 @@ la plus récente est indiquée en premier.
 
 - Les fichiers .lgix peuvent maintenant être sélectionnés sur iPad et iPhone quand
   vous ouvrez un projet depuis un fichier.
+- Sur Mac, dans Chrome et Brave, ce que vous faites glisser sur le plan de travail ne
+  revient plus aléatoirement en arrière quand vous relâchez.
 
 ## [2.4.0] - 2026-12-22
 

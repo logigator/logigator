@@ -9,6 +9,8 @@ listed first.
 
 - Files ending in .lgix can now be picked on iPads and iPhones when you open a
   project from a file.
+- Dragging on the board no longer jumps back at random when you let go in Chrome
+  or Brave on a Mac.
 
 ## [2.4.0] - 2026-12-22
 

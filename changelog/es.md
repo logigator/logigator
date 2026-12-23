@@ -9,6 +9,8 @@ reciente se muestra primero.
 
 - Los archivos .lgix ya se pueden seleccionar en iPads y iPhones al abrir un
   proyecto desde un archivo.
+- En Chrome y Brave para Mac, lo que arrastras en el tablero ya no vuelve atrás al
+  azar cuando lo sueltas.
 
 ## [2.4.0] - 2026-12-22
 

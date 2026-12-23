@@ -58,7 +58,7 @@ export interface PointerNavTarget {
 export interface PointerToolTarget {
   down(input: PointerInput): void;
   move(input: PointerInput): void;
-  up(input: PointerInput): void;
+  up(): void;
   cancel(): void;
   /** Moves while no pointer is pressed (e.g. the negation-mode port preview). */
   hover?(input: PointerInput): void;
@@ -245,9 +245,8 @@ export class PointerController {
 
   public onPointerUp(e: PointerEventLike): void {
     if (this._endPointer(e) !== 'tool') return;
-    const project = this._project();
-    if (!project) return;
-    this.opts.tool.up(this._input(e, this._localPosition(e), project));
+    if (!this._project()) return;
+    this.opts.tool.up();
   }
 
   public onPointerCancel(e: PointerEventLike): void {
@@ -256,15 +255,21 @@ export class PointerController {
   }
 
   /**
-   * Capture lost while the pointer still owns a stream (a pointer-up has
-   * already dropped ownership by the time its own release is reported): the
-   * stream ends as a cancel.
+   * Capture lost while the pointer still owns a stream. A pointer-up normally
+   * drops ownership before its own release is reported, but Chromium on macOS
+   * can report the loss first: with no button held the pointer was released, so
+   * the stream ends as an up. With one still held it ends as a cancel.
    */
-  public onLostPointerCapture(e: { pointerId: number }): void {
+  public onLostPointerCapture(e: { pointerId: number; buttons: number }): void {
     if (e.pointerId === this._panPointer) {
       this._endPan();
     } else if (e.pointerId === this._toolPointer) {
-      this._cancelTool();
+      if (e.buttons !== 0) {
+        this._cancelTool();
+        return;
+      }
+      this._toolPointer = null;
+      if (this._project()) this.opts.tool.up();
     }
   }
 

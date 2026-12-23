@@ -344,7 +344,7 @@ describe('PointerController', () => {
 
   it('ends the tool stream as a cancel when a pressed pointer loses capture', () => {
     controller.onPointerDown(mouse(1, 0, 110, 60));
-    controller.onLostPointerCapture({ pointerId: 1 });
+    controller.onLostPointerCapture({ pointerId: 1, buttons: 1 });
 
     expect(tool.cancel).toHaveBeenCalledTimes(1);
     // The stream is over: its eventual release and moves go nowhere near it.
@@ -358,10 +358,20 @@ describe('PointerController', () => {
     expect(tool.down).toHaveBeenCalledTimes(2);
   });
 
+  it('ends the tool stream as one up when capture is lost just before the pointer-up', () => {
+    controller.onPointerDown(mouse(1, 0, 110, 60));
+    controller.onPointerMove(mouse(1, 0, 120, 60));
+    controller.onLostPointerCapture({ pointerId: 1, buttons: 0 });
+    controller.onPointerUp(mouse(1, 0, 120, 60));
+
+    expect(tool.up).toHaveBeenCalledTimes(1);
+    expect(tool.cancel).not.toHaveBeenCalled();
+  });
+
   it('leaves a released stream alone when capture is lost after the pointer-up', () => {
     controller.onPointerDown(mouse(1, 0, 110, 60));
     controller.onPointerUp(mouse(1, 0, 110, 60));
-    controller.onLostPointerCapture({ pointerId: 1 });
+    controller.onLostPointerCapture({ pointerId: 1, buttons: 0 });
 
     expect(tool.up).toHaveBeenCalledTimes(1);
     expect(tool.cancel).not.toHaveBeenCalled();
@@ -369,7 +379,7 @@ describe('PointerController', () => {
 
   it('ends a button pan when its pointer loses capture', () => {
     controller.onPointerDown(mouse(1, 2, 200, 150));
-    controller.onLostPointerCapture({ pointerId: 1 });
+    controller.onLostPointerCapture({ pointerId: 1, buttons: 2 });
 
     expect(nav.setActive).toHaveBeenLastCalledWith(false);
     controller.onPointerMove(mouse(1, 2, 210, 150));
