@@ -5,6 +5,8 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-23
+
 ### 🐛 Corrigé
 
 - Les fichiers .lgix peuvent maintenant être sélectionnés sur iPad et iPhone quand

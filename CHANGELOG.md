@@ -5,6 +5,8 @@ listed first.
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-23
+
 ### 🐛 Fixed
 
 - Files ending in .lgix can now be picked on iPads and iPhones when you open a
@@ -387,7 +389,8 @@ easier to use, with some big new capabilities on top.
 - **Restructured in-app documentation**, in sections that link to each other,
   shown as a window on desktop and full screen on phones.
 
-[Unreleased]: https://github.com/logigator/logigator/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/logigator/logigator/compare/v2.4.1...HEAD
+[2.4.1]: https://github.com/logigator/logigator/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/logigator/logigator/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/logigator/logigator/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/logigator/logigator/compare/v2.2.0...v2.3.0

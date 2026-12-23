@@ -5,6 +5,8 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-23
+
 ### 🐛 Behoben
 
 - Dateien mit der Endung .lgix lassen sich auf iPads und iPhones jetzt auswählen,
