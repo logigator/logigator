@@ -1,4 +1,5 @@
 {
+  "id": "/editor/",
   "name": "Logigator",
   "short_name": "Logigator",
   "description": "Build logic circuits from gates and wires in your browser, simulate them live, and turn any circuit into a component you can reuse. Free and open source.",
@@ -12,10 +13,37 @@
       "src": "android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "install-wide.webp",
+      "sizes": "2560x1440",
+      "type": "image/webp",
+      "form_factor": "wide"
+    },
+    {
+      "src": "install-narrow.webp",
+      "sizes": "780x1520",
+      "type": "image/webp",
+      "form_factor": "narrow"
     }
   ],
   "theme_color": "#27ae60",
   "background_color": "#ffffff",
-  "start_url": "/editor/",
+  "start_url": "/editor",
+  "scope": "/editor",
   "display": "standalone"
 }

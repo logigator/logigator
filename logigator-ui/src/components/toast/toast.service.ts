@@ -15,11 +15,11 @@ export interface ToastMessage {
   detail?: string;
   life?: number;
   /**
-   * Turns the toast into an offer: a button below the message runs `handler`
-   * and dismisses. Pair with `life: 0`, since an offer that expires before it
-   * is read is worse than one the user closes.
+   * Turns the toast into an offer: a button per action below the message runs
+   * its `handler` and dismisses. Pair with `life: 0`, since an offer that
+   * expires before it is read is worse than one the user closes.
    */
-  action?: ToastAction;
+  actions?: readonly ToastAction[];
 }
 
 /**

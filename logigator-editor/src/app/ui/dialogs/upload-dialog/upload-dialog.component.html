@@ -49,7 +49,11 @@
     }
   } @else {
     <lg-message severity="warn">
-      {{ t('uploadDialog.notLoggedIn') }}
+      {{
+        t(
+          userService.offline() ? 'session.offline' : 'uploadDialog.notLoggedIn'
+        )
+      }}
     </lg-message>
   }
 

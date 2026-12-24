@@ -29,7 +29,10 @@ describe('CloudSessionService', () => {
   beforeEach(() => {
     user = signal<UserResponse | null>(null);
     configureTestBed([
-      { provide: UserService, useValue: { user, sessionExpired: vi.fn() } }
+      {
+        provide: UserService,
+        useValue: { user, offline: () => false, sessionExpired: vi.fn() }
+      }
     ]);
     service = TestBed.inject(CloudSessionService);
     metadataStore = TestBed.inject(ProjectMetadataStore);

@@ -1,4 +1,4 @@
-Stand: 21. Dezember 2026
+Stand: 24. Dezember 2026
 
 Diese Erklärung beschreibt, welche personenbezogenen Daten Logigator verarbeitet, wozu, auf welcher Rechtsgrundlage und wie lange. Sie gilt für die Website und den Editor unter logigator.com. Verbindlich ist die deutsche Fassung; die englische, französische und spanische sind Übersetzungen.
 
@@ -83,6 +83,7 @@ Ohne deine Einwilligung speichern wir nur, was für die Website und den Editor n
 - `consent`: deine Auswahl zu Cookies, ein Jahr.
 - `lg_sid` und `isAuthenticated`: deine Anmeldung, bis zu 30 Tage.
 - Im lokalen Speicher des Browsers: die Einstellungen des Editors und im Browser gespeicherte Projekte. Diese Daten verlassen deinen Browser nicht, außer du lädst ein Projekt in die Cloud hoch.
+- Im Cache des Browsers: die Dateien des Editors, damit er ohne Internetverbindung funktioniert. Sie enthalten keine personenbezogenen Daten.
 
 Alles Weitere setzen wir nur mit deiner Einwilligung ein. Du kannst sie jederzeit ändern oder widerrufen, über „Cookie-Einstellungen“ in der Fußzeile der Website oder im Hilfe-Menü des Editors.
 

@@ -5,6 +5,16 @@ reciente se muestra primero.
 
 ## [Unreleased]
 
+### ✨ Añadido
+
+- **📴 El editor sin conexión a internet.** Una vez que lo hayas abierto, puedes seguir
+  construyendo y simulando sin conexión. Tus proyectos locales están todos ahí; los
+  proyectos en la nube necesitan conexión.
+- **El editor como aplicación.** Instálalo con Archivo → Instalar aplicación y ábrelo
+  desde el escritorio o la pantalla de inicio, en los navegadores que lo permiten.
+- Si un proyecto en la nube no se puede guardar, ahora puedes exportarlo como archivo o
+  copiarlo a tus proyectos locales, para que no pierdas tu trabajo.
+
 ## [2.4.1] - 2026-12-23
 
 ### 🐛 Arreglado

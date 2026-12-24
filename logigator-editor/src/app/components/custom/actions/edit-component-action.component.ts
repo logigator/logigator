@@ -71,10 +71,18 @@ import { TranslateDirective } from '../../../translation/translate.directive';
         icon="ph ph-cloud-slash"
         class="w-full col-span-2"
         [disabled]="true"
-        [lgTooltip]="t('componentActions.signInTooltip')"
+        [lgTooltip]="
+          t(offline() ? 'session.offline' : 'componentActions.signInTooltip')
+        "
         tooltipPosition="top"
       >
-        {{ t('componentActions.signInToEdit') }}
+        {{
+          t(
+            offline()
+              ? 'componentActions.edit'
+              : 'componentActions.signInToEdit'
+          )
+        }}
       </button>
     }
   </ng-container>`
@@ -116,6 +124,8 @@ export class EditComponentActionComponent {
     }
     return 'restore';
   });
+
+  protected readonly offline = this.userService.offline;
 
   protected edit(): void {
     const resolved = this.resolved();

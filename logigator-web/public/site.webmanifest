@@ -17,5 +17,5 @@
   "theme_color": "#27ae60",
   "background_color": "#27ae60",
   "start_url": "/",
-  "display": "standalone"
+  "display": "browser"
 }

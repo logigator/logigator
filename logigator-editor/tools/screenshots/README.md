@@ -8,7 +8,7 @@ Playwright handles the rest — the chrome the API deliberately does not model
 
 One run is one **target**, and a target owns what is specific to the images it
 produces: its shot list, the colour schemes it runs, the window it frames, where
-a capture lands and what it is called. Four exist:
+a capture lands and what it is called. Five exist:
 
 - **`docs`** — the in-editor documentation's screenshots
   (`logigator-docs/src/pages/<lang>/images/`), dark and single-themed. Every
@@ -24,6 +24,8 @@ a capture lands and what it is called. Four exist:
 - **`examples`** — the previews of the seed account's examples
   (`logigator-api/examples/`), both colour schemes, beside the documents they
   show. See [The examples](#the-examples).
+- **`install`** — the browser's install dialog (`logigator-editor/public/`): two of
+  the documentation's shots, English and dark. Run it as `yarn capture install ../..`.
 
 **Every image a target writes is lossless WebP**, animated for the
 step-throughs. It is the targets' only output format; `lib/webp.ts` is the only

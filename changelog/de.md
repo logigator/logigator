@@ -5,6 +5,17 @@ aktuellste Veröffentlichung steht ganz oben.
 
 ## [Unreleased]
 
+### ✨ Hinzugefügt
+
+- **📴 Der Editor ohne Internetverbindung.** Hast du ihn einmal geöffnet, kannst du
+  offline weiterbauen und simulieren. Lokale Projekte sind alle da, Cloud-Projekte
+  brauchen eine Verbindung.
+- **Der Editor als App.** Installiere ihn mit Datei → App installieren und öffne ihn
+  vom Desktop oder Startbildschirm, in Browsern, die das unterstützen.
+- Lässt sich ein Cloud-Projekt nicht speichern, kannst du es jetzt als Datei
+  exportieren oder in deine lokalen Projekte kopieren. So geht deine Arbeit nicht
+  verloren.
+
 ## [2.4.1] - 2026-12-23
 
 ### 🐛 Behoben

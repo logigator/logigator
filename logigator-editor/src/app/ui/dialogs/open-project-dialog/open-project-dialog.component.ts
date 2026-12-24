@@ -1,4 +1,12 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  untracked
+} from '@angular/core';
 import {
   DialogRef,
   DialogService,
@@ -15,6 +23,7 @@ import {
   debounceTime,
   distinctUntilChanged,
   firstValueFrom,
+  fromEvent,
   Subject
 } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -36,6 +45,7 @@ import type { BrowserProjectSummary } from '../../../persistence/browser/browser
 import { TranslateDirective } from '../../../translation/translate.directive';
 import { DocsLinkComponent } from '../../docs-link/docs-link.component';
 import { DOCS_LINKS } from '../../../documentation/docs-links';
+import { isNetworkError } from '../../../api/api-error';
 
 const PAGE_SIZE = 20;
 
@@ -105,6 +115,8 @@ export class OpenProjectDialogComponent implements OnInit {
   protected readonly serverPage = signal(0);
   protected readonly serverTotal = signal(0);
   private readonly serverLoaded = signal(false);
+  /** The last listing request got no answer. */
+  protected readonly serverOffline = signal(false);
   private readonly serverSearch = signal('');
   private readonly serverSearch$ = new Subject<string>();
 
@@ -115,23 +127,30 @@ export class OpenProjectDialogComponent implements OnInit {
         this.serverSearch.set(query);
         void this.loadServerProjects(0);
       });
+
+    // Also once the user arrives while the tab is already showing.
+    effect(() => {
+      if (this.activeTab() !== 'server' || !this.userService.user()) return;
+      untracked(() => {
+        if (!this.serverLoaded()) void this.loadServerProjects();
+      });
+    });
+
+    fromEvent(window, 'online')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (this.serverOffline()) void this.loadServerProjects();
+      });
   }
 
   ngOnInit(): void {
     this.loadLocalProjects();
-    // The cloud list loads on first activation, and a cloud-preselected dialog
-    // has no tab change to ride on.
-    if (this.activeTab() === 'server' && this.userService.user()) {
-      void this.loadServerProjects();
-    }
   }
 
   protected onTabChange(tab: string | number | undefined): void {
     if (typeof tab !== 'string') return;
     this.activeTab.set(tab);
-    if (tab === 'server' && !this.serverLoaded() && this.userService.user()) {
-      void this.loadServerProjects();
-    }
+    if (tab === 'server') this.userService.retryIfOffline();
   }
 
   // --- Local handlers ---
@@ -229,7 +248,15 @@ export class OpenProjectDialogComponent implements OnInit {
       this.serverTotal.set(result.total);
       this.serverPage.set(page);
       this.serverLoaded.set(true);
+      this.serverOffline.set(false);
     } catch (err) {
+      if (isNetworkError(err)) {
+        this.serverOffline.set(true);
+        // Showing the tab again asks again.
+        this.serverLoaded.set(false);
+        return;
+      }
+      this.serverOffline.set(false);
       this.toastService.error(
         this.translation.translate('openProjectDialog.errors.listCloud'),
         this.ctx,

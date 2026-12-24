@@ -5,6 +5,16 @@ listed first.
 
 ## [Unreleased]
 
+### ✨ Added
+
+- **📴 The editor without an internet connection.** Once you've opened it, you can
+  keep building and simulating offline. Local projects are all there; cloud projects
+  need a connection.
+- **The editor as an app.** Install it with File → Install App and open it from your
+  desktop or home screen, in browsers that support it.
+- When a cloud project can't be saved, you can now export it as a file or copy it to
+  your local projects, so your work isn't lost.
+
 ## [2.4.1] - 2026-12-23
 
 ### 🐛 Fixed

@@ -47,13 +47,19 @@
     "@angular/compiler-cli": "^22.3.4",
     "@phosphor-icons/web": "^2.1.2",
     "@tailwindcss/postcss": "^4.3.5",
+    "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vite": "^8.3.8",
     "vitest": "^5.1.2",
-    "vitest-canvas-mock": "^1.2.0"
+    "vitest-canvas-mock": "^1.2.0",
+    "workbox-build": "^7.4.1",
+    "workbox-core": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
   },
   "packageManager": "yarn@4.19.0"
 }

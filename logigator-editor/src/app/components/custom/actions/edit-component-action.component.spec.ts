@@ -12,7 +12,7 @@ type Mode = 'edit' | 'view' | 'restore' | 'signIn' | null;
 
 describe('EditComponentActionComponent', () => {
   let registry: CustomComponentRegistry;
-  let userService: { user: () => unknown };
+  let userService: { user: () => unknown; offline: () => boolean };
   let metadataStore: ProjectMetadataStore;
   // The document the selected instance sits in; the settings panel passes the
   // active project, so its source is what decides the degraded mode.
@@ -65,7 +65,7 @@ describe('EditComponentActionComponent', () => {
   }
 
   beforeEach(() => {
-    userService = { user: () => null };
+    userService = { user: () => null, offline: () => false };
     configureTestBed(
       [{ provide: UserService, useValue: userService }],
       [EditComponentActionComponent]

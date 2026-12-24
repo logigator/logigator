@@ -29,7 +29,13 @@
   @if (destination() === 'server') {
     @if (!userService.user()) {
       <lg-message severity="warn">
-        {{ t('saveProjectDialog.notLoggedIn') }}
+        {{
+          t(
+            userService.offline()
+              ? 'session.offline'
+              : 'saveProjectDialog.notLoggedIn'
+          )
+        }}
       </lg-message>
     } @else {
       <div class="flex flex-col gap-2">

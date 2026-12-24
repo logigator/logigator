@@ -43,7 +43,10 @@ describe('RecoveryService', () => {
     restoreLocks = installLocks(new FakeLockManager());
     user = signal<UserResponse | null>(null);
     configureTestBed([
-      { provide: UserService, useValue: { user, sessionExpired: vi.fn() } }
+      {
+        provide: UserService,
+        useValue: { user, offline: () => false, sessionExpired: vi.fn() }
+      }
     ]);
     metadataStore = TestBed.inject(ProjectMetadataStore);
     store = TestBed.inject(RecoveryCopyStore);

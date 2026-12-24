@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "lib": ["ES2022", "WebWorker"]
+  },
+  "files": [
+    "src/service-worker/worker.ts",
+    "src/service-worker/removal-worker.ts"
+  ]
+}

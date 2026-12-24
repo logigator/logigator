@@ -4,6 +4,7 @@ import { TranslationService } from '../translation/translation.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AnalyticsEvent } from '../analytics/analytics.mapping';
 import { LoggingService } from './logging.service';
+import { isNetworkError } from '../api/api-error';
 
 /**
  * UI-facing service for translated toast notifications. Inject
@@ -12,7 +13,8 @@ import { LoggingService } from './logging.service';
  * Every toast already mirrors to {@link LoggingService}, so callers must not
  * log the same thing again. The mandatory `context` names the originating
  * class, since bundling obscures the call site; the optional trailing `cause`
- * on `error`/`warn` is logged in place of the user-facing message.
+ * on `error`/`warn` is logged in place of the user-facing message, and a request
+ * that got no answer adds to the message that the user is offline.
  * `error`/`warn` log at their own level, `success`/`info` at info.
  *
  * Error toasts also emit {@link AnalyticsEvent.ErrorShown}, so failures the app
@@ -34,7 +36,7 @@ export class ToastService {
     this.messageService.add({
       severity: 'danger',
       summary: this.translation.translate('logging.error'),
-      detail: message,
+      detail: this.withOfflineHint(message, cause),
       life: 8000
     });
   }
@@ -49,13 +51,23 @@ export class ToastService {
     action: ToastAction,
     cause?: unknown
   ): void {
+    this.errorWithActions(message, context, [action], cause);
+  }
+
+  /** As {@link errorWithAction}, for a choice of follow-ups. */
+  public errorWithActions(
+    message: string,
+    context: string,
+    actions: readonly ToastAction[],
+    cause?: unknown
+  ): void {
     this.reportError(message, context, cause);
     this.messageService.add({
       severity: 'danger',
       summary: this.translation.translate('logging.error'),
-      detail: message,
+      detail: this.withOfflineHint(message, cause),
       life: 0,
-      action
+      actions
     });
   }
 
@@ -64,7 +76,7 @@ export class ToastService {
     this.messageService.add({
       severity: 'warn',
       summary: this.translation.translate('logging.warn'),
-      detail: message,
+      detail: this.withOfflineHint(message, cause),
       life: 5000
     });
   }
@@ -84,7 +96,7 @@ export class ToastService {
       summary: this.translation.translate('logging.warn'),
       detail: message,
       life: 0,
-      action
+      actions: [action]
     });
   }
 
@@ -120,8 +132,14 @@ export class ToastService {
       summary: this.translation.translate('logging.info'),
       detail: message,
       life: 0,
-      action
+      actions: [action]
     });
+  }
+
+  private withOfflineHint(message: string, cause: unknown): string {
+    return isNetworkError(cause)
+      ? `${message} ${this.translation.translate('logging.offline')}`
+      : message;
   }
 
   private reportError(message: string, context: string, cause?: unknown): void {

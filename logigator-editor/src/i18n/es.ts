@@ -57,6 +57,7 @@ const es: TranslationSchema = {
   },
   userSettings: {
     notSignedIn: 'Sesión no iniciada',
+    offline: 'Sin conexión',
     theme: 'Tema',
     language: 'Idioma',
     myProjects: 'Mis proyectos',
@@ -524,6 +525,9 @@ const es: TranslationSchema = {
           },
           generateImage: {
             label: 'Generar imagen'
+          },
+          installApp: {
+            label: 'Instalar aplicación'
           }
         }
       },
@@ -963,6 +967,7 @@ const es: TranslationSchema = {
     success: 'Éxito',
     info: 'Información',
     debug: 'Depuración',
+    offline: 'No tienes conexión.',
     unexpectedError:
       'Algo salió mal y puede que algunas acciones no hayan terminado. Los detalles están en la consola del navegador.'
   },
@@ -1009,6 +1014,9 @@ const es: TranslationSchema = {
     failed: 'No se pudo enviar el informe. Inténtalo de nuevo.'
   },
   persistence: {
+    cloudSaveFailed: 'Los cambios no se guardaron en la nube.',
+    copyToBrowser: 'Copiar a este navegador',
+    copiedToBrowser: 'Se guardó una copia en tus proyectos locales.',
     projectSaved: 'Proyecto guardado.',
     projectSavedLocal: 'Proyecto guardado en el almacenamiento local.',
     componentSaved: 'Componente guardado.',
@@ -1157,6 +1165,8 @@ const es: TranslationSchema = {
     edited: 'Editado {{relative}}'
   },
   session: {
+    offline:
+      'No tienes conexión. Los proyectos y componentes en la nube necesitan conexión.',
     loggedOut: 'Sesión cerrada.',
     logoutFailed: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
     saveLoggedOut:

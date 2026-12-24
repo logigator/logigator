@@ -59,6 +59,7 @@ jobs:
       - name: 'Typecheck'
         shell: bash
         run: |
+          yarn run typecheck:editor
           yarn run typecheck:core
           yarn run typecheck:contract
           yarn run typecheck:docs

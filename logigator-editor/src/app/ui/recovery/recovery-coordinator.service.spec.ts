@@ -77,7 +77,10 @@ describe('RecoveryCoordinatorService', () => {
       return { onClose: dialogClosed, close: () => dialogClosed.next() };
     });
     configureTestBed([
-      { provide: UserService, useValue: { user, sessionExpired: vi.fn() } },
+      {
+        provide: UserService,
+        useValue: { user, offline: () => false, sessionExpired: vi.fn() }
+      },
       { provide: BrowserProjectStore, useValue: projects },
       { provide: BrowserComponentStore, useValue: components },
       { provide: ComponentIdMapStore, useValue: new FakeComponentIdMapStore() },

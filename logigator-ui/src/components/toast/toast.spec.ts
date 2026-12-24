@@ -275,14 +275,18 @@ describe('LgToast', () => {
     expect(toasts(f.nativeElement)).toHaveLength(0);
   });
 
-  it('runs the offered action once and dismisses the toast', () => {
+  it('runs the chosen action once and dismisses the toast', () => {
     const handler = vi.fn();
+    const other = vi.fn();
     const { f, service } = setup();
     service.add({
       severity: 'warn',
       summary: 'broken',
       life: 0,
-      action: { label: 'Fix it', handler }
+      actions: [
+        { label: 'Fix it', handler },
+        { label: 'Leave it', handler: other }
+      ]
     });
     f.detectChanges();
     const toast = toasts(f.nativeElement)[0];
@@ -295,9 +299,11 @@ describe('LgToast', () => {
     f.detectChanges();
     expect(handler).toHaveBeenCalledTimes(1);
 
-    // A second click on the leaving toast must not re-run the handler.
+    // A second click on the leaving toast must not run anything.
     action.click();
+    buttons.find((b) => b.textContent?.includes('Leave it'))!.click();
     expect(handler).toHaveBeenCalledTimes(1);
+    expect(other).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(LEAVE_MS);
     f.detectChanges();

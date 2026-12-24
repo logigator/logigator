@@ -12,7 +12,9 @@ describe('UserMenuService', () => {
 
   beforeEach(() => {
     user.set(null);
-    configureTestBed([{ provide: UserService, useValue: { user } }]);
+    configureTestBed([
+      { provide: UserService, useValue: { user, offline: () => false } }
+    ]);
   });
 
   it.each([null, makeUser('marek')])(

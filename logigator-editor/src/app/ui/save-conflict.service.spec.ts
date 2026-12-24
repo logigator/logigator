@@ -82,6 +82,7 @@ describe('SaveConflictService', () => {
         provide: UserService,
         useValue: {
           user: signal<UserResponse | null>(makeUser('user-1')),
+          offline: () => false,
           sessionExpired: vi.fn()
         }
       },
@@ -346,7 +347,9 @@ describe('SaveConflictService', () => {
 
   it('shows one toast for a failed cloud save', async () => {
     const project = dirtyProject();
-    const toast = vi.spyOn(TestBed.inject(ToastService), 'error');
+    const toasts = TestBed.inject(ToastService);
+    const plain = vi.spyOn(toasts, 'error');
+    const offer = vi.spyOn(toasts, 'errorWithActions');
 
     const requested = TestBed.inject(SaveCoordinatorService).requestSave(
       project
@@ -357,7 +360,8 @@ describe('SaveConflictService', () => {
     );
     await requested;
 
-    expect(toast).toHaveBeenCalledOnce();
+    expect(offer).toHaveBeenCalledOnce();
+    expect(plain).not.toHaveBeenCalled();
   });
 
   it('passes any other failure on without asking', async () => {

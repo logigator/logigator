@@ -19,6 +19,7 @@ import { provideLgLabels, provideLgOverlays } from '@logigator/ui';
 import { AnalyticsService } from './analytics/analytics.service';
 import { provideDialogAnalytics } from './analytics/dialog-telemetry';
 import { provideEditorAnalyticsSources } from './analytics/editor-analytics-sources';
+import { InstallService } from './offline/install.service';
 import { TranslationService } from './translation/translation.service';
 import { AVAILABLE_LANGUAGES } from '@logigator/core';
 import { EditorLocationStrategy } from './routing/editor-location-strategy';
@@ -77,6 +78,9 @@ export const appConfig: ApplicationConfig = {
       inject(AnalyticsService).init();
     }),
     provideEditorAnalyticsSources(),
+    provideAppInitializer(() => {
+      inject(InstallService);
+    }),
     // Overlays stay in the shared z-index scale, so toasts show above dialogs.
     provideLgOverlays(),
     // @logigator/ui's stock strings come from `common.*`, so every surface the

@@ -26,7 +26,11 @@ import { TranslateDirective } from '../../../translation/translate.directive';
         [outlined]="true"
         class="w-full"
         [disabled]="!authenticated()"
-        [lgTooltip]="authenticated() ? '' : t('uploadComponent.signInTooltip')"
+        [lgTooltip]="
+          authenticated()
+            ? ''
+            : t(offline() ? 'session.offline' : 'uploadComponent.signInTooltip')
+        "
         tooltipPosition="top"
         (onClick)="upload()"
       >
@@ -54,6 +58,8 @@ export class UploadComponentActionComponent {
   protected readonly authenticated = computed(
     () => this.userService.user() !== null
   );
+
+  protected readonly offline = this.userService.offline;
 
   protected upload(): void {
     const resolved = this.resolved();

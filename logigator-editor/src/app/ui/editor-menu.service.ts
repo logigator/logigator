@@ -30,6 +30,7 @@ import { TutorialRunnerService } from '../onboarding/tutorial-runner.service';
 import { DebugMenuService } from './debug-menu.service';
 import { DebugMenuToggleService } from './debug-menu-toggle.service';
 import { ConsentService } from '../consent/consent.service';
+import { InstallService } from '../offline/install.service';
 import { WireRepairService } from '../project/wire-repair.service';
 import { ToastService } from '../logging/toast.service';
 import { WorkModeService } from '../work-mode/work-mode.service';
@@ -61,6 +62,7 @@ export class EditorMenuService {
   private readonly injector = inject(Injector);
   private readonly toastService = inject(ToastService);
   private readonly consentService = inject(ConsentService);
+  private readonly installService = inject(InstallService);
   private readonly wireRepairService = inject(WireRepairService);
   private readonly workModeService = inject(WorkModeService);
   private readonly debugMenuToggle = inject(DebugMenuToggleService);
@@ -98,7 +100,8 @@ export class EditorMenuService {
           {
             separator: true
           },
-          this.generateImageItem()
+          this.generateImageItem(),
+          ...this.installItems()
         ]
       },
       {
@@ -248,6 +251,7 @@ export class EditorMenuService {
       this.startTutorialItem(),
       this.showTipsAgainItem(),
       this.cookieSettingsItem(),
+      ...this.installItems(),
       this.aboutItem()
     ];
 
@@ -401,6 +405,20 @@ export class EditorMenuService {
       icon: 'ph ph-image',
       command: () => this.generateImage()
     };
+  }
+
+  /** Present only while the browser would show its install dialog. */
+  private installItems(): MenuItem[] {
+    if (!this.installService.available()) return [];
+    return [
+      {
+        label: this.translation.translate(
+          'titleBar.menuBar.file.items.installApp.label'
+        ),
+        icon: 'ph ph-app-window',
+        command: () => void this.installService.install()
+      }
+    ];
   }
 
   private editorSettingsItem(): MenuItem {

@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiRequestError, apiErrorSchema } from '@logigator/contract';
 
+const NETWORK_ERROR = 'network_error';
+
 /**
  * Reads a transport failure as the API's own error body, falling back to the
  * status for a proxy's HTML error page or an offline browser.
@@ -17,7 +19,12 @@ export function toApiRequestError(err: HttpErrorResponse): ApiRequestError {
   }
   return new ApiRequestError(
     err.status,
-    err.status === 0 ? 'network_error' : 'internal',
+    err.status === 0 ? NETWORK_ERROR : 'internal',
     `HTTP ${err.status} ${err.statusText}`
   );
+}
+
+/** Whether the request behind `err` got no answer: the browser is offline. */
+export function isNetworkError(err: unknown): boolean {
+  return err instanceof ApiRequestError && err.code === NETWORK_ERROR;
 }

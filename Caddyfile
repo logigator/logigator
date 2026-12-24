@@ -46,6 +46,11 @@
 	# the editor's own routes, which all get the shell.
 	handle {
 		header Cache-Control "no-cache"
+		# The service worker controls `/editor` too, which is above its own path.
+		# LOGIGATOR_SERVICE_WORKER=remove-sw.js answers it with the worker that
+		# takes it out of the browsers again.
+		header /sw.js Service-Worker-Allowed /editor
+		rewrite /sw.js /{$LOGIGATOR_SERVICE_WORKER:sw.js}
 		try_files {path} /index.html
 		file_server
 	}

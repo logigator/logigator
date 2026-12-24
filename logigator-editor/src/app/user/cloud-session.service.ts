@@ -48,6 +48,16 @@ export class CloudSessionService {
   }
 
   /**
+   * Why no user is known, as a message for a refused cloud action. Also asks
+   * for the user again, so a later attempt can succeed.
+   */
+  signedOutReason(): 'session.offline' | 'session.saveLoggedOut' {
+    if (!this.userService.offline()) return 'session.saveLoggedOut';
+    this.userService.retryIfOffline();
+    return 'session.offline';
+  }
+
+  /**
    * The account a cloud document belongs to, or `undefined` while neither a
    * stamp nor a signed-in user tells.
    */

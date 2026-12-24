@@ -32,6 +32,12 @@ declare const GIT_COMMIT: string;
 /** ISO-8601 UTC timestamp the bundle was built at; parseable via `new Date()`. */
 declare const BUILD_DATE: string;
 
+/**
+ * Registers `sw.js`, which only a build followed by
+ * `tools/build-service-worker.mjs` has.
+ */
+declare const SERVICE_WORKER: boolean;
+
 /** Installs the `window.__logigator` automation facade. False strips it. */
 declare const AUTOMATION_API: boolean;
 

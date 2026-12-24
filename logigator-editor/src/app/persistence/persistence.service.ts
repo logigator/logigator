@@ -24,7 +24,7 @@ import {
   type DocumentVisibility,
   type ProjectPage
 } from '@logigator/contract';
-import type { LgDocumentKind } from '@logigator/ui';
+import type { LgDocumentKind, ToastAction } from '@logigator/ui';
 import { DefinitionBindingService } from '../custom-component/definition-binding.service';
 import { buildProject } from './circuit-builder';
 import {
@@ -48,6 +48,7 @@ import {
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AnalyticsEvent } from '../analytics/analytics.mapping';
 import { WireRepairService } from '../project/wire-repair.service';
+import { isNetworkError } from '../api/api-error';
 
 /**
  * What a load-as-main attempt did. The failure travels with the flag rather
@@ -96,6 +97,11 @@ export class PersistenceService {
 
   private _mainLoadToken = 0;
   private readonly _saveInFlight = new WeakMap<Project, Promise<void>>();
+  /** The browser copy made of a cloud project whose save failed. */
+  private readonly _browserCopies = new WeakMap<
+    Project,
+    { id: string; lastEdited: number }
+  >();
 
   // -- Public API ----------------------------------------------------------
 
@@ -131,12 +137,18 @@ export class PersistenceService {
     let work: Promise<void> | undefined;
     if (metadata.type === 'comp') {
       if (metadata.source === 'server') {
-        work = this.server.saveComponent(project, opts);
+        work = this.server.saveComponent(project, {
+          ...opts,
+          fallbacks: this._localFallbacks(project)
+        });
       } else if (metadata.source === 'browser') {
         work = this._saveLocally(project, 'comp');
       }
     } else if (metadata.source === 'server') {
-      work = this.server.saveProject(project, opts);
+      work = this.server.saveProject(project, {
+        ...opts,
+        fallbacks: this._localFallbacks(project)
+      });
     } else if (metadata.source === 'browser') {
       work = this._saveLocally(project, 'project');
     }
@@ -485,7 +497,9 @@ export class PersistenceService {
         this.translation.translate(
           e instanceof MissingRecordError
             ? 'persistence.localProjectMissing'
-            : opts.failureMessageKey
+            : isNetworkError(e)
+              ? 'session.offline'
+              : opts.failureMessageKey
         ),
         'PersistenceService',
         `${opts.failureDetail}: ${formatHttpError(e)}`
@@ -707,13 +721,65 @@ export class PersistenceService {
             : 'persistence.localSaveFailed'
         ),
         'PersistenceService',
-        {
-          label: this.translation.translate('persistence.exportAsFile'),
-          handler: () => void this._exportAfterFailedSave(project)
-        },
+        this._exportAction(project),
         err
       );
       throw new LocalSaveError(err);
+    }
+  }
+
+  /**
+   * Where a circuit can be kept when the cloud did not take it. A component
+   * gets no browser copy: that would be a project, not a library entry.
+   */
+  private _localFallbacks(project: Project): ToastAction[] {
+    const actions = [this._exportAction(project)];
+    if (this.metadataStore.getMetadata(project)?.type === 'project') {
+      actions.push({
+        label: this.translation.translate('persistence.copyToBrowser'),
+        handler: () => void this._copyToBrowser(project)
+      });
+    }
+    return actions;
+  }
+
+  private _exportAction(project: Project): ToastAction {
+    return {
+      label: this.translation.translate('persistence.exportAsFile'),
+      handler: () => void this._exportAfterFailedSave(project)
+    };
+  }
+
+  /**
+   * Stores the board as a local project of its own. The cloud document stays
+   * open with its unsaved changes, so it can still be saved later; copying it
+   * again updates the copy unless that was edited in the meantime.
+   */
+  private async _copyToBrowser(project: Project): Promise<void> {
+    try {
+      const metadata = this.metadataStore.getMetadata(project);
+      if (!metadata) throw new Error('The project is no longer open');
+      const content = this.exportProjectToJson(project);
+      const copy = this._browserCopies.get(project);
+      const untouched =
+        copy &&
+        (await this.browserStore.get(copy.id))?.lastEdited === copy.lastEdited;
+      const { id, lastEdited } = await this.browserStore.save({
+        id: untouched ? copy.id : undefined,
+        name: metadata.name,
+        content
+      });
+      this._browserCopies.set(project, { id, lastEdited });
+      this.toast.success(
+        this.translation.translate('persistence.copiedToBrowser'),
+        'PersistenceService'
+      );
+    } catch (err) {
+      this.toast.error(
+        this.translation.translate('persistence.localSaveFailed'),
+        'PersistenceService',
+        err
+      );
     }
   }
 
@@ -743,7 +809,7 @@ export class PersistenceService {
     if (verdict === 'ok') return;
     if (verdict === 'logged-out') {
       this.toast.error(
-        this.translation.translate('session.saveLoggedOut'),
+        this.translation.translate(this.cloudSession.signedOutReason()),
         'PersistenceService'
       );
       throw new AuthRequiredError();
@@ -762,7 +828,7 @@ export class PersistenceService {
   private _requireSignedIn(): void {
     if (this.cloudSession.isSignedIn()) return;
     this.toast.error(
-      this.translation.translate('session.saveLoggedOut'),
+      this.translation.translate(this.cloudSession.signedOutReason()),
       'PersistenceService'
     );
     throw new AuthRequiredError();

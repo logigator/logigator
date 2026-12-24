@@ -19,7 +19,7 @@ interface ActiveToast {
   severity: LgSeverity;
   summary?: string;
   detail?: string;
-  action?: ToastAction;
+  actions: readonly ToastAction[];
   /** Whether the enter animation has been armed (`false` for one frame). */
   shown: boolean;
   leaving: boolean;
@@ -138,17 +138,19 @@ const DEFAULT_SEVERITY: LgSeverity = 'info';
             (onClick)="close(toast.id)"
           ></button>
         </div>
-        @if (toast.action; as action) {
-          <div class="mt-2 flex justify-end">
-            <button
-              lgButton
-              outlined
-              size="sm"
-              [severity]="toast.severity"
-              (onClick)="runAction(toast.id)"
-            >
-              {{ action.label }}
-            </button>
+        @if (toast.actions.length) {
+          <div class="mt-2 flex flex-wrap justify-end gap-2">
+            @for (action of toast.actions; track $index) {
+              <button
+                lgButton
+                outlined
+                size="sm"
+                [severity]="toast.severity"
+                (onClick)="runAction(toast.id, action)"
+              >
+                {{ action.label }}
+              </button>
+            }
           </div>
         }
         @if (toast.life > 0 && !toast.leaving) {
@@ -249,13 +251,13 @@ export class LgToast {
   }
 
   /** Run the offered follow-up, then dismiss the toast that offered it. */
-  protected runAction(id: number): void {
+  protected runAction(id: number, action: ToastAction): void {
     const toast = this.toasts().find((t) => t.id === id);
-    if (!toast?.action || toast.leaving) {
+    if (!toast || toast.leaving) {
       return;
     }
     this.dismiss(id);
-    toast.action.handler();
+    action.handler();
   }
 
   protected setHovered(id: number, hovered: boolean): void {
@@ -286,7 +288,7 @@ export class LgToast {
         severity: message.severity ?? DEFAULT_SEVERITY,
         summary: message.summary,
         detail: message.detail,
-        action: message.action,
+        actions: message.actions ?? [],
         shown: false,
         leaving: false,
         life,

@@ -70,7 +70,12 @@ describe('SessionLifecycleService', () => {
     configureTestBed([
       {
         provide: UserService,
-        useValue: { user, logout, sessionExpired: vi.fn() }
+        useValue: {
+          user,
+          logout,
+          offline: () => false,
+          sessionExpired: vi.fn()
+        }
       },
       { provide: PersistenceService, useValue: persistence },
       { provide: PromotionService, useValue: promotion },

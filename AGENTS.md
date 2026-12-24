@@ -33,7 +33,7 @@ format, imported by the apps as `@logigator/changelog/<lang>.md`. Entries collec
 **The capture tool** (`logigator-editor/tools/screenshots`) is a standalone package with its own
 lockfile, outside the workspace. It drives a real editor through `window.__logigator` and Playwright
 to generate every image the product shows; one run is one **target** under `targets/` (`docs`,
-`web`, `hero`, `examples`). Every image is lossless WebP through `lib/webp.ts`; `social-card.ts`
+`web`, `hero`, `examples`, `install`). Every image is lossless WebP through `lib/webp.ts`; `social-card.ts`
 composes the site's PNG `og:image`. Its `yarn typecheck` is not run by CI. See its README.
 
 **Dependency warnings that are correct:**
@@ -70,7 +70,7 @@ yarn start:editor                   # ng serve  (start:editor:prod for the produ
 yarn start:web                      # ng serve, SSR in the dev server (same middleware as production)
 yarn start:api                      # rspack --watch + node --watch (restarts on core edits too)
 yarn build                          # = build:editor + build:api + build:web
-yarn build:editor                   # production build → dist/logigator-editor
+yarn build:editor                   # production build + service worker → dist/logigator-editor
 yarn build:api                      # rspack bundle → dist/logigator-api
 yarn build:web                      # browser + server bundles → dist/logigator-web
 yarn test                           # every package, single run each
@@ -78,7 +78,7 @@ yarn test:editor                    # add --include='**/some.spec.ts' for one fi
 yarn test:web / test:ui / test:core / test:contract / test:docs / test:api
 yarn test:e2e:api                   # API against real Postgres + Redis (needs DATABASE_URL, REDIS_URL)
 yarn lint                           # eslint over all seven; lint:fix writes the fixes
-yarn typecheck                      # tsc over core, contract, docs, api (specs included)
+yarn typecheck                      # tsc over the editor's service worker, core, contract, docs, api
 yarn format / format:fix            # Prettier over the whole repo
 ```
 
@@ -121,6 +121,8 @@ Angular 22, standalone + zoneless, PixiJS 8 canvas. Each `src/app/` layer has a 
 - `simulation/` — circuit → `BoardDescriptor` compiler → worker running `@logigator/sim` (external
   Rust→WASM package). Any `CompileDiagnostic` blocks entering simulation; editing is locked.
 - `inspection/` — live inspection windows (desktop) / bottom sheet (compact); watches stay windows.
+- `offline/` — registers the service worker and offers the installation. The worker itself is
+  `src/service-worker/`, outside the Angular build.
 - `documentation/` — the in-editor viewer over `@logigator/docs`; `DocumentationService.open` is the
   one deep-link entry point.
 - `automation/` — `window.__logigator`, compiled in only where the `AUTOMATION_API` define is true.
@@ -130,6 +132,13 @@ Angular 22, standalone + zoneless, PixiJS 8 canvas. Each `src/app/` layer has a 
 
 **Non-obvious:**
 
+- **The service worker** (Workbox) is added after `ng build` by `tools/build-service-worker.mjs`;
+  `ng serve` has none. Its scope is `/editor`, above its own path, which works only while the
+  `Caddyfile` sends `Service-Worker-Allowed` and the web manifest's `scope` agrees. It never calls
+  `skipWaiting`: old tabs load their chunks from the files the old worker stored.
+- **Never delete `sw.js` to get rid of the worker**; browsers would keep it. Set
+  `LOGIGATOR_SERVICE_WORKER=remove-sw.js` on the origin, which serves the removal worker instead.
+- `UserService.user()` is `null` for a signed-in user too while `offline()`.
 - `setStaticDIInjector()` lets model classes (`Component`, `Wire`) call `inject()`.
 - Circuit objects use **grid units as native `position`** (`Project._gridSpace` scale = gridSize);
   visual children in `Component._visualSpace` keep pixel geometry.

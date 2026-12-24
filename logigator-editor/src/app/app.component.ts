@@ -66,6 +66,7 @@ import { ToastService } from './logging/toast.service';
 import { SessionLifecycleService } from './user/session-lifecycle.service';
 import { ChangelogService } from './changelog/changelog.service';
 import { AppVersionService } from './app-version/app-version.service';
+import { ServiceWorkerService } from './offline/service-worker.service';
 import { BrowserSupportService } from './browser-support/browser-support.service';
 import { TutorialRunnerService } from './onboarding/tutorial-runner.service';
 import { HintService } from './onboarding/hint.service';
@@ -147,6 +148,7 @@ export class AppComponent {
   private readonly browserSupport = inject(BrowserSupportService);
   private readonly appVersion = inject(AppVersionService);
   private readonly contextLossNotice = inject(ContextLossNoticeService);
+  private readonly serviceWorker = inject(ServiceWorkerService);
   // Injected for its side effects: the runner reacts to the active-tutorial
   // signal, so it must live from startup to drive a nudge-launched run.
   private readonly tutorialRunner = inject(TutorialRunnerService);
@@ -268,6 +270,7 @@ export class AppComponent {
 
     this.appVersion.start();
     this.contextLossNotice.start();
+    void this.serviceWorker.start();
   }
 
   /** A Drawer reporting itself hidden clears the active sheet. */

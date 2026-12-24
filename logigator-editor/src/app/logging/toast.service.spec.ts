@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { ApiRequestError } from '@logigator/contract';
 import { ToastService as UiToastService } from '@logigator/ui';
 import { TranslationService } from '../translation/translation.service';
 
@@ -89,7 +90,11 @@ describe('ToastService', () => {
       const action = { label: 'Learn more', handler: () => {} };
       service.errorWithAction('err-msg', 'MyContext', action);
       expect(messageService.add).toHaveBeenCalledWith(
-        expect.objectContaining({ severity: 'danger', life: 0, action })
+        expect.objectContaining({
+          severity: 'danger',
+          life: 0,
+          actions: [action]
+        })
       );
     });
 
@@ -104,6 +109,20 @@ describe('ToastService', () => {
         { context: 'MyContext', message: 'err-msg', cause: undefined }
       );
     });
+  });
+
+  it('adds that the user is offline to a request that got no answer', () => {
+    const noAnswer = new ApiRequestError(0, 'network_error', 'HTTP 0');
+    service.error('err-msg', 'MyContext', noAnswer);
+    service.error(
+      'err-msg',
+      'MyContext',
+      new ApiRequestError(500, 'internal', 'HTTP 500')
+    );
+    const details = vi
+      .mocked(messageService.add)
+      .mock.calls.map(([message]) => message.detail);
+    expect(details).toEqual(['err-msg logging.offline', 'err-msg']);
   });
 
   describe('warn', () => {

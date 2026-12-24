@@ -1,4 +1,4 @@
-Last updated: 21 December 2026
+Last updated: 24 December 2026
 
 This policy describes which personal data Logigator processes, for what purpose, on which legal basis and for how long. It applies to the website and the editor at logigator.com. The German version is binding; the English, French and Spanish versions are translations.
 
@@ -83,6 +83,7 @@ Without your consent, we only store what the website and the editor need to work
 - `consent`: your cookie choice, one year.
 - `lg_sid` and `isAuthenticated`: your sign-in, up to 30 days.
 - In the browser's local storage: the editor's settings and projects saved in the browser. This data does not leave your browser unless you upload a project to the cloud.
+- In the browser's cache: the editor's own files, so that it works without an internet connection. They contain no personal data.
 
 Anything else is only used with your consent. You can change or withdraw it at any time from "Cookie settings" in the website's footer or the editor's Help menu.
 

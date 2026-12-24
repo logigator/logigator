@@ -198,7 +198,9 @@ turns into an `ApiRequestError`. The save path branches on `code`:
 `unauthorized` flips the editor to signed-out (the session expired under a
 still-true auth cookie), `version_conflict` is left to `SaveConflictService`
 (see [`ui.md`](ui.md)), which asks the user, and anything else surfaces the
-server's own message. Responses are validated against their
+server's own message and offers to keep the circuit as a file or, for a project,
+as a browser copy; the cloud document stays open and unsaved. A request that got
+no answer is the client's own `network_error` (`isNetworkError`). Responses are validated against their
 `@logigator/contract` schema on the way in, so a shape mismatch is a named
 boundary failure, not an `undefined` deep inside the decode.
 

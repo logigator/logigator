@@ -58,6 +58,7 @@ const de: TranslationSchema = {
   },
   userSettings: {
     notSignedIn: 'Nicht angemeldet',
+    offline: 'Offline',
     theme: 'Design',
     language: 'Sprache',
     myProjects: 'Meine Projekte',
@@ -530,6 +531,9 @@ const de: TranslationSchema = {
           },
           generateImage: {
             label: 'Bild generieren'
+          },
+          installApp: {
+            label: 'App installieren'
           }
         }
       },
@@ -976,6 +980,7 @@ const de: TranslationSchema = {
     success: 'Erfolg',
     info: 'Info',
     debug: 'Debug',
+    offline: 'Du bist offline.',
     unexpectedError:
       'Etwas ist schiefgelaufen, und einige Aktionen wurden möglicherweise nicht abgeschlossen. Details stehen in der Browser-Konsole.'
   },
@@ -1024,6 +1029,10 @@ const de: TranslationSchema = {
       'Der Bericht konnte nicht gesendet werden. Bitte versuche es erneut.'
   },
   persistence: {
+    cloudSaveFailed: 'Die Änderungen wurden nicht in der Cloud gespeichert.',
+    copyToBrowser: 'In diesen Browser kopieren',
+    copiedToBrowser:
+      'Eine Kopie wurde in deinen lokalen Projekten gespeichert.',
     projectSaved: 'Projekt gespeichert.',
     projectSavedLocal: 'Projekt im lokalen Speicher gespeichert.',
     componentSaved: 'Komponente gespeichert.',
@@ -1173,6 +1182,8 @@ const de: TranslationSchema = {
     edited: 'Bearbeitet {{relative}}'
   },
   session: {
+    offline:
+      'Du bist offline. Cloud-Projekte und Cloud-Komponenten brauchen eine Verbindung.',
     loggedOut: 'Abgemeldet.',
     logoutFailed: 'Abmelden fehlgeschlagen. Bitte versuche es erneut.',
     saveLoggedOut:

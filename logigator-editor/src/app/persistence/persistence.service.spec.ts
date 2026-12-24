@@ -272,6 +272,7 @@ describe('PersistenceService', () => {
   // Signed in by default; the session guard would reject the cloud saves most
   // tests exercise. Tests of the guard itself flip it.
   let user: ReturnType<typeof signal<UserResponse | null>>;
+  let offline: ReturnType<typeof signal<boolean>>;
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -281,8 +282,17 @@ describe('PersistenceService', () => {
     componentStore = new FakeBrowserComponentStore();
     idMapStore = new FakeComponentIdMapStore();
     user = signal<UserResponse | null>(makeUser('user-1'));
+    offline = signal(false);
     configureTestBed([
-      { provide: UserService, useValue: { user, sessionExpired: vi.fn() } },
+      {
+        provide: UserService,
+        useValue: {
+          user,
+          offline,
+          retryIfOffline: vi.fn(),
+          sessionExpired: vi.fn()
+        }
+      },
       {
         provide: Location,
         useValue: {
@@ -486,6 +496,83 @@ describe('PersistenceService', () => {
       expect(metadataStore.getMetadata(project)!.version).toBe(2);
     });
 
+    describe('when the cloud does not answer', () => {
+      async function failSave(project: Project) {
+        const offer = vi.spyOn(
+          TestBed.inject(ToastService),
+          'errorWithActions'
+        );
+        const promise = service.saveProject(project);
+        const req = await expectGzipped(
+          httpMock,
+          PROJECT_URL(uuid('test-uuid'))
+        );
+        req.error(new ProgressEvent('error'), { status: 0 });
+        await expect(promise).rejects.toSatisfy(isHandledSaveError);
+        return offer.mock.calls.at(-1)![2];
+      }
+
+      function cloudProject(): Project {
+        const project = new Project();
+        metadataStore.register(project, {
+          id: uuid('test-uuid'),
+          name: 'Test',
+          type: 'project',
+          source: 'server',
+          version: 1,
+          visibility: 'unlisted'
+        });
+        metadataStore.markDirty(project);
+        return project;
+      }
+
+      it('offers a file', async () => {
+        const project = cloudProject();
+        const exported = vi
+          .spyOn(service, 'exportProjectToFile')
+          .mockResolvedValue();
+
+        (await failSave(project))[0].handler();
+
+        expect(exported).toHaveBeenCalledWith(project);
+      });
+
+      it('offers a browser copy and leaves the cloud project open, unsaved', async () => {
+        const project = cloudProject();
+
+        (await failSave(project))[1].handler();
+        await vi.waitFor(() => expect(browserStore.records.size).toBe(1));
+
+        const [copy] = browserStore.records.values();
+        expect(JSON.parse(copy.content).name).toBe('Test');
+        expect(metadataStore.isDirty(project)).toBe(true);
+        expect(metadataStore.getMetadata(project)!.source).toBe('server');
+      });
+
+      it('updates the copy made before, unless that was edited', async () => {
+        const project = cloudProject();
+        const save = vi.spyOn(browserStore, 'save');
+        const copyAgain = async () => {
+          const calls = save.mock.calls.length;
+          (await failSave(project))[1].handler();
+          await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(calls + 1));
+          await save.mock.results.at(-1)!.value;
+        };
+
+        await copyAgain();
+        await copyAgain();
+        expect(browserStore.records.size).toBe(1);
+
+        const [copy] = browserStore.records.values();
+        browserStore.records.set(copy.id, {
+          ...copy,
+          lastEdited: copy.lastEdited + 1000
+        });
+        await copyAgain();
+        expect(browserStore.records.size).toBe(2);
+      });
+    });
+
     it('on version_conflict: rejects, keeps the stale version and stays dirty', async () => {
       const project = new Project();
       metadataStore.register(project, {
@@ -562,6 +649,20 @@ describe('PersistenceService', () => {
         AuthRequiredError
       );
       expect(metadataStore.isDirty(project)).toBe(true);
+    });
+
+    it('does not call an unknown user signed out while offline', async () => {
+      const error = vi.spyOn(TestBed.inject(ToastService), 'error');
+      user.set(null);
+      offline.set(true);
+
+      await expect(
+        service.saveProject(registerServerProject())
+      ).rejects.toBeInstanceOf(AuthRequiredError);
+      expect(error).toHaveBeenCalledOnce();
+      expect(TestBed.inject(TranslationService).translate).toHaveBeenCalledWith(
+        'session.offline'
+      );
     });
 
     it('rejects a cloud save of a document owned by a different account', async () => {
@@ -743,6 +844,20 @@ describe('PersistenceService', () => {
 
       await promise;
       expect(locationGo).not.toHaveBeenCalled();
+    });
+
+    it('names the missing connection when the request gets no answer', async () => {
+      const error = vi.spyOn(TestBed.inject(ToastService), 'error');
+      const promise = service.loadProjectAsMain(uuid('uuid-1'));
+      httpMock
+        .expectOne(PROJECT_URL(uuid('uuid-1')))
+        .error(new ProgressEvent('error'), { status: 0 });
+      await promise;
+
+      expect(error).toHaveBeenCalledOnce();
+      const { translate } = TestBed.inject(TranslationService);
+      expect(translate).toHaveBeenCalledWith('session.offline');
+      expect(translate).not.toHaveBeenCalledWith('persistence.loadFailed');
     });
 
     it('on 404: does not throw and falls back to an empty placeholder', async () => {

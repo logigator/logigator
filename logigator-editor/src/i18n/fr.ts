@@ -57,6 +57,7 @@ const fr: TranslationSchema = {
   },
   userSettings: {
     notSignedIn: 'Non connecté',
+    offline: 'Hors ligne',
     theme: 'Thème',
     language: 'Langue',
     myProjects: 'Mes projets',
@@ -528,6 +529,9 @@ const fr: TranslationSchema = {
           },
           generateImage: {
             label: 'Générer une image'
+          },
+          installApp: {
+            label: "Installer l'application"
           }
         }
       },
@@ -972,6 +976,7 @@ const fr: TranslationSchema = {
     success: 'Succès',
     info: 'Info',
     debug: 'Débogage',
+    offline: 'Vous êtes hors ligne.',
     unexpectedError:
       'Une erreur s’est produite, et certaines actions n’ont peut-être pas abouti. La console du navigateur contient les détails.'
   },
@@ -1018,6 +1023,10 @@ const fr: TranslationSchema = {
     failed: "Impossible d'envoyer le rapport. Veuillez réessayer."
   },
   persistence: {
+    cloudSaveFailed:
+      "Les modifications n'ont pas été enregistrées dans le cloud.",
+    copyToBrowser: 'Copier dans ce navigateur',
+    copiedToBrowser: 'Une copie a été enregistrée dans vos projets locaux.',
     projectSaved: 'Projet enregistré.',
     projectSavedLocal: 'Projet enregistré dans le stockage local.',
     componentSaved: 'Composant enregistré.',
@@ -1166,6 +1175,8 @@ const fr: TranslationSchema = {
     edited: 'Modifié {{relative}}'
   },
   session: {
+    offline:
+      'Vous êtes hors ligne. Les projets et composants cloud nécessitent une connexion.',
     loggedOut: 'Déconnecté.',
     logoutFailed: 'La déconnexion a échoué. Veuillez réessayer.',
     saveLoggedOut:

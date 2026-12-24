@@ -44,6 +44,7 @@
             "define": {
               "GIT_COMMIT": "''",
               "BUILD_DATE": "''",
+              "SERVICE_WORKER": "false",
               "AUTOMATION_API": "false",
               "DEBUG_MENU": "false",
               "SHOW_GRID_BORDERS": "false",
@@ -90,6 +91,7 @@
               "define": {
                 "GIT_COMMIT": "''",
                 "BUILD_DATE": "''",
+                "SERVICE_WORKER": "false",
                 "AUTOMATION_API": "true",
                 "DEBUG_MENU": "true",
                 "SHOW_GRID_BORDERS": "true",

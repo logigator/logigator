@@ -337,7 +337,7 @@ describe('WireRepairService', () => {
     service = TestBed.inject(WireRepairService);
     offered = [];
     TestBed.inject(UiToastService).messageObserver.subscribe((message) => {
-      if (message.action) offered.push(message);
+      if (message.actions) offered.push(message);
     });
     project = new Project();
   });
@@ -413,8 +413,8 @@ describe('WireRepairService', () => {
     expect(project.actionManager.undoAvailable).toBe(false);
 
     const offer = offered.at(-1);
-    expect(offer?.action).toBeDefined();
-    offer!.action!.handler();
+    expect(offer?.actions).toHaveLength(1);
+    offer!.actions![0].handler();
 
     expect(auditWireInvariants(project)).toEqual([]);
     expect(project.actionManager.undoAvailable).toBe(true);

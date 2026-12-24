@@ -34,6 +34,10 @@
 # under the same names. Either way, `up` migrates the database and seeds the
 # examples through `migrate` before the API starts.
 #
+# A broken service worker keeps running in browsers that have it, whatever is
+# deployed next. LOGIGATOR_SERVICE_WORKER=remove-sw.js and an `up` of the origin
+# take it out of them: each drops it, and what it stored, on its next visit.
+#
 # Every long-running service has a healthcheck, and a service starts only once
 # what it forwards to reports healthy: the edge or the tunnel after the origin,
 # the origin after the site and the API. The two Node images carry no curl or
@@ -117,6 +121,7 @@ services:
       - storage:/srv/files:ro
     environment:
       - CADDY_LOG_LEVEL=${CADDY_LOG_LEVEL:-info}
+      - LOGIGATOR_SERVICE_WORKER=${LOGIGATOR_SERVICE_WORKER:-sw.js}
     ports:
       - '127.0.0.1:9303:2020'
     # The editor's shell, which Caddy serves itself: the check is of the origin

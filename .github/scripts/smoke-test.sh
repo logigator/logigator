@@ -101,6 +101,12 @@ for path in /en /editor; do
   fetch --compressed --output /dev/null "$script"
 done
 
+# The service worker: JavaScript under a reused name, allowed to control the
+# editor's address above its own path.
+expect_header "$site/editor/sw.js" 'Content-Type: text/javascript'
+expect_header "$site/editor/sw.js" 'Cache-Control: no-cache$'
+expect_header "$site/editor/sw.js" 'Service-Worker-Allowed: /editor$'
+
 # Both policies report to the API, which takes a report and answers nothing.
 for path in /en /editor; do
   expect_header "$site$path" "Content-Security-Policy-Report-Only: .*report-uri /api/csp-report; report-to csp"

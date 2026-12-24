@@ -45,7 +45,11 @@ export class UserMenuService {
   });
 
   public readonly signedOutLabel = computed(() =>
-    this.translation.translate('userSettings.notSignedIn')
+    this.translation.translate(
+      this.userService.offline()
+        ? 'userSettings.offline'
+        : 'userSettings.notSignedIn'
+    )
   );
 
   public readonly rows: Signal<MenuItem[]> = computed(() =>

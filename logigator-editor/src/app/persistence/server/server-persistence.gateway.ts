@@ -16,7 +16,7 @@ import {
   type ProjectPage,
   type ProjectSummary
 } from '@logigator/contract';
-import type { LgDocumentKind } from '@logigator/ui';
+import type { LgDocumentKind, ToastAction } from '@logigator/ui';
 import {
   type CustomComponentDetails,
   type FileForkAttributionV1,
@@ -39,6 +39,7 @@ import { WebpSupportService } from '../../rendering/webp-support.service';
 import { LOGIN_URL } from '../../user/login-url';
 import { UserService } from '../../user/user.service';
 import { whenIdle } from '../../utils/scheduling';
+import { isNetworkError } from '../../api/api-error';
 
 /**
  * Longest wait for an idle slice before preview generation starts anyway: a
@@ -51,6 +52,13 @@ const PREVIEW_IDLE_TIMEOUT_MS = 2000;
  * with nothing on it.
  */
 type PreviewRender = { dark: Blob; light: Blob } | 'empty';
+
+interface CloudSaveOptions {
+  /** Save on top of whatever version the server holds by now. */
+  overwrite?: boolean;
+  /** Offered with a failure that names no way out of its own. */
+  fallbacks?: readonly ToastAction[];
+}
 
 /** The API's page cap, so the library preload makes the fewest requests. */
 const LIBRARY_PAGE_SIZE = 100;
@@ -749,10 +757,7 @@ export class ServerPersistenceGateway {
    * `overwrite` presents the version the server holds now. The write is guarded
    * all the same, so a save landing in between is a conflict again.
    */
-  async saveProject(
-    project: Project,
-    opts?: { overwrite?: boolean }
-  ): Promise<void> {
+  async saveProject(project: Project, opts?: CloudSaveOptions): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project)!;
     await this.metadataStore.withDirtyGuard(project, async () => {
       const { file } = this.circuitFile.toDocument(project, metadata.name);
@@ -766,7 +771,7 @@ export class ServerPersistenceGateway {
         );
         this.metadataStore.updateVersion(project, summary.version);
       } catch (err) {
-        this.reportSaveError(err, 'project');
+        this.reportSaveError(err, 'project', opts?.fallbacks);
         throw err;
       }
     });
@@ -788,7 +793,7 @@ export class ServerPersistenceGateway {
    */
   async saveComponent(
     project: Project,
-    opts?: { overwrite?: boolean }
+    opts?: CloudSaveOptions
   ): Promise<void> {
     const metadata = this.metadataStore.getMetadata(project)!;
     const masterTypeId = this.registry.masterTypeIdForId(metadata.id);
@@ -818,7 +823,7 @@ export class ServerPersistenceGateway {
           );
         }
       } catch (err) {
-        this.reportSaveError(err, 'comp');
+        this.reportSaveError(err, 'comp', opts?.fallbacks);
         throw err;
       }
     });
@@ -846,8 +851,15 @@ export class ServerPersistenceGateway {
    *
    * `version_conflict` is a question for the user rather than a failure to
    * report, and is left to whoever asked for the save.
+   *
+   * Anything else says nothing about when a save will work again, so it offers
+   * the `fallbacks`.
    */
-  reportSaveError(err: unknown, kind: 'project' | 'comp'): void {
+  reportSaveError(
+    err: unknown,
+    kind: 'project' | 'comp',
+    fallbacks: readonly ToastAction[] = []
+  ): void {
     if (isApiError(err, 'version_conflict')) return;
     markSaveErrorReported(err);
     if (isApiError(err, 'unauthorized')) {
@@ -874,13 +886,21 @@ export class ServerPersistenceGateway {
         err
       );
     } else {
-      this.toast.error(
-        this.translation.translate('persistence.saveFailed', {
-          detail: formatHttpError(err)
-        }),
-        'ServerPersistenceGateway',
-        err
-      );
+      const message = isNetworkError(err)
+        ? this.translation.translate('persistence.cloudSaveFailed')
+        : this.translation.translate('persistence.saveFailed', {
+            detail: formatHttpError(err)
+          });
+      if (fallbacks.length > 0) {
+        this.toast.errorWithActions(
+          message,
+          'ServerPersistenceGateway',
+          fallbacks,
+          err
+        );
+      } else {
+        this.toast.error(message, 'ServerPersistenceGateway', err);
+      }
     }
   }
 

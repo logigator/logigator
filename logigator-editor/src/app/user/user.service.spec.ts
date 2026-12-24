@@ -90,6 +90,40 @@ describe('UserService', () => {
     expect(toast.error).toHaveBeenCalled();
   });
 
+  it('is quiet about an offline start and loads the user once connected', () => {
+    userApi.get.mockReturnValue(
+      throwError(() => new ApiRequestError(0, 'network_error', 'HTTP 0'))
+    );
+    authCookie.set('true');
+    const service = start();
+
+    expect(service.offline()).toBe(true);
+    expect(cookieDelete).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+
+    userApi.get.mockReturnValue(of(USER));
+    window.dispatchEvent(new Event('online'));
+
+    expect(service.user()).toEqual(USER);
+    expect(service.offline()).toBe(false);
+  });
+
+  it('asks for the user again when the tab returns, but only while offline', () => {
+    const show = () => document.dispatchEvent(new Event('visibilitychange'));
+    userApi.get.mockReturnValue(
+      throwError(() => new ApiRequestError(0, 'network_error', 'HTTP 0'))
+    );
+    authCookie.set('true');
+    const service = start();
+
+    userApi.get.mockReturnValue(of(USER));
+    show();
+    expect(service.user()).toEqual(USER);
+
+    show();
+    expect(userApi.get).toHaveBeenCalledTimes(2);
+  });
+
   it('sessionExpired clears the user and the stale auth cookie', () => {
     const service = start();
     authCookie.set('true');

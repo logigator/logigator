@@ -56,6 +56,7 @@ const en = {
   },
   userSettings: {
     notSignedIn: 'Not signed in',
+    offline: 'Offline',
     theme: 'Theme',
     language: 'Language',
     myProjects: 'My Projects',
@@ -520,6 +521,9 @@ const en = {
           },
           generateImage: {
             label: 'Generate Image'
+          },
+          installApp: {
+            label: 'Install App'
           }
         }
       },
@@ -957,6 +961,7 @@ const en = {
     success: 'Success',
     info: 'Info',
     debug: 'Debug',
+    offline: 'You are offline.',
     unexpectedError:
       'Something went wrong, and some actions may not have finished. The browser console has the details.'
   },
@@ -1003,6 +1008,9 @@ const en = {
     failed: 'Could not send the report. Please try again.'
   },
   persistence: {
+    cloudSaveFailed: 'The changes were not saved to the cloud.',
+    copyToBrowser: 'Copy to this browser',
+    copiedToBrowser: 'A copy was saved to your local projects.',
     projectSaved: 'Project saved.',
     projectSavedLocal: 'Project saved to local storage.',
     componentSaved: 'Component saved.',
@@ -1147,6 +1155,8 @@ const en = {
     edited: 'Edited {{relative}}'
   },
   session: {
+    offline:
+      'You are offline. Cloud projects and components need a connection.',
     loggedOut: 'Logged out.',
     logoutFailed: 'Logging out failed. Please try again.',
     saveLoggedOut: 'You are signed out. Log in again to save to the cloud.',

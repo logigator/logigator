@@ -385,7 +385,7 @@ export class PromotionService {
   private _requireSignedIn(): void {
     if (this.cloudSession.isSignedIn()) return;
     this.toast.error(
-      this.translation.translate('session.saveLoggedOut'),
+      this.translation.translate(this.cloudSession.signedOutReason()),
       'PromotionService'
     );
     throw new AuthRequiredError();

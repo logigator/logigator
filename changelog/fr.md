@@ -5,6 +5,18 @@ la plus récente est indiquée en premier.
 
 ## [Unreleased]
 
+### ✨ Ajouté
+
+- **📴 L'éditeur sans connexion internet.** Une fois que vous l'avez ouvert, vous
+  pouvez continuer à construire et à simuler hors ligne. Vos projets locaux sont tous
+  là ; les projets cloud nécessitent une connexion.
+- **L'éditeur en tant qu'application.** Installez-le avec Fichier → Installer
+  l'application et ouvrez-le depuis le bureau ou l'écran d'accueil, dans les
+  navigateurs qui le permettent.
+- Quand un projet cloud ne peut pas être enregistré, vous pouvez maintenant l'exporter
+  dans un fichier ou le copier dans vos projets locaux, pour ne pas perdre votre
+  travail.
+
 ## [2.4.1] - 2026-12-23
 
 ### 🐛 Corrigé

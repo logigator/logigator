@@ -21,7 +21,11 @@
     </lg-tab-panel>
 
     <lg-tab-panel value="server">
-      @if (!userService.user()) {
+      @if (userService.offline() || serverOffline()) {
+        <lg-message centered class="py-12">
+          {{ t('session.offline') }}
+        </lg-message>
+      } @else if (!userService.user()) {
         <lg-message centered class="py-12">
           {{ t('openProjectDialog.notLoggedIn') }}
         </lg-message>

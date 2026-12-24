@@ -1,4 +1,4 @@
-Última actualización: 21 de diciembre de 2026
+Última actualización: 24 de diciembre de 2026
 
 Esta política describe qué datos personales trata Logigator, con qué finalidad, con qué base jurídica y durante cuánto tiempo. Se aplica al sitio web y al editor en logigator.com. La versión alemana es la vinculante; las versiones inglesa, francesa y española son traducciones.
 
@@ -83,6 +83,7 @@ Sin tu consentimiento, solo guardamos lo que el sitio y el editor necesitan para
 - `consent`: tu elección sobre las cookies, un año.
 - `lg_sid` e `isAuthenticated`: tu inicio de sesión, hasta 30 días.
 - En el almacenamiento local del navegador: los ajustes del editor y los proyectos guardados en el navegador. Estos datos no salen de tu navegador, salvo que subas un proyecto a la nube.
+- En la caché del navegador: los archivos del editor, para que funcione sin conexión a internet. No contienen datos personales.
 
 Todo lo demás solo se usa con tu consentimiento. Puedes cambiarlo o retirarlo en cualquier momento en «Ajustes de cookies», en el pie de página del sitio o en el menú Ayuda del editor.
 

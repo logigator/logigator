@@ -54,6 +54,8 @@ ARG BUILD_DATE=""
 RUN yarn ng build logigator-editor \
 	--define "GIT_COMMIT='${GIT_COMMIT}'" \
 	--define "BUILD_DATE='${BUILD_DATE}'" \
+	--define SERVICE_WORKER=true \
+	&& node logigator-editor/tools/build-service-worker.mjs \
 	&& node scripts/precompress.mjs dist/logigator-editor/browser
 
 # ======================================================================================= #
